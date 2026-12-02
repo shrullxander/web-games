@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Games — Play in Your Browser</title>
+<meta name="description" content="A collection of 14 free browser games: 7 arcade games and 7 gardening games. No install, no sign-up — just click and play.">
+<style>
+  :root { --bg:#0d1020; --card:#171b31; --card2:#1e2342; --text:#f2f3fa; --muted:#a7aecf; --accent:#ffb454; --accent2:#7ee0c3; --arcade:#ff6b9d; --garden:#7ee0a3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: radial-gradient(1200px 500px at 80% -10%, #2a2f5e 0%, var(--bg) 55%); color: var(--text); min-height: 100vh; }
+  header { max-width: 1080px; margin: 0 auto; padding: 48px 20px 8px; text-align: center; }
+  header h1 { margin: 0 0 8px; font-size: clamp(32px, 6vw, 52px); letter-spacing: -1px; }
+  header h1 span { color: var(--accent); }
+  header p { color: var(--muted); font-size: 17px; margin: 0 auto 24px; max-width: 560px; line-height: 1.5; }
+  .stats { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .stat { background: var(--card); border: 1px solid #2a3054; border-radius: 999px; padding: 8px 16px; font-size: 14px; color: var(--muted); }
+  .stat b { color: var(--text); }
+  main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 64px; }
+  section h2 { font-size: 22px; margin: 28px 0 4px; display: flex; align-items: center; gap: 10px; }
+  section h2 .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  section p.sub { color: var(--muted); margin: 0 0 16px; font-size: 15px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid #2a3054; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; transition: transform .15s ease, border-color .15s ease; }
+  .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #0a0c1a; }
+  .card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .card h3 { margin: 0; font-size: 18px; }
+  .card .tag { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  .card .tag.arcade { color: var(--arcade); }
+  .card .tag.garden { color: var(--garden); }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; flex: 1; }
+  .card .controls { font-size: 12.5px; color: #8f96bd; }
+  .card .controls b { color: var(--muted); }
+  .play { display: block; text-align: center; margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: var(--accent); color: #1a1206; font-weight: 800; text-decoration: none; font-size: 15px; }
+  .play:hover { filter: brightness(1.1); }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 0 20px 40px; }
+  footer a { color: var(--accent2); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎮 Web <span>Games</span></h1>
+  <p>14 free games that run right in your browser. No install, no sign-up, no ads — just click Play.</p>
+  <div class="stats">
+    <div class="stat"><b>14</b> games</div>
+    <div class="stat"><b>7</b> arcade</div>
+    <div class="stat"><b>7</b> gardening</div>
+    <div class="stat">100% free &amp; offline-friendly</div>
+  </div>
+</header>
+<main>
+  <section>
+    <h2><span class="dot" style="background:var(--arcade)"></span> Arcade</h2>
+    <p class="sub">Fast, score-chasing games. Keyboard and mouse — best on desktop.</p>
+    <div class="grid">
+      <article class="card">
+        <img src="thumbs/arcade-aurora-angler.jpg" alt="Aurora Angler gameplay">
+        <div class="body"><h3>Aurora Angler</h3><span class="tag arcade">Fishing</span>
+        <p>Fish under the northern lights. Steer the boat, cast the hook, reel in fish — dodge the jellyfish.</p>
+        <div class="controls"><b>Controls:</b> ← → move · Space cast</div>
+        <a class="play" href="arcade/aurora-angler/">▶ Play</a></div>
+      </article>
+      <article class="card">
+        <img src="thumbs/arcade-fort-ember.jpg" alt="Fort Ember gameplay">
+        <div class="body"><h3>Fort Ember</h3><span class="tag arcade">Tower defense</span>
+        <p>Ember imps march on the Heartflame. Build arrow, frost and cannon towers and hold the line.</p>
+        <div class="controls"><b>Controls:</b> 1 / 2 / 3 build · Space start wave</div>
+        <a class="play" href="arcade/fort-ember/">▶ Play</a></div>
+      </article>
+      <article class="card">
+        <img src="thumbs/arcade-pulse-drummer.jpg" alt="Pulse Drummer gameplay">
+        <div class="body"><h3>Pulse Drummer</h3><span class="tag arcade">Rhythm</span>
+        <p>Notes fall down four neon lanes. Hit them on the beat and build a 20-streak FEVER for double points.</p>
+        <div class="controls"><b>Controls:</b> D F J K</div>
+        <a class="play" href="arcade/pulse-drummer/">▶ Play</a></div>
+      </article>
+      <article class="card">
+        <img src="thumbs/arcade-crystal-delve.jpg" alt="Crystal Delve gameplay">
+        <div class="body"><h3>Crystal Delve</h3><span class="tag arcade">Digging</span>
+        <p>Dig deep for amber, emerald, ruby and diamond — then climb back to bank your haul before the fuel runs out.</p>
+        <div class="controls"><b>Controls:</b> Arrow keys / WASD</div>
+        <a class="play" href="arcade/crystal-delve/">▶ Play</a></div>
+      </article>
+      <article class="card">
+        <img src="thumbs/arcade-neon-courier.jpg" alt="Neon Courier gameplay">
+        <div class="body"><h3>Neon Courier</h3><span class="tag arcade">Driving</span>
+        <p>Drive a hover-cab through the neon city. Pick up the fare at the green beacon, beat the meter to the gold one.</p>
+        <div class="controls"><b>Controls:</b> Arrow keys / WASD</div>
+        <a class="play" href="arcade/neon-courier/">▶ Play</a></div>
+      </article>
+      <article class="card">
+        <img src="thumbs/arcade-orb-alchemy.jpg" alt="Orb Alchemy gameplay">
+        <div class="body"><h3>Orb Alchemy</h3><span class="tag arcade">Bubble shooter</span>
+        <p>Match three or more orbs of a colour to transmute them into points. Cut-off orbs fall into the cauldron for bonus.</p>
+        <div class="controls"><b>Controls:</b> Mouse aim · Click / Space fire</div>
+        <a class="play" href="arcade/orb-alchemy/">▶ Play</a></div>
+      </article>
+      <article class="card">
+        <img src="thumbs/arcade-crypt-dash.jpg" alt="Crypt Dash gameplay">
+        <div class="body"><h3>Crypt Dash</h3><span class="tag arcade">Dungeon crawler</span>
+        <p>Delve the crypt floor by floor. Slay the key-bearer, grab the brass key and escape through the stair-door.</p>
+        <div class="controls"><b>Controls:</b> WASD / arrows · Space / click swing</div>
+        <a class="play" href="arcade/crypt-dash/">▶ Play</a></div>
+      </article>
+    </div>
+  </section>
+  <section>
+    <h2><span class="dot" style="background:var(--garden)"></span> Gardening</h2>
+    <p class="sub">Slow, cozy garden sims. Plant, water and harvest through four seasons. Mouse + keyboard, works on mobile too.</p>
+    <div class="grid">
+      <article class="card">
+        <img src="thumbs/gardening-moonpetal-acres.jpg" alt="Moonpetal Acres gameplay">
+        <div class="body"><h3>Moonpetal Acres</h3><span class="tag garden">Garden sim</span>
+        <p>A moonlit garden. Plant, water and harvest moonlit crops through four seasons.</p>
+        <div class="controls"><b>Controls:</b> Mouse · H help</div>
+        <a class="play" href="gardening/moonpetal-acres/">▶ Play</a></div>
+      </article>
+      <article class="card">
+        <img src="thumbs/gardening-frostvale-greenhouse.jpg" alt="Frostvale Greenhouse gameplay">
+        <div class="body"><h3>Frostvale Greenhouse</h3><span class="tag garden">Garden sim</span>
+        <p>A frosty greenhouse garden. Keep your crops alive through the cold seasons.</p>
+        <div class="controls"><b>Controls:</b> Mouse · H help</div>
+        <a class="play" href="gardening/frostvale-greenhouse/">▶ Play</a></div>
+      </article>
+      <article class="card">
+        <img src="thumbs/gardening-tidepool-garden.jpg" alt="Tidepool Garden gameplay">
+        <div class="body"><h3>Tidepool Garden</h3><span class="tag garden">Garden sim</span>
+        <p>A coastal tidepool garden, where the sea meets the soil.</p>
+        <div class="controls"><b>Controls:</b> Mouse · H help</div>
+        <a class="play" href="gardening/tidepool-garden/">▶ Play</a></div>
+      </article>
+      <article class="card">
+        <img src="thumbs/gardening-emberroot-farm.jpg" alt="Emberroot Farm gameplay">
+        <div class="body"><h3>Emberroot Farm</h3><span class="tag garden">Garden sim</span>
+        <p>A volcanic ember farm. Grow hardy crops in the warm volcanic soil.</p>
+        <div class="controls"><b>Controls:</b> Mouse · H help</div>
+        <a class="play" href="gardening/emberroot-farm/">▶ Play</a></div>
+      </article>
+      <article class="card">
+        <img src="thumbs/gardening-dustbowl-garden.jpg" alt="Dustbowl Garden gameplay">
+        <div class="body"><h3>Dustbowl Garden</h3><span class="tag garden">Garden sim</span>
+        <p>A dry dustbowl garden. Every drop of water counts.</p>
+        <div class="controls"><b>Controls:</b> Mouse · H help</div>
+        <a class="play" href="gardening/dustbowl-garden/">▶ Play</a></div>
+      </article>
+      <article class="card">
+        <img src="thumbs/gardening-mushroom-hollow.jpg" alt="Mushroom Hollow gameplay">
+        <div class="body"><h3>Mushroom Hollow</h3><span class="tag garden">Garden sim</span>
+        <p>A shady mushroom forest hollow, full of fungi to grow and gather.</p>
+        <div class="controls"><b>Controls:</b> Mouse · H help</div>
+        <a class="play" href="gardening/mushroom-hollow/">▶ Play</a></div>
+      </article>
+      <article class="card">
+        <img src="thumbs/gardening-starfall-orchard.jpg" alt="Starfall Orchard gameplay">
+        <div class="body"><h3>Starfall Orchard</h3><span class="tag garden">Garden sim</span>
+        <p>An orchard under falling stars. Plant fruit trees and harvest under the night sky.</p>
+        <div class="controls"><b>Controls:</b> Mouse · H help</div>
+        <a class="play" href="gardening/starfall-orchard/">▶ Play</a></div>
+      </article>
+    </div>
+  </section>
+</main>
+<footer>
+  All games are plain HTML + JavaScript — no libraries, no network, no tracking. Best scores are saved in your own browser only.<br>
+  Free to play and share under the <a href="LICENSE">MIT License</a>.
+</footer>
+</body>
+</html>
