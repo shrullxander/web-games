@@ -3,260 +3,445 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Web Games — Play in Your Browser</title>
-<meta name="description" content="A collection of 25 free browser games: 14 arcade, 7 gardening, 3 puzzle and 1 racing game. No install, no sign-up — just click and play.">
+<title>Web Games — A Curated Arcade · Play in Your Browser</title>
+<meta name="description" content="25 free browser games: 14 arcade, 7 gardening, 3 puzzle and 1 racing game. No install, no sign-up, no ads — just click and play.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a12'/%3E%3Crect x='10' y='10' width='12' height='12' rx='2' fill='%23d4af37' transform='rotate(45 16 16)'/%3E%3C/svg%3E">
 <style>
-  :root { --bg:#0d1020; --card:#171b31; --card2:#1e2342; --text:#f2f3fa; --muted:#a7aecf; --accent:#ffb454; --accent2:#7ee0c3; --arcade:#ff6b9d; --garden:#7ee0a3; --puzzle:#b678ff; --racing:#ff8a5c; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: radial-gradient(1200px 500px at 80% -10%, #2a2f5e 0%, var(--bg) 55%); color: var(--text); min-height: 100vh; }
-  header { max-width: 1080px; margin: 0 auto; padding: 48px 20px 8px; text-align: center; }
-  header h1 { margin: 0 0 8px; font-size: clamp(32px, 6vw, 52px); letter-spacing: -1px; }
-  header h1 span { color: var(--accent); }
-  header p { color: var(--muted); font-size: 17px; margin: 0 auto 24px; max-width: 560px; line-height: 1.5; }
-  .stats { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  .stat { background: var(--card); border: 1px solid #2a3054; border-radius: 999px; padding: 8px 16px; font-size: 14px; color: var(--muted); }
-  .stat b { color: var(--text); }
-  main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 64px; }
-  section h2 { font-size: 22px; margin: 28px 0 4px; display: flex; align-items: center; gap: 10px; }
-  section h2 .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
-  section p.sub { color: var(--muted); margin: 0 0 16px; font-size: 15px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
-  .card { background: var(--card); border: 1px solid #2a3054; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; transition: transform .15s ease, border-color .15s ease; }
-  .card:hover { transform: translateY(-3px); border-color: var(--accent); }
-  .card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #0a0c1a; }
-  .card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-  .card h3 { margin: 0; font-size: 18px; }
-  .card .tag { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
-  .card .tag.arcade { color: var(--arcade); }
-  .card .tag.garden { color: var(--garden); }
-  .card .tag.puzzle { color: var(--puzzle); }
-  .card .tag.racing { color: var(--racing); }
-  .card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; flex: 1; }
-  .card .controls { font-size: 12.5px; color: #8f96bd; }
-  .card .controls b { color: var(--muted); }
-  .play { display: block; text-align: center; margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: var(--accent); color: #1a1206; font-weight: 800; text-decoration: none; font-size: 15px; }
-  .play:hover { filter: brightness(1.1); }
-  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 0 20px 40px; }
-  footer a { color: var(--accent2); }
+  :root{
+    --bg:#0a0a12; --ink:#f4efe4; --muted:#b9b3a4; --faint:#8b8578;
+    --gold:#d4af37; --gold-soft:#f5d67a; --gold-deep:#8a6a1f;
+    --glass:rgba(255,255,255,.045); --glass-strong:rgba(255,255,255,.07);
+    --line:rgba(212,175,105,.22); --line-strong:rgba(212,175,105,.55);
+    --arcade:#ff8fb0; --garden:#8fe6a8; --puzzle:#c9a0ff; --racing:#ffb27a;
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:var(--sans); color:var(--ink); min-height:100vh;
+    background:
+      radial-gradient(900px 480px at 50% -8%, rgba(212,175,105,.16), transparent 62%),
+      radial-gradient(700px 500px at 8% 30%, rgba(88,60,180,.14), transparent 65%),
+      radial-gradient(700px 500px at 95% 62%, rgba(20,120,90,.10), transparent 65%),
+      var(--bg);
+    background-attachment:fixed;
+  }
+  /* drifting ambient light */
+  .aurora{position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0}
+  .orb{position:absolute; border-radius:50%; filter:blur(90px); opacity:.5; will-change:transform}
+  .orb-a{width:420px;height:420px;left:-120px;top:6%;background:radial-gradient(circle,rgba(212,175,105,.20),transparent 70%);animation:drift 26s ease-in-out infinite alternate}
+  .orb-b{width:380px;height:380px;right:-100px;top:38%;background:radial-gradient(circle,rgba(120,80,220,.16),transparent 70%);animation:drift 32s ease-in-out infinite alternate-reverse}
+  .orb-c{width:300px;height:300px;left:38%;bottom:-80px;background:radial-gradient(circle,rgba(30,140,100,.13),transparent 70%);animation:drift 38s ease-in-out infinite alternate}
+  @keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(40px,-28px,0) scale(1.08)}}
+  header,main,footer{position:relative;z-index:1}
+  a{color:inherit}
+
+  /* ---------- hero ---------- */
+  .hero{max-width:1080px;margin:0 auto;padding:72px 20px 10px;text-align:center}
+  .eyebrow{margin:0 0 18px;font-size:12px;font-weight:700;letter-spacing:.42em;text-transform:uppercase;color:var(--gold)}
+  .hero h1{
+    margin:0 0 10px;font-family:var(--serif);font-weight:800;
+    font-size:clamp(46px,8vw,84px);line-height:1.02;letter-spacing:-.01em;
+  }
+  .gold{
+    background:linear-gradient(100deg,#f9e29c 0%,#d4af37 35%,#f5d67a 55%,#a67c1a 75%,#f9e29c 100%);
+    background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:shimmer 7s linear infinite;
+  }
+  @keyframes shimmer{to{background-position:220% 0}}
+  .lede{margin:0 auto 26px;max-width:620px;font-size:18px;line-height:1.65;color:var(--muted);font-weight:400}
+  .lede b{color:var(--ink);font-weight:600}
+  .ornament{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px auto 26px;max-width:420px}
+  .ornament::before,.ornament::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold));}
+  .ornament::after{background:linear-gradient(90deg,var(--gold),transparent)}
+  .ornament i{width:8px;height:8px;background:var(--gold);transform:rotate(45deg);display:block;box-shadow:0 0 12px rgba(212,175,105,.9)}
+  .stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:30px}
+  .stat{
+    background:var(--glass);border:1px solid var(--line);border-radius:999px;
+    padding:9px 18px;font-size:13.5px;color:var(--muted);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+  .stat b{color:var(--gold-soft);font-family:var(--serif);font-size:16px;margin-right:2px}
+
+  /* ---------- toolbar: filters + search ---------- */
+  .toolbar{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .chip{
+    appearance:none;border:1px solid var(--line);background:var(--glass);color:var(--muted);
+    font:600 13.5px var(--sans);padding:9px 16px;border-radius:999px;cursor:pointer;
+    transition:all .25s ease;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+  .chip:hover{border-color:var(--line-strong);color:var(--ink)}
+  .chip.active{background:linear-gradient(135deg,#f6dd8a,#c89b3c);border-color:transparent;color:#201503}
+  .search{
+    border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);
+    font:400 14px var(--sans);padding:10px 16px;border-radius:999px;width:min(260px,80vw);outline:none;
+    transition:border-color .25s ease, box-shadow .25s ease;
+  }
+  .search::placeholder{color:var(--faint)}
+  .search:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,105,.18)}
+  .showing{min-height:20px;margin:12px 0 0;font-size:13.5px;color:var(--gold-soft);letter-spacing:.04em}
+
+  /* ---------- sections ---------- */
+  main{max-width:1180px;margin:0 auto;padding:10px 20px 70px}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:4px}
+  .sec-num{font-family:var(--serif);font-style:italic;font-size:20px;color:var(--gold)}
+  .sec-head h2{margin:0;font-family:var(--serif);font-weight:700;font-size:30px;letter-spacing:-.01em}
+  .sec-count{
+    font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--gold-soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px;
+    background:var(--glass);white-space:nowrap;
+  }
+  .sec-rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line-strong),transparent);min-width:40px;align-self:center}
+  section p.sub{color:var(--muted);margin:6px 0 20px;font-size:15px;line-height:1.55;max-width:640px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:20px}
+
+  /* ---------- cards ---------- */
+  .card{
+    position:relative;background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.02));
+    border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;
+    box-shadow:0 12px 32px rgba(0,0,0,.45);
+    transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s ease,box-shadow .35s ease;
+  }
+  .card::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:2px;z-index:2;
+    background:linear-gradient(90deg,transparent,var(--gold-soft),transparent);
+    opacity:0;transition:opacity .35s ease;
+  }
+  .card:hover{transform:translateY(-6px);border-color:var(--line-strong);box-shadow:0 22px 54px rgba(0,0,0,.55),0 0 0 1px rgba(212,175,105,.12),0 10px 40px rgba(212,175,105,.10)}
+  .card:hover::before{opacity:1}
+  .thumb{display:block;overflow:hidden;background:#0a0c1a}
+  .thumb img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+  .card:hover .thumb img{transform:scale(1.07)}
+  .card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .card-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .card h3{margin:0;font-family:var(--serif);font-weight:700;font-size:20px;letter-spacing:-.01em}
+  .tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;white-space:nowrap}
+  .tag.arcade{color:var(--arcade)} .tag.garden{color:var(--garden)}
+  .tag.puzzle{color:var(--puzzle)} .tag.racing{color:var(--racing)}
+  .card p{margin:0;color:var(--muted);font-size:14px;line-height:1.55;flex:1}
+  .card .controls{font-size:12.5px;color:var(--faint);line-height:1.5}
+  .card .controls b{color:var(--muted);font-weight:600}
+  .play{
+    display:block;text-align:center;margin-top:8px;padding:11px 14px;border-radius:999px;
+    background:linear-gradient(135deg,#f6dd8a,#c89b3c);color:#201503;font-weight:800;
+    text-decoration:none;font-size:14.5px;letter-spacing:.03em;
+    transition:filter .25s ease,transform .25s ease,box-shadow .25s ease;
+    box-shadow:0 6px 18px rgba(200,155,60,.28);
+  }
+  .play:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 10px 24px rgba(200,155,60,.38)}
+  .empty{display:none;text-align:center;color:var(--muted);padding:48px 20px;font-size:15px}
+  .empty.show{display:block}
+
+  /* ---------- footer ---------- */
+  footer{text-align:center;color:var(--faint);font-size:13px;line-height:1.7;padding:0 20px 48px}
+  footer .rule{max-width:1080px;margin:0 auto 22px;height:1px;background:linear-gradient(90deg,transparent,var(--line-strong),transparent)}
+  footer a{color:var(--gold-soft);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  footer .mark{font-family:var(--serif);font-style:italic;color:var(--gold);font-size:15px;display:block;margin-bottom:6px}
+
+  @media (max-width:640px){
+    .hero{padding-top:52px}
+    .lede{font-size:16px}
+    .sec-head h2{font-size:25px}
+    .grid{grid-template-columns:1fr}
+    .toolbar{flex-direction:column}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>🎮 Web <span>Games</span></h1>
-  <p>25 free games that run right in your browser. No install, no sign-up, no ads — just click Play.</p>
+<div class="aurora" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+
+<header class="hero">
+  <p class="eyebrow">Shrullxander &nbsp;·&nbsp; A Private Arcade</p>
+  <h1><span class="gold">Web Games</span></h1>
+  <p class="lede"><b>25 free games</b> that run right in your browser — handcrafted, no install, no sign-up, no ads. Just pick one and play.</p>
+  <div class="ornament" aria-hidden="true"><i></i></div>
   <div class="stats">
-    <div class="stat"><b>25</b> games</div>
-    <div class="stat"><b>14</b> arcade</div>
-    <div class="stat"><b>7</b> gardening</div>
-    <div class="stat"><b>3</b> puzzle</div>
-    <div class="stat"><b>1</b> racing</div>
+    <div class="stat"><b id="count-total">25</b> games</div>
+    <div class="stat"><b id="count-arcade">14</b> arcade</div>
+    <div class="stat"><b id="count-garden">7</b> gardening</div>
+    <div class="stat"><b id="count-puzzle">3</b> puzzle</div>
+    <div class="stat"><b id="count-racing">1</b> racing</div>
     <div class="stat">100% free &amp; offline-friendly</div>
   </div>
+  <div class="toolbar">
+    <div class="chips" role="group" aria-label="Filter by category">
+      <button class="chip active" data-filter="all" type="button">All games</button>
+      <button class="chip" data-filter="arcade" type="button">Arcade</button>
+      <button class="chip" data-filter="garden" type="button">Gardening</button>
+      <button class="chip" data-filter="puzzle" type="button">Puzzle</button>
+      <button class="chip" data-filter="racing" type="button">Racing</button>
+    </div>
+    <input class="search" id="search" type="search" placeholder="Search a game…" aria-label="Search games">
+  </div>
+  <p class="showing" id="showing" aria-live="polite"></p>
 </header>
+
 <main>
-  <section>
-    <h2><span class="dot" style="background:var(--arcade)"></span> Arcade</h2>
+  <section data-cat="arcade">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Arcade</h2><span class="sec-count">14 games</span><span class="sec-rule"></span></div>
     <p class="sub">Fast, score-chasing games. Keyboard and mouse — best on desktop.</p>
     <div class="grid">
-      <article class="card">
-        <img src="thumbs/arcade-aurora-angler.jpg" alt="Aurora Angler gameplay">
-        <div class="body"><h3>Aurora Angler</h3><span class="tag arcade">Fishing</span>
+      <article class="card" data-cat="arcade" data-title="aurora angler">
+        <a class="thumb" href="arcade/aurora-angler/" tabindex="-1" aria-hidden="true"><img src="thumbs/arcade-aurora-angler.jpg" alt="Aurora Angler gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Aurora Angler</h3><span class="tag arcade">Fishing</span></div>
         <p>Fish under the northern lights. Steer the boat, cast the hook, reel in fish — dodge the jellyfish.</p>
         <div class="controls"><b>Controls:</b> ← → move · Space cast</div>
-        <a class="play" href="arcade/aurora-angler/">▶ Play</a></div>
+        <a class="play" href="arcade/aurora-angler/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/arcade-fort-ember.jpg" alt="Fort Ember gameplay">
-        <div class="body"><h3>Fort Ember</h3><span class="tag arcade">Tower defense</span>
+      <article class="card" data-cat="arcade" data-title="fort ember">
+        <a class="thumb" href="arcade/fort-ember/" tabindex="-1" aria-hidden="true"><img src="thumbs/arcade-fort-ember.jpg" alt="Fort Ember gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Fort Ember</h3><span class="tag arcade">Tower defense</span></div>
         <p>Ember imps march on the Heartflame. Build arrow, frost and cannon towers and hold the line.</p>
         <div class="controls"><b>Controls:</b> 1 / 2 / 3 build · Space start wave</div>
-        <a class="play" href="arcade/fort-ember/">▶ Play</a></div>
+        <a class="play" href="arcade/fort-ember/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/arcade-pulse-drummer.jpg" alt="Pulse Drummer gameplay">
-        <div class="body"><h3>Pulse Drummer</h3><span class="tag arcade">Rhythm</span>
+      <article class="card" data-cat="arcade" data-title="pulse drummer">
+        <a class="thumb" href="arcade/pulse-drummer/" tabindex="-1" aria-hidden="true"><img src="thumbs/arcade-pulse-drummer.jpg" alt="Pulse Drummer gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Pulse Drummer</h3><span class="tag arcade">Rhythm</span></div>
         <p>Notes fall down four neon lanes. Hit them on the beat and build a 20-streak FEVER for double points.</p>
         <div class="controls"><b>Controls:</b> D F J K</div>
-        <a class="play" href="arcade/pulse-drummer/">▶ Play</a></div>
+        <a class="play" href="arcade/pulse-drummer/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/arcade-crystal-delve.jpg" alt="Crystal Delve gameplay">
-        <div class="body"><h3>Crystal Delve</h3><span class="tag arcade">Digging</span>
+      <article class="card" data-cat="arcade" data-title="crystal delve">
+        <a class="thumb" href="arcade/crystal-delve/" tabindex="-1" aria-hidden="true"><img src="thumbs/arcade-crystal-delve.jpg" alt="Crystal Delve gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Crystal Delve</h3><span class="tag arcade">Digging</span></div>
         <p>Dig deep for amber, emerald, ruby and diamond — then climb back to bank your haul before the fuel runs out.</p>
         <div class="controls"><b>Controls:</b> Arrow keys / WASD</div>
-        <a class="play" href="arcade/crystal-delve/">▶ Play</a></div>
+        <a class="play" href="arcade/crystal-delve/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/arcade-neon-courier.jpg" alt="Neon Courier gameplay">
-        <div class="body"><h3>Neon Courier</h3><span class="tag arcade">Driving</span>
+      <article class="card" data-cat="arcade" data-title="neon courier">
+        <a class="thumb" href="arcade/neon-courier/" tabindex="-1" aria-hidden="true"><img src="thumbs/arcade-neon-courier.jpg" alt="Neon Courier gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Neon Courier</h3><span class="tag arcade">Driving</span></div>
         <p>Drive a hover-cab through the neon city. Pick up the fare at the green beacon, beat the meter to the gold one.</p>
         <div class="controls"><b>Controls:</b> Arrow keys / WASD</div>
-        <a class="play" href="arcade/neon-courier/">▶ Play</a></div>
+        <a class="play" href="arcade/neon-courier/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/arcade-orb-alchemy.jpg" alt="Orb Alchemy gameplay">
-        <div class="body"><h3>Orb Alchemy</h3><span class="tag arcade">Bubble shooter</span>
+      <article class="card" data-cat="arcade" data-title="orb alchemy">
+        <a class="thumb" href="arcade/orb-alchemy/" tabindex="-1" aria-hidden="true"><img src="thumbs/arcade-orb-alchemy.jpg" alt="Orb Alchemy gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Orb Alchemy</h3><span class="tag arcade">Bubble shooter</span></div>
         <p>Match three or more orbs of a colour to transmute them into points. Cut-off orbs fall into the cauldron for bonus.</p>
         <div class="controls"><b>Controls:</b> Mouse aim · Click / Space fire</div>
-        <a class="play" href="arcade/orb-alchemy/">▶ Play</a></div>
+        <a class="play" href="arcade/orb-alchemy/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/arcade-crypt-dash.jpg" alt="Crypt Dash gameplay">
-        <div class="body"><h3>Crypt Dash</h3><span class="tag arcade">Dungeon crawler</span>
+      <article class="card" data-cat="arcade" data-title="crypt dash">
+        <a class="thumb" href="arcade/crypt-dash/" tabindex="-1" aria-hidden="true"><img src="thumbs/arcade-crypt-dash.jpg" alt="Crypt Dash gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Crypt Dash</h3><span class="tag arcade">Dungeon crawler</span></div>
         <p>Delve the crypt floor by floor. Slay the key-bearer, grab the brass key and escape through the stair-door.</p>
         <div class="controls"><b>Controls:</b> WASD / arrows · Space / click swing</div>
-        <a class="play" href="arcade/crypt-dash/">▶ Play</a></div>
+        <a class="play" href="arcade/crypt-dash/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/arcade-pixel-serpent.svg" alt="Pixel Serpent gameplay">
-        <div class="body"><h3>Pixel Serpent</h3><span class="tag arcade">Snake</span>
+      <article class="card" data-cat="arcade" data-title="pixel serpent">
+        <a class="thumb" href="arcade/pixel-serpent/" tabindex="-1" aria-hidden="true"><img src="thumbs/arcade-pixel-serpent.svg" alt="Pixel Serpent gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Pixel Serpent</h3><span class="tag arcade">Snake</span></div>
         <p>Guide the neon serpent through the grid. Eat orbs, grow long, and don't bite yourself — golden orbs pay 50.</p>
         <div class="controls"><b>Controls:</b> Arrows / WASD steer · P pause</div>
-        <a class="play" href="arcade/pixel-serpent/">▶ Play</a></div>
+        <a class="play" href="arcade/pixel-serpent/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/arcade-starfall-shooter.svg" alt="Starfall Shooter gameplay">
-        <div class="body"><h3>Starfall Shooter</h3><span class="tag arcade">Space shooter</span>
+      <article class="card" data-cat="arcade" data-title="starfall shooter">
+        <a class="thumb" href="arcade/starfall-shooter/" tabindex="-1" aria-hidden="true"><img src="thumbs/arcade-starfall-shooter.svg" alt="Starfall Shooter gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Starfall Shooter</h3><span class="tag arcade">Space shooter</span></div>
         <p>Blast waves of drifters, weavers and tanks under a falling sky. Grab double-shot and shield powerups.</p>
         <div class="controls"><b>Controls:</b> Arrows / WASD move · Space fire</div>
-        <a class="play" href="arcade/starfall-shooter/">▶ Play</a></div>
+        <a class="play" href="arcade/starfall-shooter/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/arcade-neon-bricks.svg" alt="Neon Bricks gameplay">
-        <div class="body"><h3>Neon Bricks</h3><span class="tag arcade">Breakout</span>
+      <article class="card" data-cat="arcade" data-title="neon bricks">
+        <a class="thumb" href="arcade/neon-bricks/" tabindex="-1" aria-hidden="true"><img src="thumbs/arcade-neon-bricks.svg" alt="Neon Bricks gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Neon Bricks</h3><span class="tag arcade">Breakout</span></div>
         <p>Smash the neon brick wall, one bounce at a time. Clear a level and the next wall comes back faster.</p>
         <div class="controls"><b>Controls:</b> ← → / mouse move</div>
-        <a class="play" href="arcade/neon-bricks/">▶ Play</a></div>
+        <a class="play" href="arcade/neon-bricks/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/arcade-cosmic-pinball.svg" alt="Cosmic Pinball gameplay">
-        <div class="body"><h3>Cosmic Pinball</h3><span class="tag arcade">Pinball</span>
+      <article class="card" data-cat="arcade" data-title="cosmic pinball">
+        <a class="thumb" href="arcade/cosmic-pinball/" tabindex="-1" aria-hidden="true"><img src="thumbs/arcade-cosmic-pinball.svg" alt="Cosmic Pinball gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Cosmic Pinball</h3><span class="tag arcade">Pinball</span></div>
         <p>A cosmic pinball table: bumpers, slingshots and a charge plunger. Three balls — don't let them drain.</p>
         <div class="controls"><b>Controls:</b> Z / M or ← → flippers · Space launch</div>
-        <a class="play" href="arcade/cosmic-pinball/">▶ Play</a></div>
+        <a class="play" href="arcade/cosmic-pinball/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/arcade-skyline-runner.svg" alt="Skyline Runner gameplay">
-        <div class="body"><h3>Skyline Runner</h3><span class="tag arcade">Endless runner</span>
+      <article class="card" data-cat="arcade" data-title="skyline runner">
+        <a class="thumb" href="arcade/skyline-runner/" tabindex="-1" aria-hidden="true"><img src="thumbs/arcade-skyline-runner.svg" alt="Skyline Runner gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Skyline Runner</h3><span class="tag arcade">Endless runner</span></div>
         <p>Sprint across the rooftops at dusk. Jump barriers, slide under drones, grab coins — and don't fall.</p>
         <div class="controls"><b>Controls:</b> Space / ↑ jump · ↓ slide</div>
-        <a class="play" href="arcade/skyline-runner/">▶ Play</a></div>
+        <a class="play" href="arcade/skyline-runner/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/arcade-pixel-peaks.svg" alt="Pixel Peaks gameplay">
-        <div class="body"><h3>Pixel Peaks</h3><span class="tag arcade">Platformer</span>
+      <article class="card" data-cat="arcade" data-title="pixel peaks">
+        <a class="thumb" href="arcade/pixel-peaks/" tabindex="-1" aria-hidden="true"><img src="thumbs/arcade-pixel-peaks.svg" alt="Pixel Peaks gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Pixel Peaks</h3><span class="tag arcade">Platformer</span></div>
         <p>Run and jump through three hand-built mountain levels. Collect every star, dodge the spikes, reach the flag.</p>
         <div class="controls"><b>Controls:</b> ← → move · Space jump</div>
-        <a class="play" href="arcade/pixel-peaks/">▶ Play</a></div>
+        <a class="play" href="arcade/pixel-peaks/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/arcade-san-andreas-streets.svg" alt="San Andreas Streets gameplay">
-        <div class="body"><h3>San Andreas Streets</h3><span class="tag arcade">Open city</span>
+      <article class="card" data-cat="arcade" data-title="san andreas streets">
+        <a class="thumb" href="arcade/san-andreas-streets/" tabindex="-1" aria-hidden="true"><img src="thumbs/arcade-san-andreas-streets.svg" alt="San Andreas Streets gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>San Andreas Streets</h3><span class="tag arcade">Open city</span></div>
         <p>An open-city homage to the PS2 era. Jack a car, run three missions, and lose the cops under the wanted stars.</p>
         <div class="controls"><b>Controls:</b> WASD / arrows · E enter car · Shift run</div>
-        <a class="play" href="arcade/san-andreas-streets/">▶ Play</a></div>
+        <a class="play" href="arcade/san-andreas-streets/">Play →</a></div>
       </article>
     </div>
   </section>
-  <section>
-    <h2><span class="dot" style="background:var(--garden)"></span> Gardening</h2>
+  <section data-cat="garden">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Gardening</h2><span class="sec-count">7 games</span><span class="sec-rule"></span></div>
     <p class="sub">Slow, cozy garden sims. Plant, water and harvest through four seasons. Mouse + keyboard, works on mobile too.</p>
     <div class="grid">
-      <article class="card">
-        <img src="thumbs/gardening-moonpetal-acres.jpg" alt="Moonpetal Acres gameplay">
-        <div class="body"><h3>Moonpetal Acres</h3><span class="tag garden">Garden sim</span>
+      <article class="card" data-cat="garden" data-title="moonpetal acres">
+        <a class="thumb" href="gardening/moonpetal-acres/" tabindex="-1" aria-hidden="true"><img src="thumbs/gardening-moonpetal-acres.jpg" alt="Moonpetal Acres gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Moonpetal Acres</h3><span class="tag garden">Garden sim</span></div>
         <p>A moonlit garden. Plant, water and harvest moonlit crops through four seasons.</p>
         <div class="controls"><b>Controls:</b> Mouse · H help</div>
-        <a class="play" href="gardening/moonpetal-acres/">▶ Play</a></div>
+        <a class="play" href="gardening/moonpetal-acres/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/gardening-frostvale-greenhouse.jpg" alt="Frostvale Greenhouse gameplay">
-        <div class="body"><h3>Frostvale Greenhouse</h3><span class="tag garden">Garden sim</span>
+      <article class="card" data-cat="garden" data-title="frostvale greenhouse">
+        <a class="thumb" href="gardening/frostvale-greenhouse/" tabindex="-1" aria-hidden="true"><img src="thumbs/gardening-frostvale-greenhouse.jpg" alt="Frostvale Greenhouse gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Frostvale Greenhouse</h3><span class="tag garden">Garden sim</span></div>
         <p>A frosty greenhouse garden. Keep your crops alive through the cold seasons.</p>
         <div class="controls"><b>Controls:</b> Mouse · H help</div>
-        <a class="play" href="gardening/frostvale-greenhouse/">▶ Play</a></div>
+        <a class="play" href="gardening/frostvale-greenhouse/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/gardening-tidepool-garden.jpg" alt="Tidepool Garden gameplay">
-        <div class="body"><h3>Tidepool Garden</h3><span class="tag garden">Garden sim</span>
+      <article class="card" data-cat="garden" data-title="tidepool garden">
+        <a class="thumb" href="gardening/tidepool-garden/" tabindex="-1" aria-hidden="true"><img src="thumbs/gardening-tidepool-garden.jpg" alt="Tidepool Garden gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Tidepool Garden</h3><span class="tag garden">Garden sim</span></div>
         <p>A coastal tidepool garden, where the sea meets the soil.</p>
         <div class="controls"><b>Controls:</b> Mouse · H help</div>
-        <a class="play" href="gardening/tidepool-garden/">▶ Play</a></div>
+        <a class="play" href="gardening/tidepool-garden/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/gardening-emberroot-farm.jpg" alt="Emberroot Farm gameplay">
-        <div class="body"><h3>Emberroot Farm</h3><span class="tag garden">Garden sim</span>
+      <article class="card" data-cat="garden" data-title="emberroot farm">
+        <a class="thumb" href="gardening/emberroot-farm/" tabindex="-1" aria-hidden="true"><img src="thumbs/gardening-emberroot-farm.jpg" alt="Emberroot Farm gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Emberroot Farm</h3><span class="tag garden">Garden sim</span></div>
         <p>A volcanic ember farm. Grow hardy crops in the warm volcanic soil.</p>
         <div class="controls"><b>Controls:</b> Mouse · H help</div>
-        <a class="play" href="gardening/emberroot-farm/">▶ Play</a></div>
+        <a class="play" href="gardening/emberroot-farm/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/gardening-dustbowl-garden.jpg" alt="Dustbowl Garden gameplay">
-        <div class="body"><h3>Dustbowl Garden</h3><span class="tag garden">Garden sim</span>
+      <article class="card" data-cat="garden" data-title="dustbowl garden">
+        <a class="thumb" href="gardening/dustbowl-garden/" tabindex="-1" aria-hidden="true"><img src="thumbs/gardening-dustbowl-garden.jpg" alt="Dustbowl Garden gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Dustbowl Garden</h3><span class="tag garden">Garden sim</span></div>
         <p>A dry dustbowl garden. Every drop of water counts.</p>
         <div class="controls"><b>Controls:</b> Mouse · H help</div>
-        <a class="play" href="gardening/dustbowl-garden/">▶ Play</a></div>
+        <a class="play" href="gardening/dustbowl-garden/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/gardening-mushroom-hollow.jpg" alt="Mushroom Hollow gameplay">
-        <div class="body"><h3>Mushroom Hollow</h3><span class="tag garden">Garden sim</span>
+      <article class="card" data-cat="garden" data-title="mushroom hollow">
+        <a class="thumb" href="gardening/mushroom-hollow/" tabindex="-1" aria-hidden="true"><img src="thumbs/gardening-mushroom-hollow.jpg" alt="Mushroom Hollow gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Mushroom Hollow</h3><span class="tag garden">Garden sim</span></div>
         <p>A shady mushroom forest hollow, full of fungi to grow and gather.</p>
         <div class="controls"><b>Controls:</b> Mouse · H help</div>
-        <a class="play" href="gardening/mushroom-hollow/">▶ Play</a></div>
+        <a class="play" href="gardening/mushroom-hollow/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/gardening-starfall-orchard.jpg" alt="Starfall Orchard gameplay">
-        <div class="body"><h3>Starfall Orchard</h3><span class="tag garden">Garden sim</span>
+      <article class="card" data-cat="garden" data-title="starfall orchard">
+        <a class="thumb" href="gardening/starfall-orchard/" tabindex="-1" aria-hidden="true"><img src="thumbs/gardening-starfall-orchard.jpg" alt="Starfall Orchard gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Starfall Orchard</h3><span class="tag garden">Garden sim</span></div>
         <p>An orchard under falling stars. Plant fruit trees and harvest under the night sky.</p>
         <div class="controls"><b>Controls:</b> Mouse · H help</div>
-        <a class="play" href="gardening/starfall-orchard/">▶ Play</a></div>
+        <a class="play" href="gardening/starfall-orchard/">Play →</a></div>
       </article>
     </div>
   </section>
-  <section>
-    <h2><span class="dot" style="background:var(--puzzle)"></span> Puzzle</h2>
+  <section data-cat="puzzle">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Puzzle</h2><span class="sec-count">3 games</span><span class="sec-rule"></span></div>
     <p class="sub">Slow down and think. Logic, memory and number games — mouse and keyboard.</p>
     <div class="grid">
-      <article class="card">
-        <img src="thumbs/puzzle-memory-match.svg" alt="Memory Match gameplay">
-        <div class="body"><h3>Memory Match</h3><span class="tag puzzle">Memory</span>
+      <article class="card" data-cat="puzzle" data-title="memory match">
+        <a class="thumb" href="puzzle/memory-match/" tabindex="-1" aria-hidden="true"><img src="thumbs/puzzle-memory-match.svg" alt="Memory Match gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Memory Match</h3><span class="tag puzzle">Memory</span></div>
         <p>Flip the cards and find all eight pairs. Fewer moves and a faster time mean a better score.</p>
         <div class="controls"><b>Controls:</b> Mouse / touch · R restart</div>
-        <a class="play" href="puzzle/memory-match/">▶ Play</a></div>
+        <a class="play" href="puzzle/memory-match/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/puzzle-number-merge.svg" alt="Number Merge gameplay">
-        <div class="body"><h3>Number Merge</h3><span class="tag puzzle">2048</span>
+      <article class="card" data-cat="puzzle" data-title="number merge">
+        <a class="thumb" href="puzzle/number-merge/" tabindex="-1" aria-hidden="true"><img src="thumbs/puzzle-number-merge.svg" alt="Number Merge gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Number Merge</h3><span class="tag puzzle">2048</span></div>
         <p>Slide the tiles and merge matching numbers. Reach 2048 — and keep going for the high score.</p>
         <div class="controls"><b>Controls:</b> Arrows / WASD · swipe</div>
-        <a class="play" href="puzzle/number-merge/">▶ Play</a></div>
+        <a class="play" href="puzzle/number-merge/">Play →</a></div>
       </article>
-      <article class="card">
-        <img src="thumbs/puzzle-minefield.svg" alt="Minefield gameplay">
-        <div class="body"><h3>Minefield</h3><span class="tag puzzle">Minesweeper</span>
+      <article class="card" data-cat="puzzle" data-title="minefield">
+        <a class="thumb" href="puzzle/minefield/" tabindex="-1" aria-hidden="true"><img src="thumbs/puzzle-minefield.svg" alt="Minefield gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Minefield</h3><span class="tag puzzle">Minesweeper</span></div>
         <p>A 9×9 minefield with 10 hidden mines. Clear it without touching one — your first click is always safe.</p>
         <div class="controls"><b>Controls:</b> Click reveal · Right-click flag</div>
-        <a class="play" href="puzzle/minefield/">▶ Play</a></div>
+        <a class="play" href="puzzle/minefield/">Play →</a></div>
       </article>
     </div>
   </section>
-  <section>
-    <h2><span class="dot" style="background:var(--racing)"></span> Racing</h2>
+  <section data-cat="racing">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Racing</h2><span class="sec-count">1 game</span><span class="sec-rule"></span></div>
     <p class="sub">Against the clock. Brake late, carry speed through the corners.</p>
     <div class="grid">
-      <article class="card">
-        <img src="thumbs/racing-sunset-racer.svg" alt="Sunset Racer gameplay">
-        <div class="body"><h3>Sunset Racer</h3><span class="tag racing">Circuit racer</span>
+      <article class="card" data-cat="racing" data-title="sunset racer">
+        <a class="thumb" href="racing/sunset-racer/" tabindex="-1" aria-hidden="true"><img src="thumbs/racing-sunset-racer.svg" alt="Sunset Racer gameplay" loading="lazy"></a>
+        <div class="body"><div class="card-top"><h3>Sunset Racer</h3><span class="tag racing">Circuit racer</span></div>
         <p>Three laps around a sunset lake circuit. Brake late, carry speed through the corners, beat your best lap.</p>
         <div class="controls"><b>Controls:</b> ↑ accelerate · ← → steer</div>
-        <a class="play" href="racing/sunset-racer/">▶ Play</a></div>
+        <a class="play" href="racing/sunset-racer/">Play →</a></div>
       </article>
     </div>
   </section>
+  <p class="empty" id="empty">No games match that search — try a different word, or pick a category above.</p>
 </main>
 <footer>
+  <div class="rule"></div>
+  <span class="mark">Sometimes you learn, sometimes you win.</span>
   All games are plain HTML + JavaScript — no libraries, no network, no tracking. Best scores are saved in your own browser only.<br>
   Free to play and share under the <a href="LICENSE">MIT License</a>.
 </footer>
+<script>
+(function(){
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[data-cat]'));
+  function setText(id, n){ var el = document.getElementById(id); if (el) el.textContent = n; }
+  // live counts, counted from the page itself
+  setText('count-total', cards.length);
+  var catCount = {};
+  cards.forEach(function(c){ catCount[c.dataset.cat] = (catCount[c.dataset.cat] || 0) + 1; });
+  setText('count-arcade', catCount.arcade || 0);
+  setText('count-garden', catCount.garden || 0);
+  setText('count-puzzle', catCount.puzzle || 0);
+  setText('count-racing', catCount.racing || 0);
+  sections.forEach(function(s){
+    var n = s.querySelectorAll('.card').length;
+    var el = s.querySelector('.sec-count');
+    if (el) el.textContent = n + (n === 1 ? ' game' : ' games');
+  });
+  // filter chips + search
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var search = document.getElementById('search');
+  var showing = document.getElementById('showing');
+  var empty = document.getElementById('empty');
+  function apply(){
+    var active = document.querySelector('.chip.active');
+    var cat = active ? active.dataset.filter : 'all';
+    var q = (search.value || '').trim().toLowerCase();
+    var visible = 0;
+    cards.forEach(function(card){
+      var okCat = cat === 'all' || card.dataset.cat === cat;
+      var okQ = !q || card.dataset.title.indexOf(q) !== -1;
+      var show = okCat && okQ;
+      card.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    sections.forEach(function(s){
+      var any = Array.prototype.slice.call(s.querySelectorAll('.card'))
+        .some(function(c){ return c.style.display !== 'none'; });
+      s.style.display = any ? '' : 'none';
+    });
+    empty.classList.toggle('show', visible === 0);
+    showing.textContent = (cat === 'all' && !q) ? '' : ('Showing ' + visible + ' of ' + cards.length + ' games');
+  }
+  chips.forEach(function(ch){
+    ch.addEventListener('click', function(){
+      chips.forEach(function(c){ c.classList.remove('active'); });
+      ch.classList.add('active');
+      apply();
+    });
+  });
+  search.addEventListener('input', apply);
+})();
+</script>
 </body>
 </html>
