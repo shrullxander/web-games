@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a1712"/><stop offset="1" stop-color="#3a2c18"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect x="390" y="110" width="500" height="440" rx="16" fill="#bbada0"/>
+  <g font-family="system-ui, sans-serif" font-weight="800" text-anchor="middle">
+    <rect x="410" y="130" width="110" height="100" rx="10" fill="#eee4da"/><text x="465" y="198" font-size="52" fill="#776e65">2</text>
+    <rect x="530" y="130" width="110" height="100" rx="10" fill="#f2b179"/><text x="585" y="198" font-size="52" fill="#f9f6f2">8</text>
+    <rect x="650" y="130" width="110" height="100" rx="10" fill="#f59563"/><text x="705" y="198" font-size="52" fill="#f9f6f2">16</text>
+    <rect x="770" y="130" width="110" height="100" rx="10" fill="#edc22e"/><text x="825" y="198" font-size="40" fill="#f9f6f2">128</text>
+    <rect x="410" y="240" width="110" height="100" rx="10" fill="#f67c5f"/><text x="465" y="308" font-size="52" fill="#f9f6f2">32</text>
+    <rect x="530" y="240" width="110" height="100" rx="10" fill="#edcf72"/><text x="585" y="308" font-size="40" fill="#f9f6f2">256</text>
+    <rect x="650" y="240" width="110" height="100" rx="10" fill="#eee4da"/><text x="705" y="308" font-size="52" fill="#776e65">4</text>
+    <rect x="770" y="240" width="110" height="100" rx="10" fill="#f65e3b"/><text x="825" y="308" font-size="52" fill="#f9f6f2">64</text>
+    <rect x="410" y="350" width="110" height="100" rx="10" fill="#edc53f"/><text x="465" y="418" font-size="36" fill="#f9f6f2">1024</text>
+    <rect x="530" y="350" width="110" height="100" rx="10" fill="#ede0c8"/><text x="585" y="418" font-size="52" fill="#776e65">4</text>
+    <rect x="650" y="350" width="110" height="100" rx="10" fill="#f2b179"/><text x="705" y="418" font-size="52" fill="#f9f6f2">8</text>
+    <rect x="770" y="350" width="110" height="100" rx="10" fill="#edc22e"/><text x="825" y="418" font-size="36" fill="#f9f6f2">2048</text>
+    <rect x="410" y="460" width="110" height="70" rx="10" fill="rgba(238,228,218,0.35)"/>
+    <rect x="530" y="460" width="110" height="70" rx="10" fill="rgba(238,228,218,0.35)"/>
+    <rect x="650" y="460" width="110" height="70" rx="10" fill="rgba(238,228,218,0.35)"/>
+    <rect x="770" y="460" width="110" height="70" rx="10" fill="rgba(238,228,218,0.35)"/>
+  </g>
+  <text x="640" y="640" font-family="system-ui, sans-serif" font-size="64" font-weight="800" fill="#edc22e" text-anchor="middle">NUMBER MERGE</text>
+</svg>

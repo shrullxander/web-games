@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="480" height="270">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a0a2e"/>
+      <stop offset="1" stop-color="#050510"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <g fill="#e8f4ff">
+    <circle cx="40" cy="40" r="2"/><circle cx="120" cy="24" r="1.5"/><circle cx="200" cy="52" r="2"/>
+    <circle cx="300" cy="30" r="1.5"/><circle cx="380" cy="60" r="2"/><circle cx="440" cy="28" r="1.5"/>
+    <circle cx="70" cy="110" r="1.5"/><circle cx="420" cy="130" r="2"/><circle cx="160" cy="140" r="1.5"/>
+  </g>
+  <ellipse cx="120" cy="90" rx="90" ry="40" fill="#b678ff" opacity="0.18"/>
+  <ellipse cx="380" cy="150" rx="90" ry="40" fill="#2db8ff" opacity="0.15"/>
+  <!-- enemies -->
+  <path d="M120 60 L104 92 L120 84 L136 92 Z" fill="#ff5d7a"/>
+  <path d="M300 44 L282 78 L300 70 L318 78 Z" fill="#b678ff"/>
+  <g fill="#ff9f1c">
+    <polygon points="200,40 218,50 218,70 200,80 182,70 182,50"/>
+  </g>
+  <circle cx="200" cy="60" r="7" fill="#1a0b00"/>
+  <path d="M380 84 L366 108 L380 100 L394 108 Z" fill="#ff5d7a"/>
+  <!-- bullets -->
+  <g stroke="#ffe066" stroke-width="4" stroke-linecap="round">
+    <path d="M240 150V128"/><path d="M228 150V132"/><path d="M252 150V132"/>
+  </g>
+  <!-- ship -->
+  <path d="M240 216 L224 248 L232 252 L248 252 L256 248 Z" fill="#2db8ff"/>
+  <path d="M240 216 L232 244 L248 244 Z" fill="#7fd4ff"/>
+  <path d="M224 248 L214 258 L228 256 Z" fill="#ff5d7a"/>
+  <path d="M256 248 L266 258 L252 256 Z" fill="#ff5d7a"/>
+  <path d="M240 252 L234 262 L246 262 Z" fill="#ff9f1c"/>
+  <text x="240" y="242" text-anchor="middle" font-family="system-ui, sans-serif" font-size="0" fill="none"/>
+  <text x="240" y="30" text-anchor="middle" font-family="system-ui, sans-serif" font-size="26" font-weight="800" fill="#7fd4ff" letter-spacing="2">STARFALL SHOOTER</text>
+</svg>

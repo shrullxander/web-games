@@ -1,8 +1,9 @@
 # Web Games
 
-A collection of **14 free browser games** — 7 arcade games and 7 gardening games.
-No install, no sign-up, no ads, no tracking. Every game is plain HTML + JavaScript
-with zero dependencies and zero network requests, so they work offline too.
+A collection of **24 free browser games** — 13 arcade, 7 gardening, 3 puzzle and
+1 racing game. No install, no sign-up, no ads, no tracking. Every game is plain
+HTML + JavaScript with zero dependencies and zero network requests, so they work
+offline too.
 
 ## Play
 
@@ -29,6 +30,12 @@ because browsers block ES modules loaded from `file://` — use a local server
 | Neon Courier | Driving | Arrow keys / WASD |
 | Orb Alchemy | Bubble shooter | Mouse aim · Click / Space fire |
 | Crypt Dash | Dungeon crawler | WASD / arrows · Space / click swing |
+| Pixel Serpent | Snake | Arrows / WASD steer · P pause |
+| Starfall Shooter | Space shooter | Arrows / WASD move · Space fire |
+| Neon Bricks | Breakout | ← → / mouse move |
+| Cosmic Pinball | Pinball | Z / M or ← → flippers · Space launch |
+| Skyline Runner | Endless runner | Space / ↑ jump · ↓ slide |
+| Pixel Peaks | Platformer | ← → move · Space jump |
 
 ## Gardening
 
@@ -45,12 +52,29 @@ because browsers block ES modules loaded from `file://` — use a local server
 In the gardening games you plant, water and harvest crops through four seasons;
 days end on a key or a button, never on a timer — play at your own pace.
 
+## Puzzle
+
+| Game | Genre | Controls |
+| --- | --- | --- |
+| Memory Match | Memory | Mouse / touch · R restart |
+| Number Merge | 2048 | Arrows / WASD · swipe |
+| Minefield | Minesweeper | Click reveal · Right-click flag |
+
+## Racing
+
+| Game | Genre | Controls |
+| --- | --- | --- |
+| Sunset Racer | Circuit racer | ↑ accelerate · ← → steer |
+
 ## Structure
 
 ```
-index.html            Launcher page (all games, with screenshots)
-arcade/<game>/        One folder per arcade game (index.html + src/ + thumb.jpg)
-gardening/<game>/     One folder per gardening game (index.html + src/ + thumb.jpg)
+index.html            Launcher page (all games, with thumbnails)
+arcade/<game>/        One folder per arcade game (index.html + src/)
+gardening/<game>/     One folder per gardening game (index.html + src/)
+puzzle/<game>/        One folder per puzzle game (index.html + src/)
+racing/<game>/        One folder per racing game (index.html + src/)
+thumbs/               One thumbnail per game (.jpg for the first 14, .svg for newer games)
 ```
 
 Each game is self-contained in its own folder: open `arcade/crypt-dash/`,

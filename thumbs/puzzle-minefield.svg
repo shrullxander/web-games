@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1a12"/><stop offset="1" stop-color="#1e3a28"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect x="370" y="110" width="540" height="440" rx="16" fill="#1e3a28"/>
+  <g font-family="system-ui, sans-serif" font-weight="800" text-anchor="middle">
+    <rect x="390" y="130" width="80" height="80" rx="8" fill="#0d1a12"/><text x="430" y="186" font-size="34" fill="#4da3ff">1</text>
+    <rect x="478" y="130" width="80" height="80" rx="8" fill="#0d1a12"/><text x="518" y="186" font-size="34" fill="#3dff9e">2</text>
+    <rect x="566" y="130" width="80" height="80" rx="8" fill="#2a5c38"/>
+    <rect x="654" y="130" width="80" height="80" rx="8" fill="#2a5c38"/>
+    <rect x="742" y="130" width="80" height="80" rx="8" fill="#0d1a12"/><text x="782" y="186" font-size="34" fill="#ff5d5d">3</text>
+    <rect x="830" y="130" width="80" height="80" rx="8" fill="#2a5c38"/>
+    <rect x="390" y="218" width="80" height="80" rx="8" fill="#2a5c38"/>
+    <rect x="478" y="218" width="80" height="80" rx="8" fill="#0d1a12"/><text x="518" y="274" font-size="34" fill="#4da3ff">1</text>
+    <rect x="566" y="218" width="80" height="80" rx="8" fill="#2a5c38"/>
+    <rect x="654" y="218" width="80" height="80" rx="8" fill="#2a5c38"/>
+    <rect x="742" y="218" width="80" height="80" rx="8" fill="#2a5c38"/>
+    <rect x="830" y="218" width="80" height="80" rx="8" fill="#2a5c38"/>
+    <rect x="390" y="306" width="80" height="80" rx="8" fill="#2a5c38"/>
+    <rect x="478" y="306" width="80" height="80" rx="8" fill="#2a5c38"/>
+    <rect x="566" y="306" width="80" height="80" rx="8" fill="#2a5c38"/>
+    <rect x="654" y="306" width="80" height="80" rx="8" fill="#2a5c38"/>
+    <rect x="742" y="306" width="80" height="80" rx="8" fill="#2a5c38"/>
+    <rect x="830" y="306" width="80" height="80" rx="8" fill="#2a5c38"/>
+  </g>
+  <g>
+    <circle cx="606" cy="170" r="14" fill="#111"/>
+    <g stroke="#111" stroke-width="3" stroke-linecap="round">
+      <line x1="606" y1="150" x2="606" y2="190"/><line x1="586" y1="170" x2="626" y2="170"/>
+      <line x1="592" y1="156" x2="620" y2="184"/><line x1="620" y1="156" x2="592" y2="184"/>
+    </g>
+    <circle cx="606" cy="170" r="4" fill="#fff"/>
+  </g>
+  <g>
+    <line x1="694" y1="350" x2="694" y2="322" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/>
+    <path d="M694 322 L714 330 L694 340 Z" fill="#ff5d5d"/>
+  </g>
+  <text x="640" y="640" font-family="system-ui, sans-serif" font-size="64" font-weight="800" fill="#3dff9e" text-anchor="middle">MINEFIELD</text>
+</svg>

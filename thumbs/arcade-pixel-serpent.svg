@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="480" height="270">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#071f10"/>
+      <stop offset="1" stop-color="#04140a"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <g stroke="#22c55e" stroke-width="1" opacity="0.15">
+    <path d="M80 0V270M160 0V270M240 0V270M320 0V270M400 0V270"/>
+    <path d="M0 54H480M0 108H480M0 162H480M0 216H480"/>
+  </g>
+  <rect x="6" y="6" width="468" height="258" fill="none" stroke="#22c55e" stroke-width="3" opacity="0.7"/>
+  <!-- snake -->
+  <g fill="#16a34a">
+    <rect x="120" y="150" width="34" height="34" rx="8"/>
+    <rect x="154" y="150" width="34" height="34" rx="8"/>
+    <rect x="188" y="150" width="34" height="34" rx="8"/>
+    <rect x="222" y="150" width="34" height="34" rx="8"/>
+    <rect x="222" y="116" width="34" height="34" rx="8"/>
+    <rect x="222" y="82" width="34" height="34" rx="8"/>
+  </g>
+  <g fill="#4ade80">
+    <rect x="222" y="48" width="34" height="34" rx="9"/>
+  </g>
+  <circle cx="232" cy="60" r="4" fill="#04140a"/>
+  <circle cx="246" cy="60" r="4" fill="#04140a"/>
+  <path d="M239 48 L239 38 M239 38 L234 32 M239 38 L244 32" stroke="#ff4d6d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- food -->
+  <circle cx="350" cy="90" r="13" fill="#ff4d6d"/>
+  <circle cx="345" cy="85" r="4" fill="#fff" opacity="0.8"/>
+  <circle cx="120" cy="90" r="13" fill="#ffd23f"/>
+  <circle cx="115" cy="85" r="4" fill="#fff" opacity="0.8"/>
+  <g stroke="#ffd23f" stroke-width="2">
+    <path d="M120 68V60M120 112V120M98 90H90M142 90H150"/>
+  </g>
+  <text x="240" y="242" text-anchor="middle" font-family="system-ui, sans-serif" font-size="30" font-weight="800" fill="#4ade80" letter-spacing="2">PIXEL SERPENT</text>
+</svg>

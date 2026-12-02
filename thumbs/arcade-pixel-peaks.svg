@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1b2e"/>
+      <stop offset="1" stop-color="#1d3a5f"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#sky)"/>
+  <!-- mountains -->
+  <polygon points="0,230 120,90 240,230" fill="#0a1428" opacity="0.8"/>
+  <polygon points="100,230 260,60 420,230" fill="#0a1428" opacity="0.9"/>
+  <polygon points="240,80 260,60 280,80 272,92 248,92" fill="#ffffff" opacity="0.85"/>
+  <polygon points="100,110 120,90 140,110 132,120 108,120" fill="#ffffff" opacity="0.7"/>
+  <!-- clouds -->
+  <ellipse cx="90" cy="48" rx="46" ry="12" fill="#ffffff" opacity="0.15"/>
+  <ellipse cx="380" cy="36" rx="54" ry="12" fill="#ffffff" opacity="0.15"/>
+  <!-- ground -->
+  <rect x="0" y="215" width="480" height="55" fill="#5b3a29"/>
+  <rect x="0" y="215" width="480" height="12" fill="#4ade80"/>
+  <!-- platform -->
+  <rect x="180" y="150" width="120" height="14" fill="#5b3a29"/>
+  <rect x="180" y="150" width="120" height="6" fill="#4ade80"/>
+  <!-- spikes -->
+  <g fill="#9ca3af">
+    <polygon points="330,215 338,196 346,215"/>
+    <polygon points="346,215 354,196 362,215"/>
+  </g>
+  <!-- stars -->
+  <g fill="#ffd23f">
+    <polygon points="240,108 244,118 255,118 246,125 249,136 240,130 231,136 234,125 225,118 236,118"/>
+    <polygon points="120,168 123,176 132,176 125,181 127,190 120,185 113,190 115,181 108,176 117,176"/>
+  </g>
+  <!-- flag -->
+  <line x1="420" y1="215" x2="420" y2="150" stroke="#d1d5db" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="420,152 452,160 420,172" fill="#22c55e"/>
+  <!-- climber -->
+  <g>
+    <line x1="70" y1="196" x2="64" y2="215" stroke="#1e3a5f" stroke-width="5" stroke-linecap="round"/>
+    <line x1="78" y1="196" x2="84" y2="215" stroke="#1e3a5f" stroke-width="5" stroke-linecap="round"/>
+    <rect x="62" y="176" width="26" height="22" rx="6" fill="#f97316"/>
+    <circle cx="78" cy="166" r="10" fill="#ffd9b0"/>
+    <path d="M68 166 a10 10 0 0 1 20 0 z" fill="#ef4444"/>
+  </g>
+  <text x="240" y="262" font-family="system-ui,sans-serif" font-size="26" font-weight="800" fill="#4ade80" text-anchor="middle">PIXEL PEAKS</text>
+</svg>

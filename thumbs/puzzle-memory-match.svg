@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141021"/><stop offset="1" stop-color="#2a1e5e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <g font-family="system-ui, sans-serif" font-size="120" text-anchor="middle" opacity="0.14" fill="#ffffff">
+    <text x="180" y="150">★</text><text x="620" y="110">♥</text><text x="1080" y="160">☾</text>
+    <text x="200" y="640">⚡</text><text x="1080" y="620">❄</text>
+  </g>
+  <g>
+    <rect x="330" y="180" width="150" height="150" rx="18" fill="#241d45" stroke="#6b5ce7" stroke-width="4"/>
+    <text x="405" y="295" font-family="system-ui, sans-serif" font-size="90" fill="#ffd23f" text-anchor="middle">★</text>
+    <rect x="530" y="180" width="150" height="150" rx="18" fill="#6b5ce7"/>
+    <text x="605" y="295" font-family="system-ui, sans-serif" font-size="90" fill="#ffffff" text-anchor="middle">?</text>
+    <rect x="730" y="180" width="150" height="150" rx="18" fill="#12351f" stroke="#3dff9e" stroke-width="4"/>
+    <text x="805" y="295" font-family="system-ui, sans-serif" font-size="90" fill="#ff5d7a" text-anchor="middle">♥</text>
+    <rect x="330" y="360" width="150" height="150" rx="18" fill="#6b5ce7"/>
+    <text x="405" y="475" font-family="system-ui, sans-serif" font-size="90" fill="#ffffff" text-anchor="middle">?</text>
+    <rect x="530" y="360" width="150" height="150" rx="18" fill="#241d45" stroke="#6b5ce7" stroke-width="4"/>
+    <text x="605" y="475" font-family="system-ui, sans-serif" font-size="90" fill="#7fd4ff" text-anchor="middle">♦</text>
+    <rect x="730" y="360" width="150" height="150" rx="18" fill="#6b5ce7"/>
+    <text x="805" y="475" font-family="system-ui, sans-serif" font-size="90" fill="#ffffff" text-anchor="middle">?</text>
+  </g>
+  <text x="640" y="640" font-family="system-ui, sans-serif" font-size="64" font-weight="800" fill="#ffd23f" text-anchor="middle">MEMORY MATCH</text>
+</svg>

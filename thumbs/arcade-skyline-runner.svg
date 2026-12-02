@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a0b2e"/>
+      <stop offset="0.55" stop-color="#4c1d95"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#sky)"/>
+  <circle cx="400" cy="150" r="34" fill="#fdba74"/>
+  <circle cx="400" cy="150" r="24" fill="#fff7ed"/>
+  <g fill="#e8f4ff">
+    <circle cx="40" cy="26" r="2"/><circle cx="120" cy="16" r="1.5"/><circle cx="220" cy="34" r="2"/>
+    <circle cx="310" cy="20" r="1.5"/><circle cx="60" cy="60" r="1.5"/><circle cx="180" cy="52" r="1.2"/>
+  </g>
+  <!-- far skyline -->
+  <g fill="#2e1065">
+    <rect x="0" y="150" width="60" height="120"/><rect x="70" y="120" width="50" height="150"/>
+    <rect x="130" y="160" width="70" height="110"/><rect x="330" y="130" width="60" height="140"/>
+    <rect x="400" y="170" width="80" height="100"/>
+  </g>
+  <!-- near skyline -->
+  <g fill="#1e0a3c">
+    <rect x="20" y="190" width="80" height="80"/><rect x="210" y="180" width="90" height="90"/>
+    <rect x="360" y="200" width="100" height="70"/>
+  </g>
+  <!-- rooftops -->
+  <rect x="0" y="215" width="180" height="55" fill="#241534"/>
+  <rect x="0" y="215" width="180" height="8" fill="#3b2b52"/>
+  <rect x="210" y="200" width="170" height="70" fill="#241534"/>
+  <rect x="210" y="200" width="170" height="8" fill="#3b2b52"/>
+  <rect x="410" y="225" width="70" height="45" fill="#241534"/>
+  <rect x="410" y="225" width="70" height="8" fill="#3b2b52"/>
+  <!-- coin -->
+  <circle cx="200" cy="180" r="10" fill="#fbbf24"/>
+  <circle cx="200" cy="180" r="6" fill="#fef3c7"/>
+  <!-- drone -->
+  <g>
+    <rect x="300" y="160" width="52" height="18" rx="9" fill="#334155"/>
+    <circle cx="326" cy="169" r="5" fill="#ef4444"/>
+  </g>
+  <!-- runner -->
+  <g>
+    <line x1="150" y1="200" x2="142" y2="215" stroke="#1e3a5f" stroke-width="5" stroke-linecap="round"/>
+    <line x1="158" y1="200" x2="166" y2="215" stroke="#1e3a5f" stroke-width="5" stroke-linecap="round"/>
+    <rect x="140" y="176" width="26" height="26" rx="6" fill="#0ea5e9"/>
+    <circle cx="156" cy="166" r="10" fill="#ffd9b0"/>
+    <path d="M146 166 a10 10 0 0 1 20 0 z" fill="#ef4444"/>
+  </g>
+  <text x="240" y="262" font-family="system-ui,sans-serif" font-size="26" font-weight="800" fill="#fdba74" text-anchor="middle">SKYLINE RUNNER</text>
+</svg>

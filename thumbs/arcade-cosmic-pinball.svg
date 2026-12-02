@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#050514"/>
+      <stop offset="1" stop-color="#2a1065"/>
+    </linearGradient>
+    <radialGradient id="ball" cx="0.35" cy="0.3" r="0.9">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.5" stop-color="#7df9ff"/>
+      <stop offset="1" stop-color="#0369a1"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <g fill="#dbeafe">
+    <circle cx="40" cy="30" r="2"/><circle cx="120" cy="18" r="1.5"/><circle cx="210" cy="44" r="2"/>
+    <circle cx="300" cy="22" r="1.5"/><circle cx="390" cy="38" r="2"/><circle cx="450" cy="16" r="1.5"/>
+    <circle cx="70" cy="70" r="1.5"/><circle cx="440" cy="80" r="2"/><circle cx="180" cy="14" r="1.2"/>
+  </g>
+  <circle cx="420" cy="52" r="16" fill="#fbbf24" opacity="0.9"/>
+  <!-- table -->
+  <path d="M90 250 L90 120 A150 110 0 0 1 390 120 L390 250 Z" fill="#1b1445" stroke="#7c3aed" stroke-width="4"/>
+  <!-- bumpers -->
+  <g>
+    <circle cx="200" cy="120" r="22" fill="#c026d3" stroke="#ff9df5" stroke-width="3"/>
+    <circle cx="280" cy="120" r="22" fill="#c026d3" stroke="#ff9df5" stroke-width="3"/>
+    <circle cx="240" cy="78" r="22" fill="#c026d3" stroke="#ff9df5" stroke-width="3"/>
+    <text x="200" y="124" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">100</text>
+    <text x="280" y="124" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">100</text>
+    <text x="240" y="82" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">100</text>
+  </g>
+  <!-- slingshots -->
+  <polygon points="160,205 138,235 182,235" fill="#7c3aed"/>
+  <polygon points="320,205 298,235 342,235" fill="#7c3aed"/>
+  <!-- flippers -->
+  <g stroke-linecap="round">
+    <line x1="210" y1="238" x2="252" y2="222" stroke="#f59e0b" stroke-width="10"/>
+    <line x1="270" y1="238" x2="228" y2="222" stroke="#f59e0b" stroke-width="10"/>
+  </g>
+  <circle cx="210" cy="238" r="6" fill="#e5e7eb"/>
+  <circle cx="270" cy="238" r="6" fill="#e5e7eb"/>
+  <!-- ball -->
+  <circle cx="240" cy="160" r="11" fill="url(#ball)"/>
+  <text x="240" y="262" font-family="system-ui,sans-serif" font-size="26" font-weight="800" fill="#c084fc" text-anchor="middle">COSMIC PINBALL</text>
+</svg>
