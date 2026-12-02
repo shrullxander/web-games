@@ -1,6 +1,6 @@
 # Web Games
 
-A collection of **24 free browser games** — 13 arcade, 7 gardening, 3 puzzle and
+A collection of **25 free browser games** — 14 arcade, 7 gardening, 3 puzzle and
 1 racing game. No install, no sign-up, no ads, no tracking. Every game is plain
 HTML + JavaScript with zero dependencies and zero network requests, so they work
 offline too.
@@ -36,6 +36,7 @@ because browsers block ES modules loaded from `file://` — use a local server
 | Cosmic Pinball | Pinball | Z / M or ← → flippers · Space launch |
 | Skyline Runner | Endless runner | Space / ↑ jump · ↓ slide |
 | Pixel Peaks | Platformer | ← → move · Space jump |
+| San Andreas Streets | Open city | WASD / arrows · E enter car · Shift run |
 
 ## Gardening
 
