@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a0a2e"/><stop offset="0.55" stop-color="#12082e"/><stop offset="1" stop-color="#050510"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#b678ff" stop-opacity="0.35"/><stop offset="1" stop-color="#b678ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2db8ff" stop-opacity="0.3"/><stop offset="1" stop-color="#2db8ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shipGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#7fd4ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <ellipse cx="300" cy="170" rx="420" ry="260" fill="url(#glowA)"/>
+  <ellipse cx="1020" cy="540" rx="420" ry="260" fill="url(#glowB)"/>
+  <g fill="#ffffff">
+    <circle cx="90" cy="80" r="2"/><circle cx="220" cy="140" r="1.5"/><circle cx="1180" cy="100" r="2"/>
+    <circle cx="1080" cy="200" r="1.5"/><circle cx="150" cy="560" r="2"/><circle cx="1240" cy="420" r="1.5"/>
+    <circle cx="640" cy="60" r="1.5"/><circle cx="820" cy="640" r="2"/><circle cx="420" cy="90" r="1.5"/>
+    <circle cx="60" cy="340" r="1.5"/><circle cx="1150" cy="620" r="2"/><circle cx="520" cy="660" r="1.5"/>
+  </g>
+  <!-- large rock, left -->
+  <g transform="translate(250 430) rotate(18)" stroke="#9aa3c7" stroke-width="3" fill="rgba(154,163,199,0.12)">
+    <polygon points="0,-78 52,-58 84,-12 66,44 22,82 -34,72 -72,38 -84,-22 -48,-64"/>
+    <circle cx="-18" cy="-10" r="10" fill="rgba(154,163,199,0.3)" stroke="none"/>
+    <circle cx="28" cy="26" r="7" fill="rgba(154,163,199,0.3)" stroke="none"/>
+  </g>
+  <!-- medium rock, top right -->
+  <g transform="translate(1010 190) rotate(-24)" stroke="#e0b36a" stroke-width="3" fill="rgba(224,179,106,0.12)">
+    <polygon points="0,-46 34,-34 48,-4 30,32 -4,46 -38,28 -46,-12 -24,-38"/>
+    <circle cx="-10" cy="6" r="6" fill="rgba(224,179,106,0.3)" stroke="none"/>
+  </g>
+  <!-- small rock, bottom right -->
+  <g transform="translate(1120 520) rotate(40)" stroke="#ff8a7a" stroke-width="2.5" fill="rgba(255,138,122,0.12)">
+    <polygon points="0,-26 20,-18 26,6 12,24 -12,22 -24,2 -16,-20"/>
+  </g>
+  <!-- UFO -->
+  <g transform="translate(1150 130)">
+    <ellipse cx="0" cy="6" rx="30" ry="10" fill="#ff5d7a"/>
+    <path d="M -15 -2 A 15 15 0 0 1 15 -2 Z" fill="#3d0a18" stroke="#ffd166" stroke-width="2"/>
+    <circle cx="-19" cy="6" r="3" fill="#ffe066"/><circle cx="0" cy="10" r="3" fill="#ffe066"/><circle cx="19" cy="6" r="3" fill="#ffe066"/>
+  </g>
+  <!-- bullets -->
+  <g stroke="#ffe066" stroke-width="5" stroke-linecap="round">
+    <line x1="700" y1="330" x2="724" y2="312"/><line x1="742" y1="296" x2="766" y2="278"/>
+  </g>
+  <!-- ship, center -->
+  <g transform="translate(640 420) rotate(-38)">
+    <polygon points="52,0 -34,30 -20,0 -34,-30" fill="none" stroke="url(#shipGrad)" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="-30,14 -62,0 -30,-14" fill="#ffb347"/>
+  </g>
+  <!-- particles -->
+  <g fill="#ffb347"><circle cx="330" cy="360" r="4"/><circle cx="360" cy="400" r="3"/><circle cx="300" cy="410" r="2.5"/></g>
+  <g fill="#7fd4ff"><circle cx="950" cy="300" r="3"/><circle cx="990" cy="330" r="2.5"/></g>
+  <text x="640" y="120" text-anchor="middle" font-family="system-ui, sans-serif" font-size="84" font-weight="800" fill="#7fd4ff" letter-spacing="6">ASTEROIDS</text>
+  <text x="640" y="168" text-anchor="middle" font-family="system-ui, sans-serif" font-size="26" font-weight="600" fill="#f2f5ff">Blast the rocks. Dodge the field. Mind the UFO.</text>
+  <text x="640" y="660" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" font-weight="600" fill="#9aa3c7">← → rotate  •  ↑ thrust  •  SPACE fire  •  SHIFT hyperspace</text>
+</svg>
