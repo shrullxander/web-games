@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a1745"/><stop offset="0.45" stop-color="#7a2d4d"/><stop offset="0.75" stop-color="#c65a3a"/><stop offset="1" stop-color="#ff9a3d"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd678" stop-opacity="0.9"/><stop offset="0.4" stop-color="#ff9646" stop-opacity="0.35"/><stop offset="1" stop-color="#ff9646" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gateA" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2d7fb8"/><stop offset="0.5" stop-color="#7fd4ff"/><stop offset="1" stop-color="#2d7fb8"/>
+    </linearGradient>
+    <linearGradient id="gateB" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7a3fd1"/><stop offset="0.5" stop-color="#b678ff"/><stop offset="1" stop-color="#7a3fd1"/>
+    </linearGradient>
+    <linearGradient id="birdGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe066"/><stop offset="0.5" stop-color="#ffb347"/><stop offset="1" stop-color="#ff7a3d"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <g fill="#ffffff" opacity="0.8">
+    <circle cx="90" cy="80" r="2"/><circle cx="220" cy="140" r="1.5"/><circle cx="1180" cy="100" r="2"/>
+    <circle cx="1080" cy="200" r="1.5"/><circle cx="150" cy="560" r="2"/><circle cx="640" cy="60" r="1.5"/>
+    <circle cx="820" cy="640" r="2"/><circle cx="420" cy="90" r="1.5"/><circle cx="60" cy="340" r="1.5"/>
+  </g>
+  <!-- sun -->
+  <circle cx="920" cy="450" r="260" fill="url(#sunGlow)"/>
+  <circle cx="920" cy="450" r="52" fill="#ffe9b0"/>
+  <!-- clouds -->
+  <g fill="#ffd9c2" opacity="0.25">
+    <ellipse cx="300" cy="130" rx="150" ry="28"/><ellipse cx="360" cy="118" rx="90" ry="22"/>
+    <ellipse cx="1000" cy="90" rx="130" ry="24"/><ellipse cx="1050" cy="80" rx="80" ry="18"/>
+  </g>
+  <!-- far mountains -->
+  <path d="M0 560 L80 440 L160 560 L240 470 L320 560 L400 430 L480 560 L560 480 L640 560 L720 450 L800 560 L880 470 L960 560 L1040 440 L1120 560 L1200 480 L1280 560 L1280 720 L0 720 Z" fill="#3a1840" opacity="0.75"/>
+  <!-- near cliffs -->
+  <path d="M0 620 L60 550 L120 620 L180 560 L240 620 L300 545 L360 620 L420 570 L480 620 L540 550 L600 620 L660 565 L720 620 L780 550 L840 620 L900 570 L960 620 L1020 545 L1080 620 L1140 565 L1200 620 L1280 560 L1280 720 L0 720 Z" fill="#260e2c" opacity="0.9"/>
+  <!-- floating lanterns -->
+  <g fill="#ffcf7a">
+    <circle cx="180" cy="300" r="5"/><circle cx="620" cy="200" r="4"/><circle cx="1080" cy="330" r="5"/><circle cx="820" cy="150" r="3.5"/><circle cx="430" cy="430" r="4"/>
+  </g>
+  <!-- crystal gate, left -->
+  <g>
+    <polygon points="180,0 272,0 270,200 252,226 226,216 226,226 200,226 180,200" fill="url(#gateA)"/>
+    <polygon points="180,470 200,444 226,454 226,444 252,444 270,470 272,674 180,674" fill="url(#gateA)"/>
+    <rect x="177" y="220" width="98" height="7" fill="#ffe066"/>
+    <rect x="177" y="443" width="98" height="7" fill="#ffe066"/>
+  </g>
+  <!-- crystal gate, right -->
+  <g>
+    <polygon points="1010,0 1102,0 1100,150 1082,176 1056,166 1056,176 1030,176 1010,150" fill="url(#gateB)"/>
+    <polygon points="1010,520 1030,494 1056,504 1056,494 1082,494 1100,520 1102,674 1010,674" fill="url(#gateB)"/>
+    <rect x="1007" y="170" width="98" height="7" fill="#ffe066"/>
+    <rect x="1007" y="493" width="98" height="7" fill="#ffe066"/>
+  </g>
+  <!-- embers -->
+  <g fill="#ffb347"><circle cx="560" cy="330" r="11"/><circle cx="560" cy="330" r="4" fill="#fff" opacity="0.85"/></g>
+  <g fill="#ffe066"><circle cx="700" cy="250" r="13"/><circle cx="700" cy="250" r="5" fill="#fff" opacity="0.85"/><circle cx="700" cy="250" r="19" fill="none" stroke="#fff7cc" stroke-width="2"/></g>
+  <!-- phoenix bird, center -->
+  <g transform="translate(640 420) rotate(-12)">
+    <path d="M-14 -4 Q-38 -14 -46 -6 Q-34 2 -14 4 Z" fill="#ff7a3d"/>
+    <path d="M-14 2 Q-36 6 -44 14 Q-30 14 -12 8 Z" fill="#e85d3d"/>
+    <ellipse cx="0" cy="0" rx="21" ry="15" fill="url(#birdGrad)"/>
+    <path d="M-4 0 Q-22 -22 -30 -16 Q-20 -2 -2 6 Z" fill="#e85d3d"/>
+    <path d="M8 -12 Q14 -26 20 -20 Q16 -12 12 -10 Z" fill="#ff5d5d"/>
+    <circle cx="9" cy="-5" r="4.5" fill="#fff"/><circle cx="10.5" cy="-5" r="2.2" fill="#1c0a12"/>
+    <polygon points="19,-3 30,1 19,5" fill="#ffd166"/>
+  </g>
+  <!-- ember trail -->
+  <g fill="#ffb347"><circle cx="560" cy="430" r="4"/><circle cx="530" cy="440" r="3"/><circle cx="500" cy="435" r="2.5"/></g>
+  <!-- canyon floor -->
+  <rect x="0" y="674" width="1280" height="46" fill="#1c0a20"/>
+  <rect x="0" y="674" width="1280" height="6" fill="#2c1230"/>
+  <polyline points="0,688 34,704 70,692 110,708 150,694 190,706 230,692 270,706" fill="none" stroke="#ff9a3d" stroke-width="2.5"/>
+  <polyline points="900,688 934,704 970,692 1010,708 1050,694 1090,706 1130,692 1170,706" fill="none" stroke="#ff9a3d" stroke-width="2.5"/>
+  <text x="640" y="120" text-anchor="middle" font-family="system-ui, sans-serif" font-size="84" font-weight="800" fill="#ffb347" letter-spacing="6">EMBERWING</text>
+  <text x="640" y="168" text-anchor="middle" font-family="system-ui, sans-serif" font-size="26" font-weight="600" fill="#fff3d6">One tap to flap. Thread the crystal gates.</text>
+  <text x="640" y="660" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" font-weight="600" fill="#ffd9a0">SPACE / CLICK / TAP to flap  •  P pause  •  R restart</text>
+</svg>
