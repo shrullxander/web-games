@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#070b1e"/><stop offset="0.45" stop-color="#12233f"/><stop offset="0.75" stop-color="#1d3a52"/><stop offset="1" stop-color="#0a1a2c"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#eef2ff" stop-opacity="0.9"/><stop offset="0.4" stop-color="#c8dcff" stop-opacity="0.3"/><stop offset="1" stop-color="#c8dcff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="spireGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1a2f4d"/><stop offset="0.5" stop-color="#3d6a94"/><stop offset="1" stop-color="#16283f"/>
+    </linearGradient>
+    <linearGradient id="kiteGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3c4"/><stop offset="0.5" stop-color="#ffd166"/><stop offset="1" stop-color="#e89b2e"/>
+    </linearGradient>
+    <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#123a4d"/><stop offset="1" stop-color="#06121f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <!-- stars -->
+  <g fill="#dfe9ff">
+    <circle cx="90" cy="80" r="2"/><circle cx="220" cy="140" r="1.5"/><circle cx="1180" cy="100" r="2"/>
+    <circle cx="480" cy="60" r="1.5"/><circle cx="760" cy="180" r="1.5"/><circle cx="60" cy="340" r="1.5"/>
+    <circle cx="640" cy="90" r="2"/><circle cx="340" cy="220" r="1.2"/><circle cx="980" cy="260" r="1.5"/>
+  </g>
+  <!-- moon -->
+  <circle cx="1060" cy="110" r="150" fill="url(#moonGlow)"/>
+  <circle cx="1060" cy="110" r="34" fill="#eef2ff"/>
+  <circle cx="1050" cy="102" r="7" fill="#a0b4dc" opacity="0.5"/><circle cx="1072" cy="120" r="5" fill="#a0b4dc" opacity="0.5"/>
+  <!-- storm clouds -->
+  <g fill="#18223a" opacity="0.9">
+    <ellipse cx="300" cy="90" rx="180" ry="30"/><ellipse cx="230" cy="100" rx="90" ry="20"/><ellipse cx="370" cy="102" rx="100" ry="22"/>
+    <ellipse cx="900" cy="60" rx="160" ry="26"/><ellipse cx="980" cy="70" rx="90" ry="18"/>
+  </g>
+  <!-- lightning bolt -->
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <polyline points="820,40 800,120 824,140 796,230 818,250 790,330" stroke="#cfe4ff" stroke-width="5" opacity="0.9"/>
+    <polyline points="820,40 800,120 824,140 796,230 818,250 790,330" stroke="#ffffff" stroke-width="1.8"/>
+  </g>
+  <!-- headland + lighthouse -->
+  <path d="M0 656 L0 560 L70 526 L150 568 L210 552 L260 656 Z" fill="#0b1526"/>
+  <rect x="95" y="528" width="26" height="128" fill="#101c30"/>
+  <rect x="95" y="554" width="26" height="14" fill="#e8b64c"/><rect x="95" y="594" width="26" height="14" fill="#e8b64c"/>
+  <rect x="99" y="514" width="18" height="16" fill="#ffd166"/>
+  <polygon points="108,522 620,470 620,574" fill="#fff0b4" opacity="0.28"/>
+  <!-- lightning spires, left -->
+  <g>
+    <path d="M180 0 L272 0 L264 174 L238 200 L226 194 L214 200 L188 174 Z" fill="url(#spireGrad)"/>
+    <path d="M180 656 L272 656 L264 470 L238 444 L226 450 L214 444 L188 470 Z" fill="url(#spireGrad)"/>
+    <rect x="178" y="193" width="98" height="6" fill="#9fd8ff"/>
+    <rect x="178" y="445" width="98" height="6" fill="#9fd8ff"/>
+  </g>
+  <!-- lightning spires, right -->
+  <g>
+    <path d="M1010 0 L1102 0 L1094 124 L1068 150 L1056 144 L1044 150 L1018 124 Z" fill="url(#spireGrad)"/>
+    <path d="M1010 656 L1102 656 L1094 520 L1068 494 L1056 500 L1044 494 L1018 520 Z" fill="url(#spireGrad)"/>
+    <rect x="1008" y="143" width="98" height="6" fill="#ffd166"/>
+    <rect x="1008" y="495" width="98" height="6" fill="#ffd166"/>
+  </g>
+  <!-- gust arrows -->
+  <g stroke="#8fe6a8" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.85">
+    <line x1="560" y1="560" x2="560" y2="520"/><polyline points="551,531 560,518 569,531"/>
+    <line x1="600" y1="580" x2="600" y2="540"/><polyline points="591,551 600,538 609,551"/>
+  </g>
+  <text x="580" y="620" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#8fe6a8">UPDRAFT</text>
+  <!-- storm orbs -->
+  <g><circle cx="640" cy="330" r="13" fill="#7fd4ff"/><circle cx="640" cy="330" r="5" fill="#fff" opacity="0.85"/><circle cx="640" cy="330" r="19" fill="none" stroke="#d6f2ff" stroke-width="2"/></g>
+  <g><circle cx="760" cy="260" r="15" fill="#ffd166"/><circle cx="760" cy="260" r="6" fill="#fff" opacity="0.85"/><text x="760" y="265" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="900" fill="#7a4d00">★</text></g>
+  <!-- golden kite, center -->
+  <g transform="translate(640 420) rotate(-12)">
+    <path d="M-16 10 Q-52 22 -84 10" fill="none" stroke="#f0e6c8" stroke-width="2"/>
+    <polygon points="-40,14 -52,19 -42,26" fill="#ff5d5d"/><polygon points="-58,16 -70,21 -60,28" fill="#ffd166"/><polygon points="-76,14 -88,19 -78,26" fill="#7fd4ff"/>
+    <path d="M0 -24 L19 0 L0 24 L-19 0 Z" fill="url(#kiteGrad)"/>
+    <line x1="0" y1="-24" x2="0" y2="24" stroke="#7a4d00" stroke-width="1.6" opacity="0.55"/>
+    <line x1="-19" y1="0" x2="19" y2="0" stroke="#7a4d00" stroke-width="1.6" opacity="0.55"/>
+    <circle cx="0" cy="0" r="4.5" fill="#c0392b"/>
+  </g>
+  <!-- sea -->
+  <rect x="0" y="656" width="1280" height="64" fill="url(#seaGrad)"/>
+  <polyline points="0,664 40,670 80,664 120,670 160,664 200,670 240,664 280,670" fill="none" stroke="#8cdcff" stroke-width="2" opacity="0.5"/>
+  <polyline points="900,664 940,670 980,664 1020,670 1060,664 1100,670 1140,664 1180,670" fill="none" stroke="#8cdcff" stroke-width="2" opacity="0.5"/>
+  <text x="640" y="120" text-anchor="middle" font-family="system-ui, sans-serif" font-size="84" font-weight="800" fill="#ffd166" letter-spacing="6">STORMKITE</text>
+  <text x="640" y="168" text-anchor="middle" font-family="system-ui, sans-serif" font-size="26" font-weight="600" fill="#dfe9ff">One tug lifts the kite. Thread the lightning spires.</text>
+  <text x="640" y="700" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" font-weight="600" fill="#9fd8ff">SPACE / CLICK / TAP to tug  •  P pause  •  R restart  •  M mute</text>
+</svg>
