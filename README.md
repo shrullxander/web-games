@@ -1,6 +1,6 @@
 # Web Games
 
-A collection of **29 free browser games** — 17 arcade, 7 gardening, 4 puzzle and
+A collection of **30 free browser games** — 18 arcade, 7 gardening, 4 puzzle and
 1 racing game. No install, no sign-up, no ads, no tracking. Every game is plain
 HTML + JavaScript with zero dependencies and zero network requests, so they work
 offline too.
@@ -40,6 +40,7 @@ because browsers block ES modules loaded from `file://` — use a local server
 | Asteroids | Vector shooter | ← → rotate · ↑ thrust · Space fire · Shift hyperspace |
 | Emberwing | One-button flyer | Space / click / tap flap · P pause · R restart |
 | Stormkite | One-button flyer | Space / click / tap tug · P pause · R restart · M mute |
+| Whack-a-Mole | Reaction | Click / tap a hole · 1–9 whack · P pause · R restart · M mute |
 
 ## Gardening
 
