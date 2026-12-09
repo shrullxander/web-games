@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1026"/><stop offset="0.55" stop-color="#121a3d"/><stop offset="1" stop-color="#0a0d20"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#60a5fa" stop-opacity="0.30"/><stop offset="1" stop-color="#60a5fa" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f5d67a" stop-opacity="0.28"/><stop offset="1" stop-color="#f5d67a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="crate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8a34c"/><stop offset="0.5" stop-color="#c47a1e"/><stop offset="1" stop-color="#7c4a08"/>
+    </linearGradient>
+    <linearGradient id="crateGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a8"/><stop offset="0.5" stop-color="#f5c542"/><stop offset="1" stop-color="#b97e0e"/>
+    </linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d4a7a"/><stop offset="0.5" stop-color="#26305a"/><stop offset="1" stop-color="#171d3d"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <ellipse cx="300" cy="160" rx="420" ry="260" fill="url(#glowA)"/>
+  <ellipse cx="1020" cy="580" rx="420" ry="260" fill="url(#glowB)"/>
+  <g fill="#ffffff">
+    <circle cx="90" cy="80" r="2"/><circle cx="220" cy="140" r="1.5"/><circle cx="1180" cy="100" r="2"/>
+    <circle cx="1080" cy="200" r="1.5"/><circle cx="150" cy="560" r="2"/><circle cx="1240" cy="420" r="1.5"/>
+    <circle cx="640" cy="60" r="1.5"/><circle cx="820" cy="640" r="2"/>
+  </g>
+  <!-- board -->
+  <rect x="430" y="70" width="420" height="420" rx="16" fill="#0d1129" stroke="#f5d67a" stroke-opacity="0.35" stroke-width="2"/>
+  <!-- floor checker -->
+  <g fill="rgba(255,255,255,0.03)">
+    <rect x="446" y="86" width="64" height="64"/><rect x="574" y="86" width="64" height="64"/><rect x="702" y="86" width="64" height="64"/>
+    <rect x="510" y="150" width="64" height="64"/><rect x="638" y="150" width="64" height="64"/><rect x="766" y="150" width="64" height="64"/>
+    <rect x="446" y="214" width="64" height="64"/><rect x="574" y="214" width="64" height="64"/><rect x="702" y="214" width="64" height="64"/>
+    <rect x="510" y="278" width="64" height="64"/><rect x="638" y="278" width="64" height="64"/><rect x="766" y="278" width="64" height="64"/>
+    <rect x="446" y="342" width="64" height="64"/><rect x="574" y="342" width="64" height="64"/><rect x="702" y="342" width="64" height="64"/>
+    <rect x="510" y="406" width="64" height="64"/><rect x="638" y="406" width="64" height="64"/><rect x="766" y="406" width="64" height="64"/>
+  </g>
+  <!-- walls: top and bottom rows -->
+  <g>
+    <rect x="446" y="86" width="64" height="64" rx="6" fill="url(#wall)"/><rect x="510" y="86" width="64" height="64" rx="6" fill="url(#wall)"/><rect x="574" y="86" width="64" height="64" rx="6" fill="url(#wall)"/><rect x="638" y="86" width="64" height="64" rx="6" fill="url(#wall)"/><rect x="702" y="86" width="64" height="64" rx="6" fill="url(#wall)"/><rect x="766" y="86" width="64" height="64" rx="6" fill="url(#wall)"/>
+    <rect x="446" y="406" width="64" height="64" rx="6" fill="url(#wall)"/><rect x="510" y="406" width="64" height="64" rx="6" fill="url(#wall)"/><rect x="574" y="406" width="64" height="64" rx="6" fill="url(#wall)"/><rect x="638" y="406" width="64" height="64" rx="6" fill="url(#wall)"/><rect x="702" y="406" width="64" height="64" rx="6" fill="url(#wall)"/><rect x="766" y="406" width="64" height="64" rx="6" fill="url(#wall)"/>
+    <rect x="446" y="150" width="64" height="64" rx="6" fill="url(#wall)"/><rect x="446" y="214" width="64" height="64" rx="6" fill="url(#wall)"/><rect x="446" y="278" width="64" height="64" rx="6" fill="url(#wall)"/><rect x="446" y="342" width="64" height="64" rx="6" fill="url(#wall)"/>
+    <rect x="766" y="150" width="64" height="64" rx="6" fill="url(#wall)"/><rect x="766" y="214" width="64" height="64" rx="6" fill="url(#wall)"/><rect x="766" y="278" width="64" height="64" rx="6" fill="url(#wall)"/><rect x="766" y="342" width="64" height="64" rx="6" fill="url(#wall)"/>
+  </g>
+  <!-- goals -->
+  <g fill="none" stroke="#34d399" stroke-width="4">
+    <circle cx="670" cy="182" r="19"/><circle cx="670" cy="310" r="19"/><circle cx="606" cy="374" r="19"/>
+  </g>
+  <g fill="rgba(52,211,153,0.25)">
+    <circle cx="670" cy="182" r="19"/><circle cx="670" cy="310" r="19"/><circle cx="606" cy="374" r="19"/>
+  </g>
+  <!-- crate on goal (gold, with check) -->
+  <g>
+    <rect x="644" y="156" width="52" height="52" rx="7" fill="url(#crateGold)" stroke="#8a5c05" stroke-width="2"/>
+    <path d="M652 164 L712 204 M712 164 L652 204" stroke="rgba(138,92,5,0.8)" stroke-width="2.5"/>
+    <text x="670" y="187" font-family="system-ui, sans-serif" font-size="26" font-weight="800" fill="#fff7d6" text-anchor="middle">✓</text>
+  </g>
+  <!-- plain crates -->
+  <g>
+    <rect x="580" y="284" width="52" height="52" rx="7" fill="url(#crate)" stroke="rgba(60,30,0,0.7)" stroke-width="2"/>
+    <path d="M588 292 L624 328 M624 292 L588 328" stroke="rgba(60,30,0,0.55)" stroke-width="2.5"/>
+    <rect x="580" y="348" width="52" height="52" rx="7" fill="url(#crate)" stroke="rgba(60,30,0,0.7)" stroke-width="2"/>
+    <path d="M588 356 L624 392 M624 356 L588 392" stroke="rgba(60,30,0,0.55)" stroke-width="2.5"/>
+  </g>
+  <!-- worker -->
+  <g>
+    <rect x="518" y="300" width="34" height="26" rx="8" fill="#2dd4bf"/>
+    <circle cx="535" cy="292" r="13" fill="#ffd9b3"/>
+    <path d="M522 290 a13 13 0 0 1 26 0 z" fill="#fbbf24"/>
+    <circle cx="530" cy="292" r="2" fill="#1f2937"/><circle cx="541" cy="292" r="2" fill="#1f2937"/>
+  </g>
+  <!-- arrow showing the push -->
+  <text x="566" y="316" font-family="system-ui, sans-serif" font-size="30" font-weight="800" fill="#f5d67a" text-anchor="middle">→</text>
+  <!-- side panels -->
+  <rect x="60" y="130" width="300" height="120" rx="14" fill="rgba(255,255,255,0.05)" stroke="rgba(245,214,122,0.35)" stroke-width="1.5"/>
+  <text x="80" y="168" font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="#f5d67a">LEVEL</text>
+  <text x="80" y="222" font-family="system-ui, sans-serif" font-size="46" font-weight="800" fill="#f4efe4">Lv 4</text>
+  <rect x="920" y="130" width="300" height="200" rx="14" fill="rgba(255,255,255,0.05)" stroke="rgba(245,214,122,0.35)" stroke-width="1.5"/>
+  <text x="940" y="168" font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="#f5d67a">PUSHES · PAR 8</text>
+  <text x="940" y="222" font-family="system-ui, sans-serif" font-size="46" font-weight="800" fill="#f4efe4">8 / 8</text>
+  <text x="940" y="272" font-family="system-ui, sans-serif" font-size="28" font-weight="800" fill="#f5d67a">★ ★ ★</text>
+  <text x="640" y="590" font-family="system-ui, sans-serif" font-size="64" font-weight="800" fill="#f5d67a" text-anchor="middle">SOKOBAN</text>
+  <text x="640" y="650" font-family="system-ui, sans-serif" font-size="24" font-weight="600" fill="#cdd7ff" text-anchor="middle">Push-box puzzle · 10 levels</text>
+</svg>
