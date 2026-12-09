@@ -630,9 +630,13 @@ function drawMenu() {
   const stars = totalStars();
   text('★ ' + stars + ' / 30 stars earned', FIELD.w / 2, 360, 18, GOLD, 700, 'center');
   const next = firstUnfinished();
-  addButton(FIELD.w / 2 - 130, 396, 260, 56, best.levels[next] || next > 0 ? '▶  Continue — Level ' + (next + 1) : '▶  Play — Level 1', () => { audio.unlock(); audio.play('click'); loadLevel(next); }, { primary: true, size: 20 });
-  addButton(FIELD.w / 2 - 130, 466, 126, 48, 'Levels', () => { audio.play('click'); screen = 'levels'; }, { size: 18 });
-  addButton(FIELD.w / 2 + 4, 466, 126, 48, 'How to play', () => { audio.play('click'); showHelp = !showHelp; }, { size: 18 });
+  // The help overlay covers the menu buttons: do not register them while
+  // it is open, or clicks on the panel would fire the buttons underneath.
+  if (!showHelp) {
+    addButton(FIELD.w / 2 - 130, 396, 260, 56, best.levels[next] || next > 0 ? '▶  Continue — Level ' + (next + 1) : '▶  Play — Level 1', () => { audio.unlock(); audio.play('click'); loadLevel(next); }, { primary: true, size: 20 });
+    addButton(FIELD.w / 2 - 130, 466, 126, 48, 'Levels', () => { audio.play('click'); screen = 'levels'; }, { size: 18 });
+    addButton(FIELD.w / 2 + 4, 466, 126, 48, 'How to play', () => { audio.play('click'); showHelp = !showHelp; }, { size: 18 });
+  }
   if (showHelp) {
     overlayPanel(FIELD.w / 2 - 330, 120, 660, 420);
     text('How to play', FIELD.w / 2, 160, 28, GOLD, 800, 'center');
@@ -853,7 +857,8 @@ window.addEventListener('keydown', (e) => {
     else if (showHelp) showHelp = false;
   } else if (e.code === 'Enter' || e.code === 'Space') {
     e.preventDefault();
-    if (screen === 'menu') loadLevel(firstUnfinished());
+    if (screen === 'menu' && showHelp) showHelp = false;
+    else if (screen === 'menu') loadLevel(firstUnfinished());
     else if (screen === 'win') {
       if (levelIndex < LEVELS.length - 1) loadLevel(levelIndex + 1);
       else screen = 'levels';
