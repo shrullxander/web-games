@@ -1,6 +1,6 @@
 # Web Games
 
-A collection of **33 free browser games** — 19 arcade, 7 gardening, 6 puzzle and
+A collection of **34 free browser games** — 19 arcade, 7 gardening, 7 puzzle and
 1 racing game. No install, no sign-up, no ads, no tracking. Every game is plain
 HTML + JavaScript with zero dependencies and zero network requests, so they work
 offline too.
@@ -68,6 +68,7 @@ days end on a key or a button, never on a timer — play at your own pace.
 | Lumina Blocks | Falling blocks | ← → move · ↑ rotate · Space hard drop · C hold |
 | Sokoban | Push-box puzzle | Arrows / WASD push · U undo · R restart · P pause |
 | Sliding Puzzle | 15-puzzle | Click tile · Arrows / WASD move blank · swipe · U undo · R shuffle · P pause |
+| Word Search | Hidden words | Drag letters · Click start then end · H hint · P pause · R restart |
 
 ## Racing
 

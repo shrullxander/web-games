@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1026"/><stop offset="0.55" stop-color="#141a38"/><stop offset="1" stop-color="#0a0d20"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#8b7cff" stop-opacity="0.30"/><stop offset="1" stop-color="#8b7cff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f5d67a" stop-opacity="0.28"/><stop offset="1" stop-color="#f5d67a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="found" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a8"/><stop offset="0.5" stop-color="#f5c542"/><stop offset="1" stop-color="#d99a12"/>
+    </linearGradient>
+    <linearGradient id="sel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a99cff"/><stop offset="1" stop-color="#6d5df0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <ellipse cx="280" cy="150" rx="420" ry="260" fill="url(#glowA)"/>
+  <ellipse cx="1040" cy="590" rx="420" ry="260" fill="url(#glowB)"/>
+  <g fill="#ffffff">
+    <circle cx="90" cy="80" r="2"/><circle cx="220" cy="140" r="1.5"/><circle cx="1180" cy="100" r="2"/>
+    <circle cx="1080" cy="200" r="1.5"/><circle cx="150" cy="560" r="2"/><circle cx="1240" cy="420" r="1.5"/>
+    <circle cx="640" cy="60" r="1.5"/><circle cx="820" cy="640" r="2"/>
+  </g>
+  <!-- title -->
+  <text x="640" y="96" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="64" fill="#ffffff" letter-spacing="2">WORD SEARCH</text>
+  <text x="640" y="132" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="600" font-size="22" fill="#b8bcc9">Find the hidden words — drag or click-click</text>
+  <!-- board panel -->
+  <rect x="150" y="170" width="520" height="520" rx="18" fill="#0d1129" stroke="#f5d67a" stroke-opacity="0.35" stroke-width="2"/>
+  <!-- 8x8 grid, cell 58, gap 4, origin 170,190 -->
+  <g font-family="system-ui, sans-serif" font-weight="800" font-size="30" text-anchor="middle">
+    <!-- GALAXY diagonal (row 0..5, col 0..5) highlighted gold -->
+    <g>
+      <rect x="170" y="190" width="58" height="58" rx="9" fill="url(#found)"/><text x="199" y="230" fill="#241a02">G</text>
+      <rect x="232" y="252" width="58" height="58" rx="9" fill="url(#found)"/><text x="261" y="292" fill="#241a02">A</text>
+      <rect x="294" y="314" width="58" height="58" rx="9" fill="url(#found)"/><text x="323" y="354" fill="#241a02">L</text>
+      <rect x="356" y="376" width="58" height="58" rx="9" fill="url(#found)"/><text x="385" y="416" fill="#241a02">A</text>
+      <rect x="418" y="438" width="58" height="58" rx="9" fill="url(#found)"/><text x="447" y="478" fill="#241a02">X</text>
+      <rect x="480" y="500" width="58" height="58" rx="9" fill="url(#found)"/><text x="509" y="540" fill="#241a02">Y</text>
+    </g>
+    <!-- COMET horizontal row 1, violet selection -->
+    <g>
+      <rect x="232" y="190" width="58" height="58" rx="9" fill="url(#sel)" opacity="0.85"/><text x="261" y="230" fill="#ffffff">C</text>
+      <rect x="294" y="190" width="58" height="58" rx="9" fill="url(#sel)" opacity="0.85"/><text x="323" y="230" fill="#ffffff">O</text>
+      <rect x="356" y="190" width="58" height="58" rx="9" fill="url(#sel)" opacity="0.85"/><text x="385" y="230" fill="#ffffff">M</text>
+      <rect x="418" y="190" width="58" height="58" rx="9" fill="url(#sel)" opacity="0.85"/><text x="447" y="230" fill="#ffffff">E</text>
+      <rect x="480" y="190" width="58" height="58" rx="9" fill="url(#sel)" opacity="0.85"/><text x="509" y="230" fill="#ffffff">T</text>
+    </g>
+    <!-- filler letters -->
+    <g fill="#e8eaf2" font-size="26">
+      <text x="571" y="230">K</text><text x="633" y="230">Q</text>
+      <text x="199" y="292">Z</text><text x="571" y="292">R</text><text x="633" y="292">W</text>
+      <text x="199" y="354">N</text><text x="261" y="354">B</text><text x="571" y="354">S</text><text x="633" y="354">V</text>
+      <text x="199" y="416">P</text><text x="261" y="416">T</text><text x="323" y="416">D</text><text x="571" y="416">U</text><text x="633" y="416">J</text>
+      <text x="199" y="478">H</text><text x="261" y="478">F</text><text x="323" y="478">M</text><text x="385" y="478">O</text><text x="571" y="478">I</text><text x="633" y="478">E</text>
+      <text x="199" y="540">L</text><text x="261" y="540">S</text><text x="323" y="540">A</text><text x="385" y="540">R</text><text x="447" y="540">N</text><text x="571" y="540">G</text><text x="633" y="540">D</text>
+      <text x="199" y="602">O</text><text x="261" y="602">R</text><text x="323" y="602">B</text><text x="385" y="602">I</text><text x="447" y="602">T</text><text x="509" y="602">E</text><text x="571" y="602">C</text><text x="633" y="602">Y</text>
+      <text x="199" y="664">U</text><text x="261" y="664">N</text><text x="323" y="664">E</text><text x="385" y="664">P</text><text x="447" y="664">A</text><text x="509" y="664">Q</text><text x="571" y="664">L</text><text x="633" y="664">M</text>
+    </g>
+  </g>
+  <!-- word list panel -->
+  <rect x="730" y="170" width="400" height="520" rx="18" fill="#0d1129" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
+  <text x="758" y="222" font-family="system-ui, sans-serif" font-weight="800" font-size="24" fill="#f5d67a">FIND THESE WORDS</text>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="26">
+    <text x="758" y="282" fill="#c6f232">✓ GALAXY</text>
+    <text x="758" y="330" fill="#c6f232">✓ COMET</text>
+    <text x="758" y="378" fill="#e8eaf2">· ORBIT</text>
+    <text x="758" y="426" fill="#e8eaf2">· NEBULA</text>
+    <text x="758" y="474" fill="#e8eaf2">· ROCKET</text>
+    <text x="758" y="522" fill="#e8eaf2">· PLANET</text>
+    <text x="758" y="570" fill="#e8eaf2">· COSMOS</text>
+    <text x="758" y="618" fill="#e8eaf2">· SATURN</text>
+  </g>
+  <text x="758" y="664" font-family="system-ui, sans-serif" font-weight="700" font-size="20" fill="#c6f232">Score 1,100 · 2/8 found</text>
+  <line x1="790" y1="275" x2="930" y2="275" stroke="#c6f232" stroke-width="3"/>
+  <line x1="790" y1="323" x2="912" y2="323" stroke="#c6f232" stroke-width="3"/>
+</svg>
