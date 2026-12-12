@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Penalty Shootout gameplay">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1026"/><stop offset=".55" stop-color="#14224a"/><stop offset="1" stop-color="#0d2b26"/>
+    </linearGradient>
+    <linearGradient id="pitch" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b814e"/><stop offset="1" stop-color="#0e4d2c"/>
+    </linearGradient>
+    <radialGradient id="flood" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff6c8" stop-opacity=".8"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ballG" cx=".38" cy=".34" r=".8">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9c4d4"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#sky)"/>
+  <ellipse cx="52" cy="30" rx="130" ry="90" fill="url(#flood)"/>
+  <ellipse cx="428" cy="30" rx="130" ry="90" fill="url(#flood)"/>
+  <g fill="#fff6d8"><circle cx="40" cy="24" r="4"/><circle cx="56" cy="24" r="4"/><circle cx="40" cy="38" r="4"/><circle cx="56" cy="38" r="4"/><circle cx="424" cy="24" r="4"/><circle cx="440" cy="24" r="4"/><circle cx="424" cy="38" r="4"/><circle cx="440" cy="38" r="4"/></g>
+  <!-- crowd -->
+  <g opacity=".8">
+    <circle cx="90" cy="52" r="2.4" fill="#ffd9a0"/><circle cx="130" cy="44" r="2" fill="#a8c8ff"/><circle cx="175" cy="56" r="2.4" fill="#ffb3c8"/><circle cx="220" cy="46" r="2" fill="#c6f232"/><circle cx="262" cy="54" r="2.4" fill="#ffffff"/><circle cx="305" cy="44" r="2" fill="#8b7cff"/><circle cx="348" cy="56" r="2.4" fill="#ffd9a0"/><circle cx="392" cy="48" r="2" fill="#a8c8ff"/><circle cx="112" cy="68" r="2" fill="#ffffff"/><circle cx="200" cy="70" r="2.2" fill="#4ac8ff"/><circle cx="285" cy="68" r="2" fill="#ffb3c8"/><circle cx="368" cy="70" r="2.2" fill="#c6f232"/>
+  </g>
+  <!-- ad board -->
+  <rect x="0" y="82" width="480" height="20" fill="#0c0e18"/>
+  <rect x="0" y="82" width="480" height="3" fill="#c6f232"/>
+  <text x="240" y="97" font-family="system-ui,sans-serif" font-size="12" font-weight="900" fill="#c6f232" text-anchor="middle">PENALTY SHOOTOUT</text>
+  <!-- pitch -->
+  <rect x="0" y="196" width="480" height="74" fill="url(#pitch)"/>
+  <g fill="#ffffff" opacity=".06"><rect x="0" y="196" width="480" height="12"/><rect x="0" y="220" width="480" height="12"/><rect x="0" y="244" width="480" height="12"/></g>
+  <path d="M70 270 L140 212 H340 L410 270" fill="none" stroke="#ffffff" stroke-width="3" opacity=".7"/>
+  <!-- goal + net -->
+  <rect x="105" y="102" width="270" height="98" fill="#08121c" opacity=".55"/>
+  <g stroke="#ffffff" stroke-width="1" opacity=".22">
+    <path d="M127 102 V200 M149 102 V200 M171 102 V200 M193 102 V200 M215 102 V200 M237 102 V200 M259 102 V200 M281 102 V200 M303 102 V200 M325 102 V200 M347 102 V200"/>
+    <path d="M105 122 H375 M105 142 H375 M105 162 H375 M105 182 H375"/>
+  </g>
+  <path d="M105 200 V102 H375 V200" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+  <!-- keeper diving right -->
+  <g transform="translate(318 158) rotate(52)">
+    <path d="M-4 22 L-20 46 M6 22 L22 44" stroke="#1a1d2b" stroke-width="9" stroke-linecap="round"/>
+    <rect x="-16" y="-24" width="32" height="50" rx="11" fill="#ffcf3f"/>
+    <rect x="-16" y="2" width="32" height="5" fill="#ffffff"/>
+    <path d="M-14 -16 L-42 -34 M14 -16 L42 -34" stroke="#ffcf3f" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="-46" cy="-37" r="9" fill="#ff5a7a"/><circle cx="46" cy="-37" r="9" fill="#ff5a7a"/>
+    <circle cx="0" cy="-36" r="11" fill="#f2c49b"/>
+    <path d="M-11 -38 a11 11 0 0 1 22 0 Z" fill="#2a1d16"/>
+  </g>
+  <!-- ball flying to top-left bin + trail -->
+  <g fill="#ffffff"><circle cx="238" cy="222" r="4" opacity=".3"/><circle cx="214" cy="204" r="5" opacity=".45"/><circle cx="190" cy="186" r="6" opacity=".6"/><circle cx="166" cy="168" r="7" opacity=".8"/></g>
+  <circle cx="140" cy="148" r="17" fill="url(#ballG)"/>
+  <g fill="#171a26"><path d="M140 138 l7 5 -2.6 8 h-8.8 l-2.6-8 Z"/><circle cx="128" cy="158" r="4"/><circle cx="152" cy="158" r="4"/><circle cx="140" cy="162" r="3.4"/></g>
+  <!-- aim reticle on the ball target -->
+  <g stroke="#c6f232" stroke-width="3" fill="none">
+    <circle cx="140" cy="148" r="26"/>
+    <path d="M140 112 v12 M140 172 v12 M104 148 h12 M164 148 h12"/>
+  </g>
+  <!-- confetti -->
+  <g><rect x="118" y="112" width="7" height="4" fill="#c6f232" transform="rotate(30 121 114)"/><rect x="168" y="118" width="7" height="4" fill="#ff5a7a" transform="rotate(-24 171 120)"/><circle cx="196" cy="140" r="3" fill="#4ac8ff"/><circle cx="96" cy="150" r="3" fill="#ffd23f"/><rect x="150" y="104" width="7" height="4" fill="#8b7cff" transform="rotate(48 153 106)"/></g>
+  <!-- power bar -->
+  <rect x="150" y="248" width="180" height="11" rx="5.5" fill="#0c0e18" opacity=".8"/>
+  <rect x="249" y="248" width="49" height="11" fill="#c6f232" opacity=".85"/>
+  <rect x="150" y="248" width="122" height="11" rx="5.5" fill="#4ac8ff"/>
+  <circle cx="272" cy="253.5" r="8" fill="#ffffff"/>
+  <text x="24" y="40" font-family="Georgia,serif" font-size="27" font-weight="900" fill="#c6f232">PENALTY</text>
+  <text x="24" y="66" font-family="Georgia,serif" font-size="27" font-weight="900" fill="#ffffff">SHOOTOUT</text>
+</svg>
