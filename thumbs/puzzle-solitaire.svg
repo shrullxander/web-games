@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <radialGradient id="felt" cx="50%" cy="38%" r="85%">
+      <stop offset="0%" stop-color="#177a52"/>
+      <stop offset="55%" stop-color="#0d5c3d"/>
+      <stop offset="100%" stop-color="#04281a"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff3cf"/>
+      <stop offset="55%" stop-color="#e8c15a"/>
+      <stop offset="100%" stop-color="#a87c14"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f1e6cb"/>
+    </linearGradient>
+    <linearGradient id="back" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8c1d2f"/>
+      <stop offset="100%" stop-color="#430a16"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#felt)"/>
+  <ellipse cx="320" cy="150" rx="300" ry="150" fill="none" stroke="#e8c15a" stroke-opacity=".28" stroke-width="2"/>
+  <g fill="#e8c15a" opacity=".55">
+    <circle cx="70" cy="60" r="2.4"/><circle cx="150" cy="34" r="1.8"/><circle cx="520" cy="48" r="2.2"/>
+    <circle cx="590" cy="110" r="1.7"/><circle cx="46" cy="180" r="1.9"/><circle cx="604" cy="250" r="2.3"/>
+    <circle cx="250" cy="26" r="1.6"/><circle cx="420" cy="30" r="2"/>
+  </g>
+  <!-- card back -->
+  <g transform="rotate(-14 205 185)">
+    <rect x="150" y="105" width="110" height="154" rx="10" fill="url(#back)" stroke="#e8c15a" stroke-width="3"/>
+    <rect x="160" y="115" width="90" height="134" rx="7" fill="none" stroke="#e8c15a" stroke-opacity=".6" stroke-width="1.6"/>
+    <circle cx="205" cy="182" r="26" fill="#e8c15a"/>
+    <text x="205" y="196" font-size="34" text-anchor="middle" fill="#5e1020">♠</text>
+  </g>
+  <!-- ace of spades -->
+  <g transform="rotate(-4 320 180)">
+    <rect x="265" y="100" width="110" height="154" rx="10" fill="url(#card)" stroke="#cbbd97" stroke-width="2"/>
+    <text x="278" y="128" font-family="Georgia,serif" font-weight="bold" font-size="24" fill="#1c2430">A</text>
+    <text x="278" y="152" font-size="20" fill="#1c2430">♠</text>
+    <text x="320" y="212" font-size="74" text-anchor="middle" fill="#1c2430">♠</text>
+  </g>
+  <!-- queen of hearts -->
+  <g transform="rotate(9 435 185)">
+    <rect x="380" y="105" width="110" height="154" rx="10" fill="url(#card)" stroke="#cbbd97" stroke-width="2"/>
+    <text x="393" y="133" font-family="Georgia,serif" font-weight="bold" font-size="24" fill="#c0273a">Q</text>
+    <text x="393" y="157" font-size="20" fill="#c0273a">♥</text>
+    <rect x="402" y="138" width="66" height="92" rx="7" fill="#e8c15a" fill-opacity=".22" stroke="#b8860b" stroke-width="1.6"/>
+    <text x="435" y="188" font-family="Georgia,serif" font-weight="bold" font-size="46" text-anchor="middle" fill="#c0273a">Q</text>
+    <text x="435" y="220" font-size="28" text-anchor="middle" fill="#c0273a">♥</text>
+  </g>
+  <text x="320" y="322" font-family="Georgia,serif" font-weight="bold" font-size="42" letter-spacing="3"
+        text-anchor="middle" fill="url(#gold)">SOLITAIRE</text>
+  <text x="320" y="346" font-family="Georgia,serif" font-size="15" letter-spacing="6"
+        text-anchor="middle" fill="#cfe6d8">♠ ♥ KLONDIKE ROYALE ♣ ♦</text>
+</svg>

@@ -1,6 +1,6 @@
 # Web Games
 
-A collection of **35 free browser games** — 20 arcade, 7 gardening, 7 puzzle and
+A collection of **37 free browser games** — 21 arcade, 7 gardening, 8 puzzle and
 1 racing game. No install, no sign-up, no ads, no tracking. Every game is plain
 HTML + JavaScript with zero dependencies and zero network requests, so they work
 offline too.
@@ -43,6 +43,7 @@ because browsers block ES modules loaded from `file://` — use a local server
 | Whack-a-Mole | Reaction | Click / tap a hole · 1–9 whack · P pause · R restart · M mute |
 | Pong vs AI | Neon rally | Mouse / touch drag · ↑ ↓ or W S move · 1–3 difficulty · P pause · R restart · M mute |
 | Penalty Shootout | Aim + timing | Mouse / touch aim · hold + release shoot · click to dive · P pause · R restart · M mute |
+| Darts | Aim + timing | Mouse / touch / arrows aim · hold + release throw · P pause · R restart · M mute |
 
 ## Gardening
 
@@ -70,6 +71,7 @@ days end on a key or a button, never on a timer — play at your own pace.
 | Sokoban | Push-box puzzle | Arrows / WASD push · U undo · R restart · P pause |
 | Sliding Puzzle | 15-puzzle | Click tile · Arrows / WASD move blank · swipe · U undo · R shuffle · P pause |
 | Word Search | Hidden words | Drag letters · Click start then end · H hint · P pause · R restart |
+| Solitaire | Klondike | Drag / click cards · Double-click to foundation · Draw 1 or 3 · U undo · H hint · A auto · P pause |
 
 ## Racing
 
