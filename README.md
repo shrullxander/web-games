@@ -1,7 +1,7 @@
 # Web Games
 
-A collection of **38 free browser games** — 22 arcade, 7 gardening, 8 puzzle and
-1 racing game. No install, no sign-up, no ads, no tracking. Every game is plain
+A collection of **39 free browser games** — 22 arcade, 7 gardening, 8 puzzle and
+2 racing games. No install, no sign-up, no ads, no tracking. Every game is plain
 HTML + JavaScript with zero dependencies and zero network requests, so they work
 offline too.
 
@@ -79,6 +79,7 @@ days end on a key or a button, never on a timer — play at your own pace.
 | Game | Genre | Controls |
 | --- | --- | --- |
 | Sunset Racer | Circuit racer | ↑ accelerate · ← → steer |
+| Drag Strip Racer | Drag racing | Hold Space gas · ↑/W shift · N nitro · P pause · R restart · M mute |
 
 ## Structure
 
