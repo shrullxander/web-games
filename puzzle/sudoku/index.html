@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Sudoku Aurora — Number Puzzle</title>
+<style>
+  :root{
+    --gold:#e8c15a; --gold2:#b8860b; --ink:#f2eefc; --violet:#8b7cff; --violet2:#c9a0ff;
+    --lime:#c6f232; --red:#ff5d73;
+    --board:min(92vw,540px);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink); overflow-x:hidden; user-select:none; -webkit-user-select:none;
+    background:
+      radial-gradient(1100px 650px at 50% -12%, rgba(139,124,255,.34), transparent 60%),
+      radial-gradient(900px 600px at 88% 112%, rgba(232,193,90,.16), transparent 60%),
+      radial-gradient(800px 560px at 6% 108%, rgba(64,224,208,.13), transparent 60%),
+      radial-gradient(ellipse at 50% 36%, #241b4d 0%, #171233 48%, #0b0820 82%, #060412 100%);
+    background-attachment:fixed;
+  }
+  body::before{ /* aurora bands + vignette */
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      repeating-linear-gradient(115deg, rgba(255,255,255,.014) 0 2px, transparent 2px 5px),
+      radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(0,0,0,.55) 100%);
+  }
+  #dust{position:fixed; inset:0; z-index:0; pointer-events:none}
+  #confetti{position:fixed; inset:0; z-index:60; pointer-events:none}
+  #wrap{position:relative; z-index:1; max-width:1020px; margin:0 auto; padding:10px 12px 70px}
+
+  /* ---------- HUD ---------- */
+  #hud{display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;
+       padding:8px 4px 12px}
+  #brand{font-family:Georgia,"Times New Roman",serif; font-size:clamp(19px,3.4vw,27px);
+         letter-spacing:.06em; color:var(--gold); text-shadow:0 2px 14px rgba(0,0,0,.6),0 0 22px rgba(232,193,90,.35)}
+  #brand small{display:block; font-size:11px; letter-spacing:.34em; color:#d8ccff; opacity:.85; font-family:inherit}
+  .stats{display:flex; gap:8px; flex-wrap:wrap}
+  .pill{background:linear-gradient(180deg,rgba(10,6,32,.55),rgba(10,6,32,.34));
+        border:1px solid rgba(201,160,255,.45); border-radius:999px; padding:5px 13px;
+        font-size:13px; font-weight:600; box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 10px rgba(0,0,0,.35)}
+  .pill b{color:var(--gold); font-variant-numeric:tabular-nums}
+  .pill.warn b{color:var(--red)}
+  .btns{display:flex; gap:7px; flex-wrap:wrap}
+  button{font:inherit; cursor:pointer; color:var(--ink);
+    background:linear-gradient(180deg,#372a6e,#241a4d); border:1px solid rgba(201,160,255,.55);
+    border-radius:10px; padding:7px 13px; font-size:13.5px; font-weight:700;
+    box-shadow:0 4px 12px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
+    transition:transform .08s, filter .15s, box-shadow .15s}
+  button:hover{filter:brightness(1.25); box-shadow:0 4px 16px rgba(139,124,255,.4)}
+  button:active{transform:translateY(1px) scale(.98)}
+  button:disabled{opacity:.38; cursor:default; filter:none}
+  button.gold{background:linear-gradient(180deg,#f4d67c,#c9971f); color:#3a2a04; border-color:#ffe9a8}
+  button.on{background:linear-gradient(180deg,#f4d67c,#c9971f); color:#3a2a04; border-color:#ffe9a8}
+
+  /* ---------- Layout: board + side panel ---------- */
+  #stage{display:flex; gap:22px; align-items:flex-start; justify-content:center; flex-wrap:wrap}
+  #board-frame{
+    padding:10px; border-radius:18px;
+    background:linear-gradient(165deg,rgba(58,42,120,.72),rgba(20,14,52,.82));
+    border:1.5px solid rgba(201,160,255,.55);
+    box-shadow:0 26px 60px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.16),
+               0 0 46px rgba(139,124,255,.28);
+  }
+  #board{
+    display:grid; grid-template-columns:repeat(9,1fr); grid-template-rows:repeat(9,1fr);
+    width:var(--board); height:var(--board);
+    background:linear-gradient(160deg,#1d1642,#120d30);
+    border:2.5px solid rgba(232,193,90,.8); border-radius:8px; overflow:hidden;
+    box-shadow:inset 0 0 34px rgba(0,0,0,.55);
+  }
+  #board.blurred{filter:blur(9px) brightness(.75)}
+  .cell{
+    position:relative; display:flex; align-items:center; justify-content:center;
+    font-size:calc(var(--board)/15.5); font-weight:600; cursor:pointer; padding:0;
+    color:#aee7ff; background:transparent; border:0; border-radius:0; box-shadow:none;
+    border-right:1px solid rgba(201,160,255,.20); border-bottom:1px solid rgba(201,160,255,.20);
+    font-variant-numeric:tabular-nums; transition:background .12s;
+  }
+  .cell:hover{filter:none; box-shadow:none}
+  .cell:active{transform:none}
+  .cell.br{border-right:2.5px solid rgba(232,193,90,.75)}
+  .cell.bb{border-bottom:2.5px solid rgba(232,193,90,.75)}
+  .cell.edge-r{border-right:0}
+  .cell.edge-b{border-bottom:0}
+  .cell.given{color:#ffffff; font-weight:800; text-shadow:0 0 10px rgba(201,160,255,.55)}
+  .cell.hinted{color:var(--lime); font-weight:800; text-shadow:0 0 10px rgba(198,242,50,.5)}
+  .cell.peer{background:rgba(139,124,255,.13)}
+  .cell.same{background:rgba(232,193,90,.30); color:#fff3cf}
+  .cell.sel{background:rgba(139,124,255,.48); box-shadow:inset 0 0 0 2.5px var(--gold),
+             inset 0 0 18px rgba(232,193,90,.45); z-index:1}
+  .cell.wrong{color:var(--red); text-shadow:0 0 10px rgba(255,93,115,.6)}
+  .cell.conflict{background:rgba(255,93,115,.26)}
+  .cell.unitflash{animation:unitflash .85s ease}
+  @keyframes unitflash{
+    0%{background:rgba(198,242,50,.65)} 55%{background:rgba(232,193,90,.5)} 100%{background:transparent}
+  }
+  .cell.pop span.digit{animation:pop .28s cubic-bezier(.2,.9,.3,1.5)}
+  @keyframes pop{0%{transform:scale(.3); opacity:0} 100%{transform:scale(1); opacity:1}}
+  .cell.shake{animation:shake .32s ease}
+  @keyframes shake{20%{transform:translateX(-4px)}45%{transform:translateX(4px)}70%{transform:translateX(-3px)}}
+  .notes{
+    position:absolute; inset:4%; display:grid; grid-template-columns:repeat(3,1fr);
+    grid-template-rows:repeat(3,1fr); pointer-events:none;
+  }
+  .notes i{font-style:normal; display:flex; align-items:center; justify-content:center;
+    font-size:calc(var(--board)/42); font-weight:600; color:#c9b8ff; line-height:1}
+
+  /* ---------- Side panel ---------- */
+  #panel{width:270px; max-width:92vw; display:flex; flex-direction:column; gap:14px}
+  .panel-box{
+    border-radius:16px; padding:14px 16px;
+    background:linear-gradient(170deg,rgba(46,34,102,.66),rgba(16,11,44,.78));
+    border:1px solid rgba(201,160,255,.4);
+    box-shadow:0 16px 38px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .panel-box h3{margin:0 0 10px; font-size:12px; letter-spacing:.26em; color:#c9b8ff; font-weight:800}
+  #diff-pick{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+  #diff-pick button{padding:9px 6px; font-size:13.5px}
+  #diff-pick button small{display:block; font-size:10.5px; font-weight:600; opacity:.75; margin-top:1px}
+  #tools{display:grid; grid-template-columns:repeat(4,1fr); gap:7px}
+  #tools button{padding:9px 2px; font-size:12.5px; line-height:1.25}
+  #tools button .ic{display:block; font-size:17px; margin-bottom:2px}
+  #pad{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+  #pad button{
+    position:relative; padding:13px 0 11px; font-size:25px; font-weight:800; border-radius:13px;
+    color:#eaf6ff; font-variant-numeric:tabular-nums;
+    background:linear-gradient(180deg,#453389,#2a1e5e);
+  }
+  #pad button small{position:absolute; top:4px; right:8px; font-size:10.5px; font-weight:700; color:var(--gold)}
+  #pad button.done{opacity:.32}
+  #pad button.hot{box-shadow:0 0 0 2px var(--gold),0 4px 18px rgba(232,193,90,.45)}
+  #progress-line{font-size:13px; color:#d8ccff; text-align:center}
+  #progress-line b{color:var(--gold)}
+
+  #toast{position:fixed; left:50%; bottom:56px; transform:translateX(-50%) translateY(16px); z-index:55;
+    background:rgba(12,8,36,.94); border:1px solid rgba(232,193,90,.6); color:var(--ink);
+    padding:9px 18px; border-radius:999px; font-size:14px; font-weight:600; opacity:0;
+    transition:opacity .25s, transform .25s; pointer-events:none; max-width:92vw; text-align:center}
+  #toast.show{opacity:1; transform:translateX(-50%)}
+
+  /* ---------- Overlays ---------- */
+  .overlay{position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(ellipse at 50% 40%, rgba(24,16,64,.55), rgba(6,4,20,.9));
+    backdrop-filter:blur(3px); padding:16px}
+  .overlay[hidden]{display:none}
+  .panel{max-width:520px; width:100%; text-align:center; padding:34px 30px 28px; border-radius:20px;
+    background:linear-gradient(170deg,rgba(46,34,102,.97),rgba(16,11,44,.98));
+    border:1.5px solid rgba(232,193,90,.65);
+    box-shadow:0 30px 80px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.14), 0 0 60px rgba(139,124,255,.3)}
+  .panel .suits{font-size:22px; letter-spacing:.5em; color:var(--violet2); text-shadow:0 0 18px rgba(139,124,255,.7)}
+  .panel h1{font-family:Georgia,serif; margin:8px 0 2px; font-size:clamp(34px,7vw,50px); letter-spacing:.04em;
+    background:linear-gradient(180deg,#fff3cf,#e8c15a 55%,#a87c14); -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}
+  .panel h2{font-family:Georgia,serif; margin:6px 0; font-size:32px; color:var(--gold)}
+  .panel p{color:#e2dbff; line-height:1.55; font-size:15px; margin:10px 0}
+  .panel .how{text-align:left; font-size:13.5px; color:#d8ccff; background:rgba(0,0,0,.25);
+    border:1px solid rgba(201,160,255,.35); border-radius:12px; padding:12px 16px; margin:14px 0; line-height:1.65}
+  .diffpick{display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:16px 0 6px}
+  .diffpick button{padding:11px 8px; font-size:15px; border-radius:12px}
+  .diffpick button small{display:block; font-size:11px; font-weight:600; opacity:.78; margin-top:2px}
+  .big{font-size:17px; padding:13px 34px; border-radius:13px; margin-top:14px}
+  .bestline{font-size:13px; color:#c9b8ff; margin-top:14px; line-height:1.6}
+  .bestline b{color:var(--gold)}
+  .winstats{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:16px 0 4px}
+  .winstats .pill{font-size:15px; padding:8px 16px}
+  #status,#selftest-result,#errors{position:absolute; width:1px; height:1px; overflow:hidden;
+    clip-path:inset(50%); white-space:nowrap}
+  @media (max-width:900px){
+    #panel{width:var(--board)}
+    #pad{grid-template-columns:repeat(9,1fr); gap:6px}
+    #pad button{font-size:20px; padding:11px 0 9px; border-radius:10px}
+    #pad button small{top:2px; right:4px; font-size:9px}
+  }
+  @media (max-width:560px){
+    #hud{justify-content:center; text-align:center}
+    #brand small{letter-spacing:.22em}
+    button{padding:5px 8px; font-size:12px}
+    .pill{padding:3px 8px; font-size:11.5px}
+    .btns,.stats{justify-content:center}
+    #board-frame{padding:6px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important; transition:none!important}
+  }
+</style>
+</head>
+<body>
+<canvas id="dust"></canvas>
+<canvas id="confetti"></canvas>
+<div id="wrap">
+  <header id="hud">
+    <div id="brand">✦ Sudoku Aurora<small>NUMBER PUZZLE · NORTHERN LIGHTS</small></div>
+    <div class="stats">
+      <span class="pill">Score <b id="st-score">0</b></span>
+      <span class="pill">Time <b id="st-time">0:00</b></span>
+      <span class="pill" id="pill-mistakes">Mistakes <b id="st-mistakes">0/3</b></span>
+      <span class="pill">Best <b id="st-best">—</b></span>
+    </div>
+    <div class="btns">
+      <button id="btn-new" title="New puzzle (R)">✦ New</button>
+      <button id="btn-pause" title="Pause (P)">⏸</button>
+      <button id="btn-mute" title="Mute (M)">🔊</button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <div id="board-frame">
+      <div id="board" role="grid" aria-label="Sudoku board: fill every row, column and 3 by 3 box with the digits 1 to 9"></div>
+    </div>
+    <aside id="panel">
+      <div class="panel-box">
+        <h3>DIFFICULTY</h3>
+        <div id="diff-pick" role="group" aria-label="Difficulty"></div>
+      </div>
+      <div class="panel-box">
+        <h3>TOOLS</h3>
+        <div id="tools">
+          <button id="btn-undo" title="Undo (U)"><span class="ic">↩</span>Undo</button>
+          <button id="btn-erase" title="Erase (Backspace)"><span class="ic">⌫</span>Erase</button>
+          <button id="btn-notes" title="Notes mode (N)" aria-pressed="false"><span class="ic">✎</span>Notes</button>
+          <button id="btn-hint" title="Hint (H)"><span class="ic">💡</span><span id="hint-label">Hint · 3</span></button>
+        </div>
+      </div>
+      <div class="panel-box">
+        <h3>NUMBER PAD</h3>
+        <div id="pad" role="group" aria-label="Number pad"></div>
+        <p id="progress-line">Filled <b id="st-filled">0/81</b> · streak <b id="st-streak">0</b> 🔥</p>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div id="toast" role="status"></div>
+
+<div class="overlay" id="ov-menu">
+  <div class="panel">
+    <div class="suits">✦ ✧ ✦</div>
+    <h1>Sudoku Aurora</h1>
+    <p>The classic number puzzle under the northern lights. Every puzzle is
+       freshly generated with exactly one solution — fill each row, column
+       and 3×3 box with the digits 1–9.</p>
+    <div class="how">
+      🖱️ <b>Click</b> a cell, then a number — or type <b>1–9</b> · arrows move.<br>
+      ✎ <b>Notes</b> mode pencils in candidates · <b>U</b> undo · <b>H</b> hint (3 per game).<br>
+      ⚠️ Three mistakes end the run. Correct digits lock in and build your streak 🔥
+    </div>
+    <div class="diffpick" id="menu-diff" role="group" aria-label="Choose difficulty"></div>
+    <button class="gold big" id="btn-start">▶ &nbsp;Start puzzle</button>
+    <div class="bestline" id="menu-best"></div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-pause" hidden>
+  <div class="panel">
+    <div class="suits">✧</div>
+    <h2>Paused</h2>
+    <p>The aurora waits for you. Timer stopped, board hidden.</p>
+    <button class="gold big" id="btn-resume">▶ &nbsp;Resume</button><br>
+    <button class="big" id="btn-pause-new">✦ &nbsp;New puzzle</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov-over" hidden>
+  <div class="panel">
+    <div class="suits">✧</div>
+    <h2>Three Mistakes</h2>
+    <p>The lights dim… but the puzzle is still solvable. Keep going with a
+       score penalty, restart this puzzle, or start a fresh one.</p>
+    <div class="winstats">
+      <span class="pill">Score <b id="over-score">0</b></span>
+      <span class="pill">Time <b id="over-time">0:00</b></span>
+      <span class="pill">Filled <b id="over-filled">0/81</b></span>
+    </div>
+    <button class="gold big" id="btn-keep">▶ &nbsp;Keep playing (−100)</button><br>
+    <button class="big" id="btn-restart">↩ &nbsp;Restart puzzle</button>
+    <button class="big" id="btn-over-new">✦ &nbsp;New puzzle</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov-win" hidden>
+  <div class="panel">
+    <div class="suits">✦ ✧ ✦</div>
+    <h1>Puzzle Solved!</h1>
+    <p id="win-sub">Every row, column and box in perfect harmony. 👑</p>
+    <div class="winstats">
+      <span class="pill">Score <b id="win-score">0</b></span>
+      <span class="pill">Time <b id="win-time">0:00</b></span>
+      <span class="pill">Mistakes <b id="win-mistakes">0</b></span>
+    </div>
+    <div class="bestline" id="win-best"></div>
+    <button class="gold big" id="btn-again">✦ &nbsp;Play again</button>
+  </div>
+</div>
+
+<p id="status" role="status" aria-live="polite"></p>
+<p id="selftest-result"></p>
+<p id="errors"></p>
+<script>
+  window.__errors = [];
+  window.addEventListener('error', function (e) {
+    window.__errors.push(String(e.message || e.error || 'error'));
+    document.getElementById('errors').textContent = window.__errors.join(' | ');
+  });
+</script>
+<script type="module" src="./src/main.js"></script>
+<a href="../../index.html" style="position:fixed;bottom:8px;left:8px;z-index:9999;font:600 12px system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);padding:4px 9px;border-radius:999px;text-decoration:none;opacity:.7">← All games</a>
+</body>
+</html>
