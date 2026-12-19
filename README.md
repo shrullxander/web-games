@@ -1,6 +1,6 @@
 # Web Games
 
-A collection of **41 free browser games** — 22 arcade, 7 gardening, 10 puzzle and
+A collection of **42 free browser games** — 22 arcade, 7 gardening, 11 puzzle and
 2 racing games. No install, no sign-up, no ads, no tracking. Every game is plain
 HTML + JavaScript with zero dependencies and zero network requests, so they work
 offline too.
@@ -75,6 +75,7 @@ days end on a key or a button, never on a timer — play at your own pace.
 | Solitaire | Klondike | Drag / click cards · Double-click to foundation · Draw 1 or 3 · U undo · H hint · A auto · P pause |
 | Sudoku | Number puzzle | Click cell + number pad · 1–9 keys · N notes · H hint · U undo · P pause |
 | Nonogram | Picross logic | Drag to paint · Right-click ✕ mark · Arrows + Space/X · H hint · U undo · P pause |
+| Minesweeper Deluxe | Mine-sweeping logic | Click reveal · Right-click / long-press flag · Click number to chord · F flag mode · H hint · P pause |
 
 ## Racing
 
