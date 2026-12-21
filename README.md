@@ -1,6 +1,6 @@
 # Web Games
 
-A collection of **43 free browser games** — 22 arcade, 7 gardening, 12 puzzle and
+A collection of **44 free browser games** — 23 arcade, 7 gardening, 12 puzzle and
 2 racing games. No install, no sign-up, no ads, no tracking. Every game is plain
 HTML + JavaScript with zero dependencies and zero network requests, so they work
 offline too.
@@ -45,6 +45,7 @@ because browsers block ES modules loaded from `file://` — use a local server
 | Penalty Shootout | Aim + timing | Mouse / touch aim · hold + release shoot · click to dive · P pause · R restart · M mute |
 | Darts | Aim + timing | Mouse / touch / arrows aim · hold + release throw · P pause · R restart · M mute |
 | Blackjack | Casino cards | Click chips to bet · H hit · S stand · D double · T split · U surrender · I hint · P pause · M mute |
+| Pulsewave DJ | Rhythm | D F J K hit · hold long notes · tap lanes · P pause · M mute |
 
 ## Gardening
 

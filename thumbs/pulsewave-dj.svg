@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d0b45"/><stop offset=".55" stop-color="#0d0624"/><stop offset="1" stop-color="#05020f"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#8b5cf6" stop-opacity=".55"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity=".4"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/><stop offset=".52" stop-color="#8b5cf6"/><stop offset="1" stop-color="#f472b6"/>
+    </linearGradient>
+    <linearGradient id="hitline" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#f472b6"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <circle cx="150" cy="90" r="190" fill="url(#glow1)"/>
+  <circle cx="520" cy="120" r="170" fill="url(#glow2)"/>
+  <g fill="#e9e4ff">
+    <circle cx="60" cy="50" r="2" opacity=".8"/><circle cx="140" cy="150" r="1.6" opacity=".5"/>
+    <circle cx="560" cy="60" r="2" opacity=".7"/><circle cx="600" cy="200" r="1.6" opacity=".5"/>
+    <circle cx="40" cy="250" r="1.8" opacity=".6"/><circle cx="490" cy="300" r="1.5" opacity=".45"/>
+  </g>
+  <!-- equalizer -->
+  <g opacity=".35">
+    <rect x="8" y="352" width="10" height="48" fill="#22d3ee"/><rect x="26" y="330" width="10" height="70" fill="#34d399"/>
+    <rect x="44" y="362" width="10" height="38" fill="#fbbf24"/><rect x="62" y="342" width="10" height="58" fill="#f472b6"/>
+    <rect x="568" y="346" width="10" height="54" fill="#22d3ee"/><rect x="586" y="326" width="10" height="74" fill="#34d399"/>
+    <rect x="604" y="358" width="10" height="42" fill="#fbbf24"/><rect x="622" y="338" width="10" height="62" fill="#f472b6"/>
+  </g>
+  <!-- lanes -->
+  <g>
+    <rect x="172" y="96" width="72" height="304" fill="#22d3ee" opacity=".10"/>
+    <rect x="246" y="96" width="72" height="304" fill="#34d399" opacity=".10"/>
+    <rect x="320" y="96" width="72" height="304" fill="#fbbf24" opacity=".10"/>
+    <rect x="394" y="96" width="72" height="304" fill="#f472b6" opacity=".10"/>
+    <g stroke="#a78bfa" stroke-opacity=".35">
+      <rect x="172" y="96" width="72" height="304" fill="none"/>
+      <rect x="246" y="96" width="72" height="304" fill="none"/>
+      <rect x="320" y="96" width="72" height="304" fill="none"/>
+      <rect x="394" y="96" width="72" height="304" fill="none"/>
+    </g>
+  </g>
+  <!-- hold note -->
+  <rect x="262" y="150" width="40" height="150" rx="12" fill="#34d399" opacity=".55"/>
+  <!-- notes -->
+  <g>
+    <rect x="180" y="196" width="56" height="24" rx="12" fill="#22d3ee"/>
+    <rect x="186" y="200" width="44" height="6" rx="3" fill="#ffffff" opacity=".85"/>
+    <rect x="254" y="288" width="56" height="24" rx="12" fill="#34d399"/>
+    <rect x="260" y="292" width="44" height="6" rx="3" fill="#ffffff" opacity=".85"/>
+    <rect x="254" y="138" width="56" height="24" rx="12" fill="#34d399"/>
+    <rect x="328" y="238" width="56" height="24" rx="12" fill="#fbbf24"/>
+    <rect x="334" y="242" width="44" height="6" rx="3" fill="#ffffff" opacity=".85"/>
+    <rect x="402" y="166" width="56" height="24" rx="12" fill="#f472b6"/>
+    <rect x="408" y="170" width="44" height="6" rx="3" fill="#ffffff" opacity=".85"/>
+    <rect x="402" y="316" width="56" height="24" rx="12" fill="#f472b6"/>
+    <rect x="408" y="320" width="44" height="6" rx="3" fill="#ffffff" opacity=".85"/>
+  </g>
+  <!-- hit line + receptors -->
+  <rect x="164" y="330" width="310" height="5" rx="2.5" fill="url(#hitline)"/>
+  <g font-family="Segoe UI, system-ui, sans-serif" font-size="17" font-weight="800" text-anchor="middle">
+    <rect x="180" y="318" width="56" height="30" rx="15" fill="#22d3ee" fill-opacity=".18" stroke="#22d3ee" stroke-width="2.5"/>
+    <text x="208" y="340" fill="#ffffff">D</text>
+    <rect x="254" y="318" width="56" height="30" rx="15" fill="#34d399" fill-opacity=".18" stroke="#34d399" stroke-width="2.5"/>
+    <text x="282" y="340" fill="#ffffff">F</text>
+    <rect x="328" y="318" width="56" height="30" rx="15" fill="#fbbf24" fill-opacity=".18" stroke="#fbbf24" stroke-width="2.5"/>
+    <text x="356" y="340" fill="#ffffff">J</text>
+    <rect x="402" y="318" width="56" height="30" rx="15" fill="#f472b6" fill-opacity=".18" stroke="#f472b6" stroke-width="2.5"/>
+    <text x="430" y="340" fill="#ffffff">K</text>
+  </g>
+  <text x="320" y="58" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif"
+        font-size="44" font-weight="900" letter-spacing="2" fill="url(#title)">PULSEWAVE DJ</text>
+  <text x="320" y="86" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif"
+        font-size="14" font-weight="700" letter-spacing="5" fill="#b9aede">FOUR LANES · ONE TRACK</text>
+</svg>
