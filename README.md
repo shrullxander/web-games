@@ -1,116 +1,52 @@
-# Web Games
+# PS2 Arcade — Web Games
 
-A collection of **47 free browser games** — 25 arcade, 7 gardening, 12 puzzle and
-3 racing games. No install, no sign-up, no ads, no tracking. Every game is plain
-HTML + JavaScript with zero dependencies and zero network requests, so they work
-offline too.
+**5 PS2-class 3D browser games** on the road to 100. Free, no install, no
+sign-up, no ads. Every game is a full 3D world with animated menus, music,
+particles, a polished HUD, and keyboard + touch controls.
 
-## Play
+**▶ Play now: https://shrullxander.github.io/web-games/**
 
-- **Online (GitHub Pages):** open the Pages link for this repo and click Play on any game.
-- **Locally:** serve this folder with any static server and open `index.html`:
+## The games
 
-```bash
-python3 -m http.server 8000
-# then open http://localhost:8000/
-```
-
-Opening `index.html` directly from disk (`file://`) may not work for the games,
-because browsers block ES modules loaded from `file://` — use a local server
-(any of the commands above, or `npx serve`).
-
-## Arcade
-
-| Game | Genre | Controls |
+| Game | Genre | About |
 | --- | --- | --- |
-| Aurora Angler | Fishing | ← → move · Space cast |
-| Fort Ember | Tower defense | 1 / 2 / 3 build · Space start wave |
-| Pulse Drummer | Rhythm | D F J K |
-| Crystal Delve | Digging | Arrow keys / WASD |
-| Neon Courier | Driving | Arrow keys / WASD |
-| Orb Alchemy | Bubble shooter | Mouse aim · Click / Space fire |
-| Crypt Dash | Dungeon crawler | WASD / arrows · Space / click swing |
-| Pixel Serpent | Snake | Arrows / WASD steer · P pause |
-| Starfall Shooter | Space shooter | Arrows / WASD move · Space fire |
-| Neon Bricks | Breakout | ← → / mouse move |
-| Cosmic Pinball | Pinball | Z / M or ← → flippers · Space launch |
-| Skyline Runner | Endless runner | Space / ↑ jump · ↓ slide |
-| Pixel Peaks | Platformer | ← → move · Space jump |
-| San Andreas Streets | Open city | WASD / arrows · E enter car · Shift run |
-| Asteroids | Vector shooter | ← → rotate · ↑ thrust · Space fire · Shift hyperspace |
-| Emberwing | One-button flyer | Space / click / tap flap · P pause · R restart |
-| Stormkite | One-button flyer | Space / click / tap tug · P pause · R restart · M mute |
-| Whack-a-Mole | Reaction | Click / tap a hole · 1–9 whack · P pause · R restart · M mute |
-| Pong vs AI | Neon rally | Mouse / touch drag · ↑ ↓ or W S move · 1–3 difficulty · P pause · R restart · M mute |
-| Penalty Shootout | Aim + timing | Mouse / touch aim · hold + release shoot · click to dive · P pause · R restart · M mute |
-| Darts | Aim + timing | Mouse / touch / arrows aim · hold + release throw · P pause · R restart · M mute |
-| Blackjack | Casino cards | Click chips to bet · H hit · S stand · D double · T split · U surrender · I hint · P pause · M mute |
-| Pulsewave DJ | Rhythm | D F J K hit · hold long notes · tap lanes · P pause · M mute |
-| Crystal Bastion | Tower defense | Click build · 1–4 towers · Space wave · U upgrade · X sell · F speed · P pause · M mute |
-| Skybound Relic | Action platformer | ← → run · Space jump / wall-jump · Shift dash · P pause · M mute |
+| ⭐ [Colosseum Clash](ps2/colosseum-clash/) | Fighting | Torch-lit arena brawler. Chain combos, guard, unleash your special. Best-of rounds with health + energy bars. |
+| [Neon City Racer](ps2/neon-city-racer/) | Racing | Beat 3 rivals over 2 laps through a neon city, checkpoint gate to checkpoint gate. |
+| [Sky Island Adventure](ps2/sky-island-adventure/) | 3D Platformer | Leap between floating islands. Earn 3 stars: finish, collect 70% of crystals, beat par time. |
+| [Dragon Valley](ps2/dragon-valley/) | Action Adventure | Four chapters of quests and combat to wake the valley's guardian dragon. |
+| [Turbo Soccer Arena](ps2/turbo-soccer-arena/) | Sports | Fast, physical arena soccer under the floodlights. Sprint, tackle, shoot. |
 
-## Gardening
+## How to play
 
-| Game | Theme | Controls |
-| --- | --- | --- |
-| Moonpetal Acres | Moonlit garden | Mouse · H help |
-| Frostvale Greenhouse | Frosty greenhouse | Mouse · H help |
-| Tidepool Garden | Coastal tidepool | Mouse · H help |
-| Emberroot Farm | Volcanic farm | Mouse · H help |
-| Dustbowl Garden | Dry dustbowl | Mouse · H help |
-| Mushroom Hollow | Mushroom forest | Mouse · H help |
-| Starfall Orchard | Orchard under falling stars | Mouse · H help |
+Open the launcher, pick a game, press **▶ PLAY**. Each game shows its own
+controls on its menu screen.
 
-In the gardening games you plant, water and harvest crops through four seasons;
-days end on a key or a button, never on a timer — play at your own pace.
+- **Keyboard:** move with WASD / arrow keys; action keys are shown in-game.
+- **Touch:** on-screen stick and buttons appear automatically on phones.
+- Sound starts after your first tap or key press (browser rule).
 
-## Puzzle
+## The PS2 standard
 
-| Game | Genre | Controls |
-| --- | --- | --- |
-| Memory Match | Memory | Mouse / touch · R restart |
-| Number Merge | 2048 | Arrows / WASD · swipe |
-| Minefield | Minesweeper | Click reveal · Right-click flag |
-| Lumina Blocks | Falling blocks | ← → move · ↑ rotate · Space hard drop · C hold |
-| Sokoban | Push-box puzzle | Arrows / WASD push · U undo · R restart · P pause |
-| Sliding Puzzle | 15-puzzle | Click tile · Arrows / WASD move blank · swipe · U undo · R shuffle · P pause |
-| Word Search | Hidden words | Drag letters · Click start then end · H hint · P pause · R restart |
-| Solitaire | Klondike | Drag / click cards · Double-click to foundation · Draw 1 or 3 · U undo · H hint · A auto · P pause |
-| Sudoku | Number puzzle | Click cell + number pad · 1–9 keys · N notes · H hint · U undo · P pause |
-| Nonogram | Picross logic | Drag to paint · Right-click ✕ mark · Arrows + Space/X · H hint · U undo · P pause |
-| Minesweeper Deluxe | Mine-sweeping logic | Click reveal · Right-click / long-press flag · Click number to chord · F flag mode · H hint · P pause |
-| 2048 Deluxe | Tile-merging numbers | Arrows / WASD / swipe slide · U undo · T theme · P pause · R restart · M mute |
+This arcade restarted from zero — the old 47 mini-games are retired. From now
+on, every new game must clear the PS2 bar before it earns a slot:
 
-## Racing
+- Real 3D world (Three.js, vendored locally in `ps2/lib/` — no CDN)
+- Animated menu, HUD, pause and game-over flow
+- Music + sound effects (WebAudio, no audio files)
+- Particles, lighting and game feel, not just mechanics
+- Full touch controls, playable on a phone
+- A different genre/mechanism from the previous games
+- Headless QA: 0 console errors before shipping
 
-| Game | Genre | Controls |
-| --- | --- | --- |
-| Sunset Racer | Circuit racer | ↑ accelerate · ← → steer |
-| Drag Strip Racer | Drag racing | Hold Space gas · ↑/W shift · N nitro · P pause · R restart · M mute |
-| Apex Drift Circuit | Drift circuit racer | W A S D / arrows drive · Space handbrake drift · Shift nitro · R reset · P pause · M mute |
+Progress: **5 / 100 PS2 games (5%)**. One new PS2 game at a time, each in a
+different genre. Trust the process.
 
-## Structure
+## Tech
 
-```
-index.html            Launcher page (all games, with thumbnails)
-arcade/<game>/        One folder per arcade game (index.html + src/)
-gardening/<game>/     One folder per gardening game (index.html + src/)
-puzzle/<game>/        One folder per puzzle game (index.html + src/)
-racing/<game>/        One folder per racing game (index.html + src/)
-thumbs/               One thumbnail per game (.jpg for the first 14, .svg for newer games)
-```
-
-Each game is self-contained in its own folder: open `arcade/crypt-dash/`,
-for example, and it just works. Best scores are stored in the player's own
-browser (`localStorage`) and never leave the device.
-
-## Deploy to GitHub Pages
-
-1. Push this folder to a public repository.
-2. In the repo: **Settings → Pages → Build and deployment → Source: Deploy from a branch**,
-   branch `main`, folder `/ (root)`.
-3. Your games are live at `https://<username>.github.io/<repo>/`.
+Plain HTML + JavaScript + Three.js (`ps2/lib/three.min.js`, local copy).
+No build step, no dependencies to install, no tracking. Open `index.html`
+or serve the folder with any static server.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Free to play, share and remix.
+MIT — see [LICENSE](LICENSE).
