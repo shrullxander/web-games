@@ -323,16 +323,26 @@ const LEVELS=[
    AUDIO — original WebAudio music + SFX (starts on interaction)
    ============================================================ */
 const AudioSys={
-  ctx:null,master:null,musicGain:null,sfxGain:null,mode:"off",step:0,nextT:0,timer:null,noiseBuf:null,
+  ctx:null,master:null,musicGain:null,sfxGain:null,delaySend:null,mode:"off",step:0,nextT:0,timer:null,noiseBuf:null,
   init(){
     if(this.ctx){if(this.ctx.state==="suspended")this.ctx.resume();return;}
     const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
     this.ctx=new AC();
     this.master=this.ctx.createGain(); this.master.gain.value=muted?0:0.9;
     const comp=this.ctx.createDynamicsCompressor();
+    comp.threshold.value=-18; comp.knee.value=18; comp.ratio.value=5;
+    comp.attack.value=0.004; comp.release.value=0.18;
     this.master.connect(comp); comp.connect(this.ctx.destination);
-    this.musicGain=this.ctx.createGain(); this.musicGain.gain.value=0.42; this.musicGain.connect(this.master);
+    this.musicGain=this.ctx.createGain(); this.musicGain.gain.value=0.40; this.musicGain.connect(this.master);
     this.sfxGain=this.ctx.createGain(); this.sfxGain.gain.value=0.9; this.sfxGain.connect(this.master);
+    /* dotted-echo send for the plucky lead — instant sky-adventure space */
+    const delay=this.ctx.createDelay(1); delay.delayTime.value=0.27;
+    const fb=this.ctx.createGain(); fb.gain.value=0.34;
+    const damp=this.ctx.createBiquadFilter(); damp.type="lowpass"; damp.frequency.value=2600;
+    const wet=this.ctx.createGain(); wet.gain.value=0.30;
+    this.delaySend=this.ctx.createGain(); this.delaySend.gain.value=1;
+    this.delaySend.connect(delay); delay.connect(damp); damp.connect(fb); fb.connect(delay);
+    damp.connect(wet); wet.connect(this.musicGain);
     const len=this.ctx.sampleRate*1.2, buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate), d=buf.getChannelData(0);
     for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
     this.noiseBuf=buf;
@@ -341,65 +351,116 @@ const AudioSys={
   },
   setMuted(m){muted=m;store.set("muted",m);if(this.master)this.master.gain.setTargetAtTime(m?0:0.9,this.ctx.currentTime,0.03);updateMuteUI();},
   freq(midi){return 440*Math.pow(2,(midi-69)/12);},
-  tone(midi,t,dur,type,vol,dest,slideTo){
+  tone(midi,t,dur,type,vol,dest,slideTo,attack){
     if(!this.ctx)return;
     const o=this.ctx.createOscillator(),g=this.ctx.createGain();
     o.type=type||"triangle"; o.frequency.setValueAtTime(this.freq(midi),t);
     if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(30,this.freq(slideTo)),t+dur);
-    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+0.015);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+(attack||0.015));
     g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
     o.connect(g); g.connect(dest||this.musicGain); o.start(t); o.stop(t+dur+0.05);
   },
-  noise(t,dur,vol,fFrom,fTo){
+  /* plucked string: bright attack, fast decay, octave shimmer + echo */
+  pluck(midi,t,vol){
+    if(!this.ctx)return;
+    const o=this.ctx.createOscillator(),o2=this.ctx.createOscillator(),g=this.ctx.createGain();
+    o.type="triangle"; o.frequency.value=this.freq(midi);
+    o2.type="square"; o2.frequency.value=this.freq(midi+12);
+    const g2=this.ctx.createGain(); g2.gain.value=0.16;
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(vol*0.32,t+0.09);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.46);
+    o.connect(g); o2.connect(g2); g2.connect(g);
+    g.connect(this.musicGain); g.connect(this.delaySend);
+    o.start(t); o.stop(t+0.5); o2.start(t); o2.stop(t+0.5);
+  },
+  kick(t,vol){
+    if(!this.ctx)return;
+    const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+    o.type="sine";
+    o.frequency.setValueAtTime(128,t);
+    o.frequency.exponentialRampToValueAtTime(46,t+0.13);
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.17);
+    o.connect(g); g.connect(this.musicGain); o.start(t); o.stop(t+0.2);
+  },
+  noise(t,dur,vol,fFrom,fTo,dest,ftype){
     if(!this.ctx)return;
     const s=this.ctx.createBufferSource(); s.buffer=this.noiseBuf; s.loop=true;
-    const f=this.ctx.createBiquadFilter(); f.type="bandpass"; f.Q.value=0.9;
+    const f=this.ctx.createBiquadFilter(); f.type=ftype||"bandpass"; f.Q.value=0.9;
     f.frequency.setValueAtTime(fFrom,t); f.frequency.exponentialRampToValueAtTime(Math.max(60,fTo),t+dur);
     const g=this.ctx.createGain(); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    s.connect(f); f.connect(g); g.connect(this.sfxGain); s.start(t); s.stop(t+dur+0.05);
+    s.connect(f); f.connect(g); g.connect(dest||this.sfxGain); s.start(t); s.stop(t+dur+0.05);
   },
   /* original loops: chord roots + pentatonic-ish melodies, 32 steps */
   SONGS:{
     menu:{stepDur:0.30,chords:[[57,60,64],[53,57,60],[55,59,62],[57,60,64]],
       bass:[45,0,0,45,0,0,52,0,41,0,0,41,0,0,48,0,43,0,0,43,0,0,50,0,45,0,0,45,0,52,0,0],
-      lead:[76,0,72,0,69,0,72,0,74,0,72,0,69,0,0,0,71,0,74,0,79,0,76,0,72,0,69,0,0,0,0,0],hat:false},
+      lead:[76,0,72,0,69,0,72,0,74,0,72,0,69,0,0,0,71,0,74,0,79,0,76,0,72,0,69,0,0,0,0,0],hat:false,kick:0.05,arp:0.5},
     game1:{stepDur:0.205,chords:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],
       bass:[48,0,55,0,48,0,55,0,45,0,52,0,45,0,52,0,41,0,48,0,41,0,48,0,43,0,50,0,43,0,55,0],
-      lead:[72,0,76,79,0,76,72,0,74,0,72,69,0,0,69,0,72,0,74,77,0,74,72,0,74,76,74,71,0,0,0,0],hat:true},
+      lead:[72,0,76,79,0,76,72,0,74,0,72,69,0,0,69,0,72,0,74,77,0,74,72,0,74,76,74,71,0,0,0,0],hat:true,kick:0.17,arp:1},
     game2:{stepDur:0.19,chords:[[57,60,64],[55,58,62],[53,57,60],[52,55,59]],
       bass:[45,0,52,0,45,0,57,0,43,0,50,0,43,0,55,0,41,0,48,0,41,0,53,0,40,0,47,0,40,0,52,0],
-      lead:[69,0,72,76,0,74,72,0,70,0,74,0,72,0,0,0,69,0,72,77,0,76,74,0,76,74,72,71,69,0,0,0],hat:true}
+      lead:[69,0,72,76,0,74,72,0,70,0,74,0,72,0,0,0,69,0,72,77,0,76,74,0,76,74,72,71,69,0,0,0],hat:true,kick:0.17,arp:1}
   },
   schedule(){
     if(!this.ctx||this.mode==="off")return;
     const song=this.SONGS[this.mode]; if(!song)return;
+    /* tab was hidden / timer throttled: resync instead of bursting stale notes */
+    if(this.nextT<this.ctx.currentTime-0.25)this.nextT=this.ctx.currentTime+0.05;
     while(this.nextT<this.ctx.currentTime+0.28){
-      const s=this.step%32, bar=Math.floor(s/8), t=this.nextT;
-      if(s%8===0)song.chords[bar].forEach(n=>this.tone(n,t,song.stepDur*8.2,"sine",0.055));
-      if(song.bass[s])this.tone(song.bass[s],t,song.stepDur*1.8,"triangle",0.16);
-      if(song.lead[s]){this.tone(song.lead[s],t,song.stepDur*1.7,"triangle",0.11);
-                       this.tone(song.lead[s]+12,t,song.stepDur*1.2,"sine",0.028);}
-      if(song.hat&&s%2===1)this.noiseHat(t);
+      const s=this.step%32, bar=Math.floor(s/8), t=this.nextT, chord=song.chords[bar];
+      if(s%8===0)chord.forEach(n=>this.tone(n+12,t,song.stepDur*8.6,"sine",0.038,this.musicGain,0,song.stepDur*2.2));
+      if(song.bass[s])this.tone(song.bass[s],t,song.stepDur*1.8,"triangle",0.15);
+      if(song.lead[s])this.pluck(song.lead[s],t,0.13);
+      /* airy chord-tone arpeggio sparkle under the melody */
+      if(song.arp&&(song.arp>=1||s%2===0)&&!song.lead[s])
+        this.pluck(chord[s%3]+24,t,0.026*song.arp);
+      /* light percussion: soft kick on beats, shaker offbeats (game only) */
+      if(song.kick){
+        if(s%8===0)this.kick(t,song.kick);
+        else if(s%8===4)this.kick(t,song.kick*0.55);
+      }
+      if(song.hat&&s%2===1)this.noiseHat(t,s%4===3?0.06:0.034);
       this.step++; this.nextT+=song.stepDur;
     }
   },
-  noiseHat(t){
+  noiseHat(t,vol){
     const s=this.ctx.createBufferSource(); s.buffer=this.noiseBuf;
     const f=this.ctx.createBiquadFilter(); f.type="highpass"; f.frequency.value=6500;
-    const g=this.ctx.createGain(); g.gain.setValueAtTime(0.045,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+    const g=this.ctx.createGain(); g.gain.setValueAtTime(vol||0.045,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
     s.connect(f); f.connect(g); g.connect(this.musicGain); s.start(t); s.stop(t+0.07);
   },
   setMode(m){ if(this.mode!==m){this.mode=m;this.step=0;if(this.ctx)this.nextT=Math.max(this.nextT,this.ctx.currentTime+0.06);} },
   now(){return this.ctx?this.ctx.currentTime:0;},
   click(){this.tone(88,this.now(),0.09,"triangle",0.16,this.sfxGain);this.tone(95,this.now()+0.05,0.12,"triangle",0.13,this.sfxGain);},
-  jump(dbl){const t=this.now();this.tone(dbl?76:69,t,0.22,"square",0.07,this.sfxGain,dbl?95:86);this.noise(t,0.14,0.05,900,2400);},
-  dash(){this.noise(this.now(),0.26,0.22,500,3400);},
+  jump(dbl){const t=this.now(),r=(Math.random()-0.5)*3;
+    this.tone((dbl?76:69)+r,t,0.22,"square",0.065,this.sfxGain,(dbl?95:86)+r);
+    this.tone((dbl?88:81)+r,t,0.16,"sine",0.05,this.sfxGain,(dbl?103:95)+r);
+    this.noise(t,0.14,0.045,900,2400);},
+  land(impact){ /* soft thud scaled by fall speed, 0..1 */
+    const t=this.now(),v=0.05+impact*0.30;
+    this.noise(t,0.13+impact*0.08,v,420,110,this.sfxGain,"lowpass");
+    this.tone(56,t,0.16,"sine",v*0.8,this.sfxGain,38);
+    if(impact>0.55)this.noise(t+0.02,0.2,0.07,1400,500);
+  },
+  footstep(alt){const t=this.now();
+    this.noise(t,0.055,0.045,alt?950:760,420);
+    this.tone(alt?50:47,t,0.06,"sine",0.028,this.sfxGain,40);},
+  respawn(){const t=this.now();[67,72,76,79].forEach((n,i)=>this.tone(n,t+i*0.07,0.34,"sine",0.11,this.sfxGain));},
+  dashReady(){this.tone(98,this.now(),0.09,"sine",0.035,this.sfxGain);},
+  dash(){this.noise(this.now(),0.26,0.22,500,3400);this.tone(74,this.now(),0.2,"sine",0.05,this.sfxGain,88);},
   crystal(combo){const t=this.now(),base=84+Math.min(combo,10)*2;
     this.tone(base,t,0.28,"sine",0.2,this.sfxGain);this.tone(base+7,t+0.06,0.3,"sine",0.16,this.sfxGain);
     this.tone(base+12,t+0.12,0.42,"sine",0.13,this.sfxGain);},
-  stomp(){const t=this.now();this.tone(62,t,0.24,"square",0.16,this.sfxGain,40);this.noise(t,0.16,0.16,700,180);},
+  stomp(){const t=this.now(),r=(Math.random()-0.5)*4;
+    this.tone(62+r,t,0.24,"square",0.16,this.sfxGain,40);
+    this.tone(81+r,t+0.03,0.2,"triangle",0.1,this.sfxGain,93+r);
+    this.noise(t,0.16,0.16,700,180);},
   hurt(){const t=this.now();this.tone(58,t,0.34,"sawtooth",0.15,this.sfxGain,44);this.tone(56,t+0.1,0.3,"sawtooth",0.12,this.sfxGain,42);},
-  bounce(){const t=this.now();this.tone(57,t,0.34,"square",0.1,this.sfxGain,93);},
+  bounce(){const t=this.now(),r=(Math.random()-0.5)*2;
+    this.tone(57+r,t,0.36,"square",0.09,this.sfxGain,93+r);
+    this.noise(t,0.18,0.06,600,2600);},
   checkpoint(){const t=this.now();[72,76,79,84].forEach((n,i)=>this.tone(n,t+i*0.09,0.4,"triangle",0.16,this.sfxGain));},
   heart(){const t=this.now();[76,81,88].forEach((n,i)=>this.tone(n,t+i*0.08,0.36,"sine",0.17,this.sfxGain));},
   fall(){this.tone(84,this.now(),0.65,"sine",0.1,this.sfxGain,52);},
@@ -834,14 +895,16 @@ function updateTrails(dt){
 const G={
   mode:"menu",            /* menu | playing | paused | complete | over */
   level:0, lives:3, score:0, crystalsGot:0, time:0, deaths:0, combo:0, comboT:0,
-  respawn:new THREE.Vector3(), respawnYaw:0, shake:0, toastT:0
+  respawn:new THREE.Vector3(), respawnYaw:0, shake:0, toastT:0, respawning:false
 };
 const P={ /* player */
   pos:new THREE.Vector3(0,0,17), vel:new THREE.Vector3(), facing:Math.PI, grounded:false,
   groundPlat:null, coyote:0, jumpBuf:0, jumps:0, dashT:0, dashCD:0, dashDir:new THREE.Vector3(0,0,-1),
-  invuln:0, runPhase:0, squash:0, flipT:1, landT:0, speed2d:0
+  invuln:0, runPhase:0, squash:0, flipT:1, landT:0, speed2d:0,
+  jumpHeld:false, cutDone:true, animAmp:0, lastStepSign:1, stepAlt:false, turnSm:0, wasDashReady:true
 };
-const CAM={yaw:0,pitch:0.34,dist:11.5,targetDist:11.5,lastDrag:-9,menuAngle:0.6,pos:new THREE.Vector3(0,7,32)};
+const CAM={yaw:0,pitch:0.34,dist:11.5,targetDist:11.5,lastDrag:-9,menuAngle:0.6,pos:new THREE.Vector3(0,7,32),
+  dip:0,smoothY:null};
 const keys={};
 const analog={x:0,y:0,sx:0,sy:0,active:false};
 const PHYS={gravity:-30,jumpVel:12.2,doubleVel:11.2,runSpeed:8.6,accel:46,airAccel:26,dashSpeed:21,dashTime:0.19,dashCD:0.95};
@@ -860,12 +923,18 @@ function calcStars(got,total,time,par,deaths){
   return s;
 }
 
+function jumpPress(){P.jumpBuf=0.13;P.jumpHeld=true;}
+function jumpRelease(){
+  P.jumpHeld=false;
+  /* variable jump height: releasing early cuts the rise (once per jump) */
+  if(G.mode==="playing"&&!P.cutDone&&P.vel.y>4.2){P.vel.y*=0.46;P.cutDone=true;}
+}
 addEventListener("keydown",e=>{
   if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
   AudioSys.init();
   if(e.repeat)return;
   keys[e.code]=true;
-  if(e.code==="Space")P.jumpBuf=0.14;
+  if(e.code==="Space")jumpPress();
   if(e.code==="ShiftLeft"||e.code==="ShiftRight")tryDash();
   if(e.code==="KeyM")AudioSys.setMuted(!muted);
   if(e.code==="KeyP"||e.code==="Escape"){
@@ -874,25 +943,32 @@ addEventListener("keydown",e=>{
   if(e.code==="KeyR"&&(G.mode==="playing"||G.mode==="paused"||G.mode==="over"))startLevel(G.level);
   if(e.code==="Enter"&&G.mode==="menu"&&$("levelsPanel").classList.contains("hidden")&&$("howPanel").classList.contains("hidden"))startLevel(Math.min(progress.unlocked,LEVELS.length)-1);
 });
-addEventListener("keyup",e=>{keys[e.code]=false;});
+addEventListener("keyup",e=>{keys[e.code]=false;if(e.code==="Space")jumpRelease();});
+addEventListener("blur",()=>{ /* never leave keys/stick stuck down */
+  for(const k in keys)keys[k]=false;
+  analog.x=analog.y=0;analog.active=false;stickId=null;
+  stickKnob.style.transform="translate(-50%,-50%)";
+  dragging=false;dragId=null;P.jumpHeld=false;
+});
 
 /* mouse orbit drag (non-inverted: drag right = look right, drag up = look up) */
-let dragging=false,lastPX=0,lastPY=0;
+let dragging=false,dragId=null,lastPX=0,lastPY=0;
 canvas.addEventListener("pointerdown",e=>{
   AudioSys.init();
+  if(dragging)return; /* one orbit finger at a time (stick uses the other) */
   if(e.pointerType==="touch"&&e.clientX<innerWidth*0.45)return; /* left side = stick zone */
-  dragging=true;lastPX=e.clientX;lastPY=e.clientY;
-  canvas.setPointerCapture(e.pointerId);
+  dragging=true;dragId=e.pointerId;lastPX=e.clientX;lastPY=e.clientY;
+  try{canvas.setPointerCapture(e.pointerId);}catch(err){}
 });
 canvas.addEventListener("pointermove",e=>{
-  if(!dragging)return;
+  if(!dragging||e.pointerId!==dragId)return;
   const dx=e.clientX-lastPX, dy=e.clientY-lastPY; lastPX=e.clientX; lastPY=e.clientY;
   if(G.mode!=="playing")return;
   CAM.yaw+=dx*0.0046;
   CAM.pitch=clamp(CAM.pitch+dy*0.0038,-0.12,1.15);
   CAM.lastDrag=performance.now()/1000;
 });
-const endDrag=()=>{dragging=false;};
+const endDrag=e=>{if(e&&e.pointerId!==dragId)return;dragging=false;dragId=null;};
 canvas.addEventListener("pointerup",endDrag);
 canvas.addEventListener("pointercancel",endDrag);
 canvas.addEventListener("wheel",e=>{CAM.targetDist=clamp(CAM.targetDist+Math.sign(e.deltaY)*1.4,7.5,16);},{passive:true});
@@ -917,7 +993,9 @@ const stickEnd=e=>{if(e.pointerId!==stickId)return;stickId=null;analog.active=fa
   stickKnob.style.transform="translate(-50%,-50%)";};
 stickBase.addEventListener("pointerup",stickEnd);
 stickBase.addEventListener("pointercancel",stickEnd);
-$("btnJump").addEventListener("pointerdown",e=>{e.preventDefault();AudioSys.init();P.jumpBuf=0.14;});
+$("btnJump").addEventListener("pointerdown",e=>{e.preventDefault();AudioSys.init();jumpPress();});
+["pointerup","pointercancel","pointerleave"].forEach(ev=>
+  $("btnJump").addEventListener(ev,e=>{e.preventDefault();jumpRelease();}));
 $("btnDash").addEventListener("pointerdown",e=>{e.preventDefault();AudioSys.init();tryDash();});
 document.addEventListener("pointerdown",()=>AudioSys.init(),{once:false});
 
@@ -943,16 +1021,18 @@ function updateMuteUI(){
 function showOnly(id){
   ["menu","levelsPanel","howPanel","pausePanel","completePanel","overPanel"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
   const inGame=(id===null);
-  $("hud").classList.toggle("hidden",!inGame&&G.mode!=="paused");
+  const menuish=(id==="menu"||id==="levelsPanel"||id==="howPanel");
+  $("hud").classList.toggle("hidden",menuish);
   $("touchUI").classList.toggle("hidden",!inGame);
 }
 function startLevel(idx){
   G.level=idx; G.mode="playing"; G.lives=3; G.score=0; G.crystalsGot=0; G.time=0; G.deaths=0; G.combo=0;
+  G.respawning=false; $("fadeBlack").style.opacity=0;
   loadLevel(idx);
   const L=LEVELS[idx];
   G.respawn.set(L.start[0],L.start[1],L.start[2]); G.respawnYaw=L.startYaw;
-  resetPlayerToRespawn();
   CAM.yaw=L.startYaw; CAM.pitch=0.34; CAM.dist=CAM.targetDist=11.5;
+  resetPlayerToRespawn();
   showOnly(null); updateHUD();
   AudioSys.init(); AudioSys.setMode(idx===0?"game1":"game2");
   toast("LEVEL "+(idx+1)+"\n"+L.name.toUpperCase(),1.8);
@@ -961,14 +1041,22 @@ function startLevel(idx){
 function resetPlayerToRespawn(){
   P.pos.copy(G.respawn); P.vel.set(0,0,0); P.facing=G.respawnYaw+Math.PI;
   P.grounded=false;P.groundPlat=null;P.jumps=0;P.dashT=0;P.dashCD=0;P.invuln=1.2;P.flipT=1;
+  P.squash=0;P.jumpBuf=0;P.coyote=0;P.cutDone=true;P.animAmp=0;P.speed2d=0;
   hero.group.position.copy(P.pos); hero.group.rotation.y=P.facing;
-  CAM.yaw=G.respawnYaw;
+  hero.flip.rotation.x=0; hero.flip.position.y=0;
+  CAM.yaw=G.respawnYaw; CAM.dip=0; CAM.smoothY=null;
+  /* snap camera behind hero — no long swoop across the map after a fall */
+  const cp=Math.cos(CAM.pitch);
+  CAM.pos.set(P.pos.x+Math.sin(CAM.yaw)*cp*CAM.dist,
+              P.pos.y+1.75+Math.sin(CAM.pitch)*CAM.dist,
+              P.pos.z+Math.cos(CAM.yaw)*cp*CAM.dist);
 }
 function goMenu(){
   G.mode="menu";
   loadLevel(0);
   const L=LEVELS[0];
   P.pos.set(L.start[0],L.start[1],L.start[2]); P.facing=Math.PI+0.5; P.vel.set(0,0,0);
+  P.squash=0;P.animAmp=0;P.flipT=1;hero.flip.rotation.x=0;G.respawning=false;
   hero.group.position.copy(P.pos);
   showOnly("menu");
   AudioSys.setMode("menu");
@@ -982,7 +1070,7 @@ function gameOver(){
   showOnly("overPanel"); $("hud").classList.remove("hidden");
 }
 function levelComplete(){
-  G.mode="complete";
+  G.mode="complete"; P.vel.set(0,0,0); P.dashT=0;
   const L=LEVELS[G.level];
   const bonus=Math.max(0,Math.round((L.par-G.time)*12));
   G.score+=bonus+500;
@@ -1009,20 +1097,28 @@ function levelComplete(){
   updateHUD();
 }
 function hurtPlayer(fromFall,knockDir){
+  if(G.mode!=="playing"||G.respawning)return;
   if(P.invuln>0&&!fromFall)return;
   G.lives--; G.deaths++; G.combo=0; updateHUD();
   $("vignette").style.opacity=1; setTimeout(()=>$("vignette").style.opacity=0,260);
   G.shake=0.55;
   if(G.lives<=0){AudioSys.hurt();gameOver();return;}
   if(fromFall){
+    /* guard: without this, every frame below the kill plane cost another life */
+    G.respawning=true; P.vel.set(0,0,0); P.dashT=0;
     AudioSys.fall();
     const f=$("fadeBlack"); f.style.opacity=1;
-    setTimeout(()=>{resetPlayerToRespawn();f.style.opacity=0;},300);
+    setTimeout(()=>{
+      if(G.mode==="playing"){resetPlayerToRespawn();AudioSys.respawn();
+        spawnBurst(new THREE.Vector3(P.pos.x,P.pos.y+1,P.pos.z),0x7df0ff,22,3.6,0.7,0.16,-2);}
+      G.respawning=false; f.style.opacity=0;
+    },320);
     toast("OUCH! "+G.lives+(G.lives===1?" LIFE":" LIVES")+" LEFT",1.4);
   }else{
     AudioSys.hurt();
+    P.dashT=0;
     P.vel.x=knockDir.x*9; P.vel.z=knockDir.z*9; P.vel.y=7.5;
-    P.grounded=false; P.invuln=1.6;
+    P.grounded=false; P.invuln=1.6; P.cutDone=true;
     spawnBurst(new THREE.Vector3(P.pos.x,P.pos.y+1,P.pos.z),0xff5f6d,20,5,0.6,0.18);
   }
 }
@@ -1031,7 +1127,7 @@ function tryDash(){
   const wish=inputVector();
   if(wish.lengthSq()>0.01)P.dashDir.copy(wish).normalize();
   else P.dashDir.set(Math.sin(P.facing),0,Math.cos(P.facing));
-  P.dashT=PHYS.dashTime; P.dashCD=PHYS.dashCD;
+  P.dashT=PHYS.dashTime; P.dashCD=PHYS.dashCD; P.wasDashReady=false;
   P.facing=Math.atan2(P.dashDir.x,P.dashDir.z);
   AudioSys.dash();
   spawnBurst(new THREE.Vector3(P.pos.x,P.pos.y+0.8,P.pos.z),0x7df0ff,14,3.2,0.45,0.15,-1);
@@ -1068,42 +1164,55 @@ function updateMovingPlatforms(t,dt){
   });
 }
 function updatePlayer(dt){
-  /* carry by moving platform */
-  if(P.grounded&&P.groundPlat&&P.groundPlat.moving){
-    P.pos.x+=P.groundPlat.dx;P.pos.y+=P.groundPlat.dy;P.pos.z+=P.groundPlat.dz;
-  }
+  if(G.respawning)return; /* frozen behind the fade until respawn lands */
   const wish=inputVector();
   const wishMag=Math.min(1,wish.length());
   if(wishMag>0.05){
     const targetFacing=Math.atan2(wish.x,wish.z);
-    P.facing=lerpAngle(P.facing,targetFacing,1-Math.exp(-13*dt));
-  }
-  /* horizontal velocity */
+    const prevFacing=P.facing;
+    P.facing=lerpAngle(P.facing,targetFacing,1-Math.exp(-(10+P.speed2d*0.55)*dt));
+    let dF=(P.facing-prevFacing)%(Math.PI*2);
+    if(dF>Math.PI)dF-=Math.PI*2; if(dF<-Math.PI)dF+=Math.PI*2;
+    P.turnSm=lerp(P.turnSm,dt>0?dF/dt:0,1-Math.exp(-8*dt)); /* for body bank */
+  }else P.turnSm=lerp(P.turnSm,0,1-Math.exp(-8*dt));
+  /* horizontal velocity — eased exponential approach (no linear robot ramp):
+     snappy start, firm stop, loose air drift, extra bite when reversing */
   if(P.dashT>0){
     P.dashT-=dt;
     P.vel.x=P.dashDir.x*PHYS.dashSpeed;
     P.vel.z=P.dashDir.z*PHYS.dashSpeed;
-    P.vel.y*=0.25;
+    P.vel.y*=Math.exp(-9*dt); /* dash hovers, decays smoothly */
     spawnTrail(P.pos,LEVELS[G.level].theme.crystal);
   }else{
-    const accel=P.grounded?PHYS.accel:PHYS.airAccel;
     const tx=wish.x*PHYS.runSpeed, tz=wish.z*PHYS.runSpeed;
-    const dvx=tx-P.vel.x, dvz=tz-P.vel.z, dv=Math.hypot(dvx,dvz), maxD=accel*dt;
-    if(dv>0.001){const s=Math.min(1,maxD/dv);P.vel.x+=dvx*s;P.vel.z+=dvz*s;}
-    P.vel.y+=PHYS.gravity*dt*(P.vel.y<0?1.35:1); /* snappier falls */
-    P.vel.y=Math.max(P.vel.y,-34);
+    let rate;
+    if(P.grounded)rate=wishMag>0.05?10:16;
+    else rate=wishMag>0.05?4.6:1.1;
+    if(wishMag>0.05&&(P.vel.x*wish.x+P.vel.z*wish.z)<0)rate*=1.75; /* turn-around bite */
+    const k=1-Math.exp(-rate*dt);
+    P.vel.x+=(tx-P.vel.x)*k;
+    P.vel.z+=(tz-P.vel.z)*k;
+    /* gravity shaping: floaty apex hang, heavier fall, held jump rises a touch longer */
+    let gScale;
+    if(P.vel.y<-2.6)gScale=1.45;
+    else if(P.vel.y>2.6)gScale=P.jumpHeld?0.94:1.08;
+    else gScale=0.52; /* apex hang */
+    P.vel.y+=PHYS.gravity*gScale*dt;
+    P.vel.y=Math.max(P.vel.y,-32);
   }
   P.dashCD=Math.max(0,P.dashCD-dt);
+  if(P.dashCD<=0&&!P.wasDashReady){P.wasDashReady=true;AudioSys.dashReady();}
   P.invuln=Math.max(0,P.invuln-dt);
-  P.coyote=P.grounded?0.13:Math.max(0,P.coyote-dt);
+  P.coyote=P.grounded?0.12:Math.max(0,P.coyote-dt);
   P.jumpBuf=Math.max(0,P.jumpBuf-dt);
   if(P.jumpBuf>0){
     if(P.grounded||P.coyote>0){
-      P.vel.y=PHYS.jumpVel;P.grounded=false;P.groundPlat=null;P.coyote=0;P.jumpBuf=0;P.jumps=1;P.squash=-0.55;
+      P.vel.y=PHYS.jumpVel;P.grounded=false;P.groundPlat=null;P.coyote=0;P.jumpBuf=0;P.jumps=1;
+      P.squash=-0.55;P.cutDone=false;
       AudioSys.jump(false);
       spawnBurst(new THREE.Vector3(P.pos.x,P.pos.y+0.15,P.pos.z),0xffffff,10,2.6,0.45,0.13,-4);
     }else if(P.jumps<2){
-      P.vel.y=PHYS.doubleVel;P.jumpBuf=0;P.jumps=2;P.flipT=0;P.squash=-0.4;
+      P.vel.y=PHYS.doubleVel;P.jumpBuf=0;P.jumps=2;P.flipT=0;P.squash=-0.4;P.cutDone=false;
       AudioSys.jump(true);
       spawnBurst(new THREE.Vector3(P.pos.x,P.pos.y+0.2,P.pos.z),LEVELS[G.level].theme.crystal,18,3.6,0.55,0.16,-2);
     }
@@ -1120,11 +1229,17 @@ function updatePlayer(dt){
     if(P.vel.y<=0.01&&prevY>=p.y-0.28&&P.pos.y<=p.y&&p.y>bestTop){bestTop=p.y;bestPlat=p;}
   }
   if(bestPlat){
-    if(!wasGrounded&&P.vel.y<-7){
-      P.squash=0.65;P.landT=0.16;
-      spawnBurst(new THREE.Vector3(P.pos.x,bestTop+0.12,P.pos.z),0xffffff,12,3,0.5,0.14,-5);
+    if(!wasGrounded){
+      const impact=clamp(-P.vel.y/24,0,1);
+      if(impact>0.10){
+        P.squash=0.30+impact*0.55; P.landT=0.16;
+        CAM.dip=Math.max(CAM.dip,impact*0.34); /* soft camera settle */
+        AudioSys.land(impact);
+        spawnBurst(new THREE.Vector3(P.pos.x,bestTop+0.12,P.pos.z),0xffffff,
+          Math.round(6+impact*16),2.2+impact*2.6,0.5,0.14,-5);
+      }
     }
-    P.pos.y=bestTop;P.vel.y=0;P.grounded=true;P.groundPlat=bestPlat;P.jumps=0;
+    P.pos.y=bestTop;P.vel.y=0;P.grounded=true;P.groundPlat=bestPlat;P.jumps=0;P.cutDone=true;
   }else{
     /* side push-out so you cannot clip through island bodies */
     for(const p of platforms){
@@ -1190,7 +1305,7 @@ function updateInteractions(dt,t){
     pad.cap.scale.set(2-s,s*0.75,2-s);
     if(Math.hypot(P.pos.x-pad.pos.x,P.pos.z-pad.pos.z)<0.85&&
        P.pos.y>pad.pos.y-0.4&&P.pos.y<pad.pos.y+1.1&&P.vel.y<=2){
-      P.vel.y=19.5;P.grounded=false;P.jumps=1;pad.squash=1;
+      P.vel.y=19.5;P.grounded=false;P.jumps=1;P.cutDone=true;pad.squash=1;
       AudioSys.bounce();
       spawnBurst(new THREE.Vector3(pad.pos.x,pad.pos.y+0.9,pad.pos.z),0xff8fa8,20,4,0.6,0.16,-4);
     }
@@ -1201,7 +1316,7 @@ function updateInteractions(dt,t){
     if(d<0.95&&P.pos.y<en.pos.y+1.25&&P.pos.y>en.pos.y-1.2){
       if(isStomp(P.vel.y,P.pos.y,en.pos.y)){
         en.alive=false;en.group.visible=false;
-        P.vel.y=keys.Space?15.5:12.5;P.jumps=1;
+        P.vel.y=keys.Space?15.5:12.5;P.jumps=1;P.cutDone=true;
         G.score+=200;G.combo++;G.comboT=2.2;
         AudioSys.stomp();G.shake=Math.max(G.shake,0.22);
         spawnBurst(new THREE.Vector3(en.pos.x,en.pos.y+0.6,en.pos.z),0x9b4dff,30,5.4,0.8,0.19,-6);
@@ -1227,45 +1342,58 @@ function updateInteractions(dt,t){
 function animateHero(dt,t){
   const running=P.grounded&&P.speed2d>0.6;
   if(running)P.runPhase+=dt*(4.5+P.speed2d*1.15);
-  const sw=Math.sin(P.runPhase), amp=clamp(P.speed2d/PHYS.runSpeed,0,1);
+  const sw=Math.sin(P.runPhase);
+  /* smoothed run amplitude: limbs fade in/out instead of snapping */
+  const ampTarget=(P.grounded&&G.mode!=="menu")?clamp(P.speed2d/PHYS.runSpeed,0,1):0;
+  P.animAmp=lerp(P.animAmp,ampTarget,1-Math.exp(-9*dt));
+  const amp=P.animAmp;
+  /* footsteps synced to stride zero-crossings */
+  const stepSign=sw>=0?1:-1;
+  if(running&&stepSign!==P.lastStepSign&&P.speed2d>2.2){
+    P.stepAlt=!P.stepAlt; AudioSys.footstep(P.stepAlt);
+    spawnBurst(new THREE.Vector3(P.pos.x,P.pos.y+0.08,P.pos.z),0xffffff,3,1.0,0.38,0.10,-1.2);
+  }
+  P.lastStepSign=stepSign;
   P.squash=lerp(P.squash,0,1-Math.exp(-11*dt));
   const sq=1-P.squash*0.28;
-  hero.body.scale.set(2-sq>1.22?1.22:2-sq,sq,2-sq>1.22?1.22:2-sq);
+  const sqXZ=clamp(2-sq,0.82,1.22);
+  hero.body.scale.set(sqXZ,sq,sqXZ);
+  const L=(obj,axis,target,rate)=>{obj.rotation[axis]=lerp(obj.rotation[axis],target,1-Math.exp(-(rate||16)*dt));};
   if(G.mode==="menu"){
     hero.body.position.y=Math.abs(Math.sin(t*2.6))*0.10;
-    hero.armR.rotation.z=-2.5+Math.sin(t*6)*0.45;   /* wave */
-    hero.armR.rotation.x=0; hero.armL.rotation.x=Math.sin(t*2.6)*0.25; hero.armL.rotation.z=0.15;
-    hero.legL.rotation.x=hero.legR.rotation.x=0;
+    hero.body.position.x=0;
+    L(hero.armR,"z",-2.5+Math.sin(t*6)*0.45,20);   /* wave */
+    L(hero.armR,"x",0); L(hero.armL,"x",Math.sin(t*2.6)*0.25); L(hero.armL,"z",0.15);
+    L(hero.legL,"x",0); L(hero.legR,"x",0);
+    L(hero.body,"x",0,8); L(hero.body,"z",0,8);
     hero.headG.rotation.y=Math.sin(t*0.9)*0.35;
+    hero.headG.rotation.x=0;
   }else if(!P.grounded){
     const rise=P.vel.y>1;
-    hero.armL.rotation.x=lerp(hero.armL.rotation.x,rise?-2.6:-0.7,1-Math.exp(-9*dt));
-    hero.armR.rotation.x=lerp(hero.armR.rotation.x,rise?-2.6:-0.7,1-Math.exp(-9*dt));
-    hero.armL.rotation.z=0.55;hero.armR.rotation.z=-0.55;
-    hero.legL.rotation.x=lerp(hero.legL.rotation.x,rise?0.75:-0.35,1-Math.exp(-9*dt));
-    hero.legR.rotation.x=lerp(hero.legR.rotation.x,rise?-0.45:0.55,1-Math.exp(-9*dt));
-    hero.body.position.y=0;
-    hero.headG.rotation.y=0;
-  }else if(running){
-    hero.armL.rotation.x=sw*1.15*amp; hero.armR.rotation.x=-sw*1.15*amp;
-    hero.armL.rotation.z=0.18; hero.armR.rotation.z=-0.18;
-    hero.legL.rotation.x=-sw*1.25*amp; hero.legR.rotation.x=sw*1.25*amp;
-    hero.body.position.y=Math.abs(Math.cos(P.runPhase))*0.11*amp;
-    hero.body.rotation.x=0.13*amp;
-    hero.headG.rotation.y=0;
-    if(Math.random()<dt*7&&P.speed2d>5)
-      spawnBurst(new THREE.Vector3(P.pos.x,P.pos.y+0.1,P.pos.z),0xffffff,2,1.1,0.4,0.11,-1.5);
+    L(hero.armL,"x",rise?-2.6:-0.7,9); L(hero.armR,"x",rise?-2.6:-0.7,9);
+    L(hero.armL,"z",0.55,9); L(hero.armR,"z",-0.55,9);
+    L(hero.legL,"x",rise?0.75:-0.35,9); L(hero.legR,"x",rise?-0.45:0.55,9);
+    hero.body.position.y=lerp(hero.body.position.y,0,1-Math.exp(-10*dt));
+    hero.body.position.x=lerp(hero.body.position.x,0,1-Math.exp(-10*dt));
+    L(hero.body,"x",P.dashT>0?0.55:clamp(-P.vel.y*0.016,-0.18,0.34),7);
+    L(hero.body,"z",clamp(-P.turnSm*0.10,-0.3,0.3),7);
+    hero.headG.rotation.y=lerp(hero.headG.rotation.y,0,1-Math.exp(-8*dt));
+    hero.headG.rotation.x=clamp(-P.vel.y*0.02,-0.3,0.35);
   }else{
+    /* ground: run cycle blended with idle breathing by amp */
     const br=Math.sin(t*2.4)*0.05;
-    hero.armL.rotation.x=br;hero.armR.rotation.x=-br;
-    hero.armL.rotation.z=0.12;hero.armR.rotation.z=-0.12;
-    hero.legL.rotation.x=hero.legR.rotation.x=0;
-    hero.body.position.y=Math.sin(t*2.4)*0.025;
-    hero.body.rotation.x=0;
-    hero.headG.rotation.y=Math.sin(t*0.7)*0.22;
+    L(hero.armL,"x",sw*1.15*amp+br*(1-amp),22);
+    L(hero.armR,"x",-sw*1.15*amp-br*(1-amp),22);
+    L(hero.armL,"z",0.12+0.06*amp); L(hero.armR,"z",-0.12-0.06*amp);
+    L(hero.legL,"x",-sw*1.25*amp,22); L(hero.legR,"x",sw*1.25*amp,22);
+    hero.body.position.y=Math.abs(Math.cos(P.runPhase))*0.11*amp+Math.sin(t*2.4)*0.025*(1-amp);
+    hero.body.position.x=Math.sin(P.runPhase)*0.045*amp; /* hip sway */
+    L(hero.body,"x",0.14*amp,8);
+    L(hero.body,"z",clamp(-P.turnSm*0.11,-0.32,0.32)*Math.max(amp,0.25),8); /* bank into turns */
+    hero.headG.rotation.y=lerp(hero.headG.rotation.y,
+      amp>0.25?clamp(P.turnSm*0.16,-0.4,0.4):Math.sin(t*0.7)*0.22,1-Math.exp(-6*dt));
+    hero.headG.rotation.x=lerp(hero.headG.rotation.x,0.05*amp,1-Math.exp(-8*dt));
   }
-  if(P.dashT>0)hero.body.rotation.x=0.55;
-  else if(P.grounded&&!running)hero.body.rotation.x=lerp(hero.body.rotation.x,0,1-Math.exp(-8*dt));
   /* double-jump flip */
   if(P.flipT<1){
     P.flipT=Math.min(1,P.flipT+dt/0.52);
@@ -1364,14 +1492,25 @@ function updateCamera(dt,t){
   if(keys.KeyQ)CAM.yaw-=dt*1.9;
   if(keys.KeyE)CAM.yaw+=dt*1.9;
   CAM.dist=lerp(CAM.dist,CAM.targetDist,1-Math.exp(-6*dt));
-  const target=new THREE.Vector3(P.pos.x,P.pos.y+1.75,P.pos.z);
+  CAM.dip=lerp(CAM.dip,0,1-Math.exp(-7*dt));
+  /* lookahead: aim slightly where the hero is heading; vertical aim lags
+     behind jumps/falls so the world doesn't bob with every hop */
+  const lookX=P.pos.x+clamp(P.vel.x*0.17,-1.6,1.6);
+  const lookZ=P.pos.z+clamp(P.vel.z*0.17,-1.6,1.6);
+  const rawY=P.pos.y+1.75;
+  if(CAM.smoothY===null||Math.abs(rawY-CAM.smoothY)>9)CAM.smoothY=rawY;
+  CAM.smoothY=lerp(CAM.smoothY,rawY,1-Math.exp(-(P.grounded?7:3.6)*dt));
+  const target=new THREE.Vector3(lookX,CAM.smoothY-CAM.dip*0.55,lookZ);
   const cp=Math.cos(CAM.pitch),sp=Math.sin(CAM.pitch);
   const desired=new THREE.Vector3(
-    target.x+Math.sin(CAM.yaw)*cp*CAM.dist,
-    target.y+sp*CAM.dist,
-    target.z+Math.cos(CAM.yaw)*cp*CAM.dist);
-  const k=1-Math.exp(-7.5*dt);
-  CAM.pos.lerp(desired,k);
+    P.pos.x+Math.sin(CAM.yaw)*cp*CAM.dist,
+    CAM.smoothY+sp*CAM.dist-CAM.dip,
+    P.pos.z+Math.cos(CAM.yaw)*cp*CAM.dist);
+  desired.y=Math.max(desired.y,P.pos.y+0.7); /* never sink under the hero */
+  const kXZ=1-Math.exp(-7.5*dt), kY=1-Math.exp(-4.6*dt);
+  CAM.pos.x+=(desired.x-CAM.pos.x)*kXZ;
+  CAM.pos.z+=(desired.z-CAM.pos.z)*kXZ;
+  CAM.pos.y+=(desired.y-CAM.pos.y)*kY;
   camera.position.copy(CAM.pos);
   if(G.shake>0){
     G.shake=Math.max(0,G.shake-dt*1.7);
@@ -1390,7 +1529,10 @@ function updateCamera(dt,t){
 /* ============================================================
    QUALITY SCALER (adaptive pixel ratio + shadows)
    ============================================================ */
-const QUALITY={level:0,fpsEMA:60,timer:0,goodStreak:0};
+/* phones start one notch down (pixelRatio 1.5 cap, 1536 shadows) so the
+   first seconds are smooth; the scaler still adapts both ways from there */
+const QUALITY={level:(Math.min(innerWidth,innerHeight)<520||matchMedia("(pointer:coarse)").matches)?1:0,
+  fpsEMA:60,timer:0,goodStreak:0,shadowsOn:true};
 function applyQuality(){
   const dpr=window.devicePixelRatio||1;
   const ratios=[Math.min(dpr,2),Math.min(dpr,1.5),1.15,1];
@@ -1405,7 +1547,11 @@ function applyQuality(){
       if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
     }
   }
-  scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});
+  /* full material refresh only when shadows toggle — otherwise it's a hitch */
+  if(QUALITY.shadowsOn!==(ss>0)){
+    QUALITY.shadowsOn=(ss>0);
+    scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});
+  }
   resize();
 }
 function updateQuality(dt){
@@ -1443,6 +1589,10 @@ function frame(){
     analog.sy+=(analog.y-analog.sy)*ak;
     if(G.mode==="playing"){
       G.time+=dt;
+      /* carry by moving platform ONCE per frame (substeps would double it) */
+      if(!G.respawning&&P.grounded&&P.groundPlat&&P.groundPlat.moving){
+        P.pos.x+=P.groundPlat.dx;P.pos.y+=P.groundPlat.dy;P.pos.z+=P.groundPlat.dz;
+      }
       /* two physics substeps for stable landing at speed */
       updatePlayer(dt/2); updatePlayer(dt/2);
       updateInteractions(dt,elapsed);
@@ -1537,12 +1687,43 @@ window.__gameTest=function(){
   CAM.yaw=savedYaw;
   check("W moves away from camera (-Z)",fwd.z<-0.99&&Math.abs(fwd.x)<0.01);
   check("D moves screen-right (+X)",right.x>0.99&&Math.abs(right.z)<0.01);
+  /* variable jump: early release cuts rise velocity, only once */
+  const savedMode=G.mode,savedVy=P.vel.y,savedCut=P.cutDone;
+  G.mode="playing";P.vel.y=10;P.cutDone=false;jumpRelease();
+  check("jump release cuts rise",P.vel.y<5&&P.vel.y>4);
+  P.vel.y=10;jumpRelease();
+  check("jump cut only once per jump",P.vel.y===10);
+  G.mode=savedMode;P.vel.y=savedVy;P.cutDone=savedCut;P.jumpHeld=false;
+  check("fall respawn guard exists",typeof G.respawning==="boolean");
+  check("music songs defined",!!(AudioSys.SONGS.menu&&AudioSys.SONGS.game1&&AudioSys.SONGS.game2));
+  check("sfx set complete",["jump","land","footstep","crystal","checkpoint","hurt","fall","respawn",
+    "bounce","dash","stomp","click","win","over"].every(k=>typeof AudioSys[k]==="function"));
   const pass=results.filter(r=>r.pass).length;
   const out={pass,total:results.length,ok:pass===results.length,results};
   console.log("[__gameTest] "+pass+"/"+results.length+" passed",out);
   return out;
 };
-window.__game={G,P,CAM,LEVELS,startLevel,goMenu,
+window.__game={G,P,CAM,LEVELS,startLevel,goMenu,renderer,scene,camera,AudioSys,QUALITY,
+  /* deterministic QA step: same updates as frame(), without rendering */
+  step(dt){
+    elapsed+=dt;
+    updateMovingPlatforms(elapsed,dt);
+    const ak=1-Math.exp(-14*dt);
+    analog.sx+=(analog.x-analog.sx)*ak;
+    analog.sy+=(analog.y-analog.sy)*ak;
+    if(G.mode==="playing"){
+      G.time+=dt;
+      if(!G.respawning&&P.grounded&&P.groundPlat&&P.groundPlat.moving){
+        P.pos.x+=P.groundPlat.dx;P.pos.y+=P.groundPlat.dy;P.pos.z+=P.groundPlat.dz;
+      }
+      updatePlayer(dt/2); updatePlayer(dt/2);
+      updateInteractions(dt,elapsed);
+    }
+    animateWorld(dt,elapsed); animateHero(dt,elapsed);
+    updateBursts(dt); updateTrails(dt);
+    updateCamera(dt,elapsed);
+  },
+  get _enemies(){return enemies;},
   get state(){return{mode:G.mode,level:G.level,lives:G.lives,score:G.score,
     crystals:G.crystalsGot,crystalsTotal:crystals.length,time:G.time,
     player:{x:+P.pos.x.toFixed(2),y:+P.pos.y.toFixed(2),z:+P.pos.z.toFixed(2)},
