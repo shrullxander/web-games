@@ -1,6 +1,6 @@
-# PS2 Arcade — Web Games
+# Pop Arcade — Web Games
 
-**5 PS2-class 3D browser games** on the road to 100. Free, no install, no
+**5 console-class 3D browser games** on the road to 100. Free, no install, no
 sign-up, no ads. Every game is a full 3D world with animated menus, music,
 particles, a polished HUD, and keyboard + touch controls.
 
@@ -25,10 +25,10 @@ controls on its menu screen.
 - **Touch:** on-screen stick and buttons appear automatically on phones.
 - Sound starts after your first tap or key press (browser rule).
 
-## The PS2 standard
+## The POP standard
 
 This arcade restarted from zero — the old 47 mini-games are retired. From now
-on, every new game must clear the PS2 bar before it earns a slot:
+on, every new game must clear the quality bar before it earns a slot:
 
 - Real 3D world (Three.js, vendored locally in `ps2/lib/` — no CDN)
 - Animated menu, HUD, pause and game-over flow
@@ -38,7 +38,7 @@ on, every new game must clear the PS2 bar before it earns a slot:
 - A different genre/mechanism from the previous games
 - Headless QA: 0 console errors before shipping
 
-Progress: **5 / 100 PS2 games (5%)**. One new PS2 game at a time, each in a
+Progress: **5 / 100 arcade games (5%)**. One new arcade game at a time, each in a
 different genre. Trust the process.
 
 ## Tech
