@@ -1,7 +1,7 @@
 # Web Games
 
-A collection of **44 free browser games** — 23 arcade, 7 gardening, 12 puzzle and
-2 racing games. No install, no sign-up, no ads, no tracking. Every game is plain
+A collection of **47 free browser games** — 25 arcade, 7 gardening, 12 puzzle and
+3 racing games. No install, no sign-up, no ads, no tracking. Every game is plain
 HTML + JavaScript with zero dependencies and zero network requests, so they work
 offline too.
 
@@ -46,6 +46,8 @@ because browsers block ES modules loaded from `file://` — use a local server
 | Darts | Aim + timing | Mouse / touch / arrows aim · hold + release throw · P pause · R restart · M mute |
 | Blackjack | Casino cards | Click chips to bet · H hit · S stand · D double · T split · U surrender · I hint · P pause · M mute |
 | Pulsewave DJ | Rhythm | D F J K hit · hold long notes · tap lanes · P pause · M mute |
+| Crystal Bastion | Tower defense | Click build · 1–4 towers · Space wave · U upgrade · X sell · F speed · P pause · M mute |
+| Skybound Relic | Action platformer | ← → run · Space jump / wall-jump · Shift dash · P pause · M mute |
 
 ## Gardening
 
@@ -85,6 +87,7 @@ days end on a key or a button, never on a timer — play at your own pace.
 | --- | --- | --- |
 | Sunset Racer | Circuit racer | ↑ accelerate · ← → steer |
 | Drag Strip Racer | Drag racing | Hold Space gas · ↑/W shift · N nitro · P pause · R restart · M mute |
+| Apex Drift Circuit | Drift circuit racer | W A S D / arrows drive · Space handbrake drift · Shift nitro · R reset · P pause · M mute |
 
 ## Structure
 

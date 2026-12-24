@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141b52"/><stop offset=".45" stop-color="#3b2a7d"/>
+      <stop offset=".75" stop-color="#8b3a7d"/><stop offset="1" stop-color="#e0657f"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe096" stop-opacity=".95"/>
+      <stop offset=".35" stop-color="#ffaa6e" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#ff8c78" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffd166"/><stop offset=".52" stop-color="#f472b6"/>
+      <stop offset="1" stop-color="#3ee6ff"/>
+    </linearGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a3a78"/><stop offset="1" stop-color="#241a4a"/>
+    </linearGradient>
+    <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7ef0b2"/><stop offset="1" stop-color="#1e8a54"/>
+    </linearGradient>
+    <linearGradient id="relic" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff7d6"/><stop offset=".45" stop-color="#ffd166"/>
+      <stop offset="1" stop-color="#e07b2a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffd166" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#ffd166" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <g fill="#e8ecff">
+    <circle cx="60" cy="42" r="2"/><circle cx="150" cy="80" r="1.5"/><circle cx="250" cy="36" r="2.2"/>
+    <circle cx="360" cy="66" r="1.4"/><circle cx="470" cy="30" r="2"/><circle cx="570" cy="74" r="1.6"/>
+    <circle cx="105" cy="120" r="1.3"/><circle cx="520" cy="118" r="1.4"/><circle cx="310" cy="104" r="1.2"/>
+  </g>
+  <circle cx="500" cy="272" r="150" fill="url(#sun)"/>
+  <circle cx="500" cy="272" r="34" fill="#ffe9b0"/>
+  <g fill="rgba(255,214,224,.45)">
+    <ellipse cx="120" cy="150" rx="72" ry="17"/><ellipse cx="86" cy="160" rx="44" ry="13"/>
+    <ellipse cx="430" cy="120" rx="62" ry="15"/><ellipse cx="560" cy="180" rx="54" ry="14"/>
+  </g>
+  <!-- distant isles -->
+  <g fill="rgba(46,32,99,.6)">
+    <path d="M20 300 L150 300 L118 316 L88 372 L52 316 Z"/>
+    <path d="M470 330 L610 330 L572 346 L540 392 L502 346 Z"/>
+  </g>
+  <!-- main islands -->
+  <g>
+    <path d="M40 268 L250 268 L236 300 L168 368 L104 330 L54 300 Z" fill="url(#rock)"/>
+    <rect x="36" y="258" width="218" height="17" rx="8" fill="url(#grass)"/>
+    <path d="M300 196 L452 196 L440 222 L392 282 L340 246 L310 222 Z" fill="url(#rock)"/>
+    <rect x="296" y="186" width="160" height="17" rx="8" fill="url(#grass)"/>
+    <path d="M478 128 L612 128 L600 150 L556 202 L514 168 L486 150 Z" fill="url(#rock)"/>
+    <rect x="474" y="118" width="142" height="17" rx="8" fill="url(#grass)"/>
+  </g>
+  <!-- wall shaft -->
+  <rect x="262" y="150" width="20" height="118" fill="url(#rock)"/>
+  <rect x="262" y="143" width="20" height="12" rx="5" fill="url(#grass)"/>
+  <g fill="#3ee6ff"><rect x="268" y="178" width="8" height="8" transform="rotate(45 272 182)"/>
+  <rect x="268" y="222" width="8" height="8" transform="rotate(45 272 226)"/></g>
+  <!-- relics -->
+  <g>
+    <circle cx="376" cy="150" r="34" fill="url(#glow)"/>
+    <path d="M376 128 L390 150 L376 172 L362 150 Z" fill="url(#relic)" stroke="#fff" stroke-width="1.6"/>
+    <circle cx="376" cy="150" r="4" fill="#fff"/>
+    <circle cx="545" cy="84" r="28" fill="url(#glow)"/>
+    <path d="M545 66 L557 84 L545 102 L533 84 Z" fill="url(#relic)" stroke="#fff" stroke-width="1.4"/>
+    <circle cx="140" cy="222" r="26" fill="url(#glow)"/>
+    <path d="M140 205 L151 222 L140 239 L129 222 Z" fill="url(#relic)" stroke="#fff" stroke-width="1.4"/>
+  </g>
+  <!-- saw -->
+  <g transform="translate(478 238)">
+    <circle r="21" fill="#9fb2d8"/>
+    <g fill="#c7d2fe">
+      <path d="M0 -27 L6 -16 L-6 -16 Z"/><path d="M0 27 L6 16 L-6 16 Z"/>
+      <path d="M-27 0 L-16 6 L-16 -6 Z"/><path d="M27 0 L16 6 L16 -6 Z"/>
+      <path d="M19 -19 L16 -8 L8 -16 Z"/><path d="M-19 19 L-16 8 L-8 16 Z"/>
+      <path d="M19 19 L8 16 L16 8 Z"/><path d="M-19 -19 L-8 -16 L-16 -8 Z"/>
+    </g>
+    <circle r="6" fill="#fb7185"/><circle r="2.6" fill="#141033"/>
+  </g>
+  <!-- hero mid wall-jump -->
+  <g transform="translate(238 196)">
+    <path d="M-4 -34 Q-26 -22 -22 2 Q-12 -6 -4 -6 Z" fill="#d63384"/>
+    <path d="M0 -14 L10 -2 M0 -14 L-8 -4" stroke="#232a5e" stroke-width="6" stroke-linecap="round"/>
+    <rect x="-9" y="-40" width="18" height="29" rx="7" fill="#2f7df6"/>
+    <rect x="-9" y="-19" width="18" height="4" fill="#ffd166"/>
+    <rect x="-3.4" y="-35.4" width="6.8" height="6.8" fill="#fff7d6" transform="rotate(45 0 -32)"/>
+    <circle cx="2" cy="-47" r="8.5" fill="#ffd9b3"/>
+    <path d="M-9 -50 A10.5 10.5 0 0 1 11 -52 Q-2 -58 -9 -50 M-9 -50 Q-13 -38 -5 -37 Q-2 -45 3 -44 Z" fill="#7c3aed"/>
+    <circle cx="6.5" cy="-47" r="1.7" fill="#141033"/>
+  </g>
+  <text x="320" y="58" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif"
+        font-size="42" font-weight="800" letter-spacing="1" fill="url(#title)">SKYBOUND RELIC</text>
+  <text x="320" y="84" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif"
+        font-size="15" font-weight="600" fill="#dbe2ff">wall-jump the sky isles · gather 14 relics</text>
+</svg>

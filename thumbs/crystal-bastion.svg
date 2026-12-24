@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#131c4d"/><stop offset=".55" stop-color="#0c1338"/><stop offset="1" stop-color="#080d28"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#7c3aed" stop-opacity=".5"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#3ee6ff" stop-opacity=".55"/><stop offset="1" stop-color="#3ee6ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3ee6ff"/><stop offset=".55" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/>
+    </linearGradient>
+    <linearGradient id="crys" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#3ee6ff"/><stop offset="1" stop-color="#312e81"/>
+    </linearGradient>
+    <linearGradient id="crysV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#a78bfa"/><stop offset="1" stop-color="#312e81"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <circle cx="110" cy="70" r="190" fill="url(#glow1)"/>
+  <circle cx="545" cy="290" r="175" fill="url(#glow2)"/>
+  <g fill="#cdd8ff">
+    <circle cx="60" cy="46" r="2" opacity=".8"/><circle cx="200" cy="30" r="1.6" opacity=".5"/>
+    <circle cx="420" cy="52" r="2" opacity=".7"/><circle cx="590" cy="70" r="1.6" opacity=".5"/>
+    <circle cx="320" cy="90" r="1.4" opacity=".45"/><circle cx="90" cy="150" r="1.5" opacity=".5"/>
+  </g>
+  <!-- rune road -->
+  <path d="M-10 110 H150 V300 H320 V110 H470 V300 H650" fill="none" stroke="#2a2150" stroke-width="52" stroke-linejoin="round"/>
+  <path d="M-10 110 H150 V300 H320 V110 H470 V300 H650" fill="none" stroke="#3b2d6e" stroke-width="38" stroke-linejoin="round"/>
+  <path d="M-10 110 H150 V300 H320 V110 H470 V300 H650" fill="none" stroke="#3ee6ff" stroke-opacity=".55" stroke-width="3" stroke-dasharray="4 22" stroke-linejoin="round"/>
+  <!-- rift portal -->
+  <circle cx="26" cy="110" r="24" fill="none" stroke="#f472b6" stroke-width="5" stroke-dasharray="12 9"/>
+  <!-- enemies on the road -->
+  <g>
+    <circle cx="96" cy="110" r="15" fill="#f472b6"/><circle cx="91" cy="106" r="2.6" fill="#12061f"/><circle cx="101" cy="106" r="2.6" fill="#12061f"/>
+    <circle cx="150" cy="196" r="12" fill="#facc15"/><circle cx="146" cy="193" r="2.2" fill="#12061f"/><circle cx="154" cy="193" r="2.2" fill="#12061f"/>
+    <circle cx="238" cy="300" r="19" fill="#c084fc"/><circle cx="231" cy="295" r="3.2" fill="#12061f"/><circle cx="245" cy="295" r="3.2" fill="#12061f"/>
+    <circle cx="320" cy="200" r="13" fill="#fb7185"/><circle cx="316" cy="196" r="2.4" fill="#12061f"/><circle cx="324" cy="196" r="2.4" fill="#12061f"/>
+    <circle cx="470" cy="196" r="16" fill="#94a3b8"/><circle cx="470" cy="196" r="10" fill="none" stroke="#e2e8f0" stroke-width="3"/>
+  </g>
+  <!-- towers -->
+  <g>
+    <rect x="196" y="196" width="44" height="20" rx="6" fill="#2b3875"/>
+    <path d="M205 196 a14 14 0 0 1 26 0" fill="none" stroke="#4ade80" stroke-width="4"/>
+    <path d="M218 172 l4 11 h-8 z" fill="#4ade80"/>
+    <rect x="372" y="196" width="44" height="20" rx="6" fill="#2b3875"/>
+    <path d="M394 158 L406 182 L400 200 L388 200 L382 182 Z" fill="url(#crys)"/>
+    <rect x="196" y="96" width="44" height="20" rx="6" fill="#2b3875"/>
+    <circle cx="218" cy="88" r="15" fill="none" stroke="#a78bfa" stroke-width="3"/>
+    <path d="M218 76 L227 90 L223 102 L213 102 L209 90 Z" fill="url(#crysV)"/>
+    <rect x="520" y="196" width="44" height="20" rx="6" fill="#2b3875"/>
+    <rect x="535" y="162" width="14" height="30" rx="6" fill="#f59e0b"/>
+    <ellipse cx="542" cy="162" rx="7" ry="3.6" fill="#1c0a00"/>
+  </g>
+  <!-- chain lightning -->
+  <path d="M218 88 L262 130 L238 158 L320 192" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linejoin="round" opacity=".9"/>
+  <!-- great crystal -->
+  <path d="M580 238 L606 272 L596 322 L564 322 L554 272 Z" fill="url(#crys)"/>
+  <path d="M580 238 L592 270 L580 306 L568 270 Z" fill="#ffffff" opacity=".5"/>
+  <path d="M532 286 L545 304 L540 326 L524 326 L519 304 Z" fill="url(#crysV)"/>
+  <text x="320" y="52" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="42" font-weight="800" fill="url(#title)">Crystal Bastion</text>
+  <text x="320" y="372" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="17" font-weight="600" fill="#9aa8e8">Tower defense · 20 waves · hold the crystal</text>
+</svg>
