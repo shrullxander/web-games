@@ -1,26 +1,28 @@
-# Pop Arcade — Web Games
+# POP! ARCADE
 
-**6 console-class 3D browser games** on the road to 100. Free, no install, no
-sign-up, no ads. Every game is a full 3D world with animated menus, music,
-particles, a polished HUD, and keyboard + touch controls.
+A browser game portal. Fighting, racing, platforming, adventure, soccer,
+twin-stick shooting and stealth — every game is a complete little world with
+animated menus, original music and sound, particles, a polished HUD, and
+controls for keyboard, mouse, gamepad and touch.
 
-**▶ Play now: https://shrullxander.github.io/web-games/**
+**▶ Play: https://shrullxander.github.io/web-games/**
 
-## The games
+## Games
 
 | Game | Genre | About |
 | --- | --- | --- |
-| ⭐ [Colosseum Clash](ps2/colosseum-clash/) | Fighting | Torch-lit arena brawler. Chain combos, guard, unleash your special. Best-of rounds with health + energy bars. |
+| [Colosseum Clash](ps2/colosseum-clash/) | Fighting | Torch-lit arena brawler. Story mode, combos, per-character skills and cinematic ultis. |
 | [Neon City Racer](ps2/neon-city-racer/) | Racing | Beat 3 rivals over 2 laps through a neon city, checkpoint gate to checkpoint gate. |
-| [Sky Island Adventure](ps2/sky-island-adventure/) | 3D Platformer | Leap between floating islands. Earn 3 stars: finish, collect 70% of crystals, beat par time. |
-| [Dragon Valley](ps2/dragon-valley/) | Action Adventure | Four chapters of quests and combat to wake the valley's guardian dragon. |
+| [Sky Island Adventure](ps2/sky-island-adventure/) | Platformer | Leap between floating islands. Earn 3 stars: finish, collect 70% of crystals, beat par time. |
+| [Dragon Valley](ps2/dragon-valley/) | Adventure | Four chapters of quests and combat to wake the valley's guardian dragon. |
 | [Turbo Soccer Arena](ps2/turbo-soccer-arena/) | Sports | Fast, physical arena soccer under the floodlights. Sprint, tackle, shoot. |
-| [Void Swarm Arena](ps2/void-swarm-arena/) | Twin-Stick Shooter | Hold the void arena against endless swarm waves. Dash, bomb, upgrade between waves. |
+| [Void Swarm Arena](ps2/void-swarm-arena/) | Shooter | Hold the void arena against endless swarm waves. Dash, bomb, upgrade between waves. |
+| [Shadow Heist](ps2/shadow-heist/) | Stealth | Slip through a moonlit museum, dodge flashlight cones and lasers, lift the Emerald of Avaris. |
 
 ## How to play
 
-Open the launcher, pick a game, press **▶ PLAY**. Each game shows its own
-controls on its menu screen.
+Open the portal, pick a genre or search by name, open a game to see its
+controls, then press **▶ PLAY**.
 
 - **Keyboard:** move with WASD / arrow keys; action keys are shown in-game.
 - **Touch:** on-screen stick and buttons appear automatically on phones.
@@ -28,19 +30,17 @@ controls on its menu screen.
 
 ## The POP standard
 
-This arcade restarted from zero — the old 47 mini-games are retired. From now
-on, every new game must clear the quality bar before it earns a slot:
+Every game on the portal has to clear the same quality bar before it earns
+its place:
 
-- Real 3D world (Three.js, vendored locally in `ps2/lib/` — no CDN)
+- A real game world with its own identity, genre and mechanism
 - Animated menu, HUD, pause and game-over flow
 - Music + sound effects (WebAudio, no audio files)
 - Particles, lighting and game feel, not just mechanics
 - Full touch controls, playable on a phone
-- A different genre/mechanism from the previous games
 - Headless QA: 0 console errors before shipping
 
-Progress: **6 / 100 arcade games (6%)**. One new arcade game at a time, each in a
-different genre. Trust the process.
+New games join the portal as they are finished.
 
 ## Tech
 
