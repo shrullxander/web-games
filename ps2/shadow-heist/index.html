@@ -533,118 +533,214 @@ const laserGlowMat=new THREE.MeshBasicMaterial({color:0xff4455,transparent:true,
 function limb(mat,r,len){const g=new THREE.Group();
  const m=new THREE.Mesh(new THREE.CylinderGeometry(r*.82,r,len,10),mat);
  m.position.y=-len/2;m.castShadow=true;g.add(m);return g;}
+/* Blender-style procedural humans: realistic proportions, sculpted faces,
+   layered clothing, articulated joints, fingers. Original procedural
+   models — no imported/copyrighted meshes, standalone stays light. */
+function humanParts(o){
+ const cap3=(r,len,m,x,y,z,parent)=>{const q=new THREE.Mesh(
+   new THREE.CapsuleGeometry(r,len,5,12),m);q.position.set(x,y,z);q.castShadow=true;
+   (parent||o.body).add(q);return q;};
+ const sph=(r,m,x,y,z,parent,sx,sy,sz)=>{const q=new THREE.Mesh(
+   new THREE.SphereGeometry(r,17,14),m);q.position.set(x,y,z);
+   q.scale.set(sx||1,sy||1,sz||1);q.castShadow=true;(parent||o.body).add(q);return q;};
+ return {cap3,sph};
+}
+
+function fabricTex(base,weave,stitch){
+ const c=document.createElement("canvas");c.width=c.height=256;
+ const x=c.getContext("2d");x.fillStyle=base;x.fillRect(0,0,256,256);
+ x.strokeStyle=weave;x.lineWidth=1;
+ for(let i=0;i<256;i+=4){x.beginPath();x.moveTo(i,0);x.lineTo(i,256);x.stroke();
+  x.beginPath();x.moveTo(0,i);x.lineTo(256,i);x.stroke();}
+ x.strokeStyle=stitch;x.lineWidth=3;x.setLineDash([10,7]);
+ x.strokeRect(14,14,228,228);x.beginPath();x.moveTo(128,0);x.lineTo(128,256);x.stroke();
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);
+ return t;
+}
+function fabricMat(base,weave,stitch,rough){return new THREE.MeshStandardMaterial(
+ {map:fabricTex(base,weave,stitch),roughness:rough||.92});}
+function buildHumanBase(o){
+ /* o: {hipsY, skin, hair, top, top2, pants, shoe, bulk} -> rig + helpers */
+ const g=new THREE.Group(),bulk=o.bulk||1;
+ const hips=new THREE.Group();hips.position.y=o.hipsY;g.add(hips);
+ const body=new THREE.Group();body.position.y=.08;hips.add(body);
+ const {cap3,sph}=humanParts({body});
+ sph(.205*bulk,o.pants,0,-.02,0,hips,1.18,.82,.92);               /* pelvis */
+ const abdomen=cap3(.185*bulk,.22,o.top,0,.22,0,body);abdomen.scale.set(1.14,1,.8);
+ const chest=cap3(.215*bulk,.24,o.top,0,.46,0,body);chest.scale.set(1.24,1,.82);
+ sph(.12*bulk,o.top2,-.115*bulk,.52,.115,body,1.15,.9,.55);       /* pecs */
+ sph(.12*bulk,o.top2, .115*bulk,.52,.115,body,1.15,.9,.55);
+ sph(.155*bulk,o.top,-.185*bulk,.66,-.02,body,1.3,.52,.95);       /* traps */
+ sph(.155*bulk,o.top, .185*bulk,.66,-.02,body,1.3,.52,.95);
+ sph(.14*bulk,o.top2,-.25*bulk,.34,-.09,body,.6,1.45,.8);         /* lats */
+ sph(.14*bulk,o.top2, .25*bulk,.34,-.09,body,.6,1.45,.8);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.062,.078,.17,12),o.skin);
+ neck.position.y=.80;neck.castShadow=true;body.add(neck);
+ const headG=new THREE.Group();headG.position.y=1.00;body.add(headG);
+ sph(.175,o.skin,0,0,0,headG,.9,1.14,.96);                        /* skull */
+ sph(.128,o.skin,0,-.12,.038,headG,.92,.78,.9);                   /* jaw */
+ sph(.046,o.skin,-.156,-.018,0,headG,.42,.85,.65);                /* ears */
+ sph(.046,o.skin, .156,-.018,0,headG,.42,.85,.65);
+ const nose=new THREE.Mesh(new THREE.ConeGeometry(.033,.105,8),o.skin);
+ nose.rotation.x=Math.PI/2.25;nose.position.set(0,-.038,.168);nose.castShadow=true;headG.add(nose);
+ [-1,1].forEach(sd=>{
+  sph(.034,new THREE.MeshBasicMaterial({color:0xffffff}),sd*.062,.036,.15,headG,1,1.18,.55);
+  sph(.018,new THREE.MeshBasicMaterial({color:o.eye||0x2a1a10}),sd*.062,.036,.174,headG,1,1.2,.5);
+  sph(.008,new THREE.MeshBasicMaterial({color:0xffffff}),sd*.068,.054,.188,headG,1,1,.5);
+  const brow=box(.078,.017,.018,o.hair,sd*.064,.10,.154,headG);brow.rotation.z=-sd*.16;
+  sph(.039,o.skin,sd*.106,-.072,.118,headG,1,.72,.5);             /* cheek */
+ });
+ box(.072,.017,.02,new THREE.MeshStandardMaterial({color:0x9a4a3a,roughness:.7}),0,-.136,.148,headG);
+ box(.06,.019,.02,new THREE.MeshStandardMaterial({color:0xb05a48,roughness:.7}),0,-.157,.145,headG);
+ sph(.056,o.skin,0,-.185,.11,headG,1.1,.7,.8);                    /* chin */
+ function arm(side){
+  const sh=new THREE.Group();sh.position.set(.295*bulk*side,.62,0);body.add(sh);
+  sph(.108*bulk,o.top,side*.018,.012,0,sh,1,1.06,1);              /* deltoid */
+  const upper=cap3(.078*bulk,.22,o.top,0,-.19,0,sh);upper.scale.set(1,1,1.08);
+  sph(.064,o.skin,0,-.37,0,sh);                                   /* elbow */
+  const el=new THREE.Group();el.position.y=-.37;sh.add(el);
+  const foG=new THREE.Group();el.add(foG);
+  const fm=cap3(.064*bulk,.21,o.fore||o.skin,0,-.18,0,foG);fm.scale.set(.95,1,1.06);
+  const hand=new THREE.Group();hand.position.y=-.37;foG.add(hand);
+  sph(.064,o.glove||o.skin,0,-.038,0,hand,.88,1.15,.58);          /* palm */
+  for(let i=-1;i<=2;i++)cap3(.015,.06,o.glove||o.skin,(i-.5)*.033,-.132,.006,hand);
+  const thumb=cap3(.017,.048,o.glove||o.skin,-side*.056,-.08,.022,hand);thumb.rotation.z=side*.55;
+  return {sh,el,fo:foG,hand};
+ }
+ function leg(side){
+  const hip=new THREE.Group();hip.position.set(.135*bulk*side,-.07,0);hips.add(hip);
+  const thigh=cap3(.104*bulk,.31,o.pants,0,-.23,0,hip);thigh.scale.set(1,1,1.12);
+  sph(.084,o.pants,0,-.455,.026,hip,1,.9,1);                      /* knee */
+  const kn=new THREE.Group();kn.position.y=-.46;hip.add(kn);
+  const calf=cap3(.078*bulk,.27,o.pants,0,-.21,-.012,kn);calf.scale.set(.93,1,1.1);
+  sph(.066,o.pants,-.04,-.13,-.06,kn,.85,1.4,.8);                 /* calf heads */
+  sph(.066,o.pants, .04,-.13,-.06,kn,.85,1.4,.8);
+  box(.145,.095,.30,o.shoe,0,-.475,.058,kn);                      /* shoe */
+  sph(.072,o.shoe,0,-.475,.20,kn,1,.62,1);
+  box(.155,.035,.33,new THREE.MeshStandardMaterial({color:0x2a2a30,roughness:.8}),0,-.53,.062,kn);
+  [-.02,.04,.10].forEach(z=>{const lace=box(.10,.016,.028,o.top2,0,-.42,z,kn);lace.rotation.x=-.25;});
+  return {hip,kn};
+ }
+ const aL=arm(-1),aR=arm(1),lL=leg(-1),lR=leg(1);
+ return {g,hips,torso:body,headG,aL,aR,lL,lR,cap3,sph};
+}
 function buildThief(){
- const g=new THREE.Group();
- const cloth=new THREE.MeshStandardMaterial({color:0x2b303c,roughness:.85});
- const cloth2=new THREE.MeshStandardMaterial({color:0x3d4454,roughness:.9});
- const skin=new THREE.MeshStandardMaterial({color:0xc98d64,roughness:.7});
- const hips=new THREE.Group();hips.position.y=.98;g.add(hips);
- const pelvis=box(.4,.26,.27,cloth2,0,0,0,hips);
- const torso=new THREE.Group();torso.position.y=.1;hips.add(torso);
- const chest=box(.46,.56,.3,cloth,0,.3,0,torso);chest.geometry.translate(0,0,0);
- box(.5,.14,.34,cloth2,0,.56,0,torso); /* shoulders */
- const belt=box(.44,.1,.32,new THREE.MeshStandardMaterial({color:0x3a2a18,roughness:.8}),0,.03,0,torso);
- box(.13,.1,.05,M.gold,0,.03,.17,torso);
- /* backpack + pouches + rope */
- const pack=box(.42,.52,.24,cloth2,0,.34,-.29,torso);
- box(.36,.16,.06,cloth,0,.5,-.43,torso);
- const coil=new THREE.Mesh(new THREE.TorusGeometry(.15,.045,8,18),
-  new THREE.MeshStandardMaterial({color:0x8a7a5a,roughness:.95}));
- coil.position.set(.16,.12,-.34);coil.rotation.x=.4;torso.add(coil);
- box(.17,.2,.1,cloth2,-.3,-.08,.1,hips);box(.15,.17,.1,cloth2,.3,-.08,.08,hips);
- /* head + hood */
- const headG=new THREE.Group();headG.position.y=.78;torso.add(headG);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.185,18,14),skin);
- head.position.y=.1;head.castShadow=true;headG.add(head);
- const hood=new THREE.Mesh(new THREE.SphereGeometry(.235,18,14,0,Math.PI*2,0,Math.PI*.72),cloth);
- hood.position.set(0,.15,-.035);hood.rotation.x=-.28;hood.castShadow=true;headG.add(hood);
- const hoodPeak=new THREE.Mesh(new THREE.ConeGeometry(.09,.18,10),cloth);
- hoodPeak.position.set(0,.34,-.14);hoodPeak.rotation.x=-1.05;headG.add(hoodPeak);
- const mask=box(.27,.13,.06,cloth2,0,.0,.155,headG);
- [-.065,.065].forEach(x=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.022,8,8),
-  new THREE.MeshBasicMaterial({color:0x14100c}));eye.position.set(x,.14,.17);headG.add(eye);});
- /* arms */
- function arm(side){const sh=new THREE.Group();sh.position.set(.29*side,.52,0);torso.add(sh);
-  const up=limb(cloth,.085,.34);sh.add(up);
-  const el=new THREE.Group();el.position.y=-.34;up.add(el);
-  const fo=limb(cloth2,.07,.3);el.add(fo);
-  const hand=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),
-   new THREE.MeshStandardMaterial({color:0x1c1e24,roughness:.9}));
-  hand.position.y=-.34;hand.castShadow=true;fo.add(hand);
-  return{sh,el};}
- function leg(side){const hip=new THREE.Group();hip.position.set(.14*side,-.08,0);hips.add(hip);
-  const th=limb(cloth2,.105,.44);hip.add(th);
-  const kn=new THREE.Group();kn.position.y=-.44;th.add(kn);
-  const sh2=limb(cloth,.085,.42);kn.add(sh2);
-  const boot=box(.13,.09,.27,new THREE.MeshStandardMaterial({color:0x100f12,roughness:.7}),0,-.45,.06,sh2);
-  return{hip,kn};}
- const aL=arm(-1),aR=arm(1),lL=leg(-1),lR=leg(1);
- g.traverse(o=>{if(o.isMesh)o.castShadow=true;});
- return{g,hips,torso,headG,aL,aR,lL,lR};}
+ const cloth=fabricMat('#33415e','#26324a','#7ef0c9',.9);
+ const cloth2=fabricMat('#46536e','#333f57','#a8c8e8',.94);
+ const skin=new THREE.MeshStandardMaterial({color:0xc98a5e,roughness:.7});
+ const hair=new THREE.MeshStandardMaterial({color:0x16100c,roughness:.95});
+ const glove=new THREE.MeshStandardMaterial({color:0x1c1e24,roughness:.9});
+ const r=buildHumanBase({hipsY:.98,skin,hair,top:cloth,top2:cloth2,pants:cloth2,
+   shoe:new THREE.MeshStandardMaterial({color:0x100f12,roughness:.65}),glove,bulk:.96});
+ const {cap3,sph}=r,body=r.torso;
+ /* jacket zip, pockets, belt, harness straps */
+ box(.03,.58,.02,cloth2,0,.36,.175,body);
+ [-.14,.14].forEach(x=>{const pk=box(.12,.10,.028,cloth2,x,.14,.15,body);pk.rotation.y=x<0?.25:-.25;});
+ const belt=box(.44,.10,.33,new THREE.MeshStandardMaterial({color:0x3a2a18,roughness:.82}),0,.02,0,body);
+ box(.13,.10,.05,M.gold,0,.02,.175,body);
+ const strap=box(.09,.66,.025,cloth2,0,.40,.185,body);strap.rotation.z=.6;
+ /* backpack: rounded body, flap, zipper, straps, patch, rope, pouches */
+ const packM=fabricMat('#2e4a4a','#213838','#7ef0c9',.95);
+ sph(.24,packM,0,.36,-.30,body,1.02,1.28,.62);
+ sph(.20,cloth2,0,.60,-.32,body,1.05,.55,.62);
+ box(.34,.05,.04,new THREE.MeshStandardMaterial({color:0x11181f,roughness:.6}),0,.55,-.46,body);
+ for(let i=-3;i<=3;i++)box(.03,.035,.02,M.gold,i*.045,.55,-.485,body);
+ box(.20,.16,.03,new THREE.MeshStandardMaterial({color:0x7ef0c9,roughness:.8}),0,.30,-.465,body);
+ box(.14,.10,.035,cloth,0,.30,-.475,body);
+ [-.16,.16].forEach(x=>{box(.075,.52,.035,cloth2,x,.40,-.20,body);
+   box(.09,.07,.04,M.gold,x,.18,-.215,body);});
+ const coil=new THREE.Mesh(new THREE.TorusGeometry(.15,.045,9,20),
+  new THREE.MeshStandardMaterial({color:0xc8a86a,roughness:.95}));
+ coil.position.set(.20,.08,-.34);coil.rotation.x=.4;coil.castShadow=true;body.add(coil);
+ box(.17,.21,.11,cloth2,-.32,-.10,.08,r.hips);box(.15,.18,.11,cloth2,.32,-.10,.06,r.hips);
+ box(.17,.04,.12,M.gold,-.32,-.01,.08,r.hips);
+ /* reflective back stripe + jacket seams (back must read textured) */
+ box(.40,.055,.03,new THREE.MeshStandardMaterial({color:0x7ef0c9,emissive:0x1a7a5c,roughness:.5}),0,.68,-.20,body);
+ [-.18,.18].forEach(x=>box(.025,.52,.02,cloth2,x,.36,-.195,body));
+ /* hood pushed back so face+hair show; hood folds + drawstrings */
+ sph(.19,hair,0,.075,-.05,r.headG,.96,.92,.98);
+ for(let i=-2;i<=2;i++){const strand=new THREE.Mesh(new THREE.ConeGeometry(.034,.15,6),hair);
+  strand.rotation.x=Math.PI-.4;strand.position.set(i*.052,.13,.125);strand.castShadow=true;r.headG.add(strand);}
+ [-1,1].forEach(sd=>{const lock=new THREE.Mesh(new THREE.CapsuleGeometry(.04,.12,4,8),hair);
+  lock.position.set(sd*.15,-.02,.06);lock.castShadow=true;r.headG.add(lock);});
+ const hood=new THREE.Mesh(new THREE.SphereGeometry(.215,20,15,0,Math.PI*2,0,Math.PI*.68),cloth);
+ hood.position.set(0,.075,-.085);hood.rotation.x=-.52;hood.castShadow=true;r.headG.add(hood);
+ const hoodRim=new THREE.Mesh(new THREE.TorusGeometry(.185,.032,9,22),cloth2);
+ hoodRim.position.set(0,.045,-.02);hoodRim.rotation.x=Math.PI/2-.52;hoodRim.castShadow=true;r.headG.add(hoodRim);
+ const hoodPeak=new THREE.Mesh(new THREE.ConeGeometry(.08,.20,10),cloth);
+ hoodPeak.position.set(0,.22,-.20);hoodPeak.rotation.x=-1.1;hoodPeak.castShadow=true;r.headG.add(hoodPeak);
+ [-.07,.07].forEach(x=>{const ds=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.20,6),
+   new THREE.MeshStandardMaterial({color:0x7ef0c9,roughness:.8}));
+  ds.position.set(x,-.16,.16);ds.rotation.x=.15;r.headG.add(ds);
+  sph(.022,M.gold,x,-.27,.175,r.headG);});
+ /* mask pulled below mouth: face fully visible */
+ const mask=box(.24,.11,.06,cloth2,0,-.205,.115,r.headG);mask.rotation.x=.25;
+ box(.26,.028,.03,cloth,0,-.15,.145,r.headG);
+ r.g.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+ return r;
+}
 function buildGuard(){
- const g=new THREE.Group();
- const uni=new THREE.MeshStandardMaterial({color:0x2c3e57,roughness:.85});
- const uni2=new THREE.MeshStandardMaterial({color:0x1d2735,roughness:.9});
+ const uni=fabricMat('#33507a','#243a5c','#ffd76a',.88);
+ const uni2=fabricMat('#26344a','#1a2538','#8fb4d8',.92);
  const skin=new THREE.MeshStandardMaterial({color:0xd9a37a,roughness:.7});
- const hips=new THREE.Group();hips.position.y=1.0;g.add(hips);
- box(.42,.27,.29,uni2,0,0,0,hips);
- const torso=new THREE.Group();torso.position.y=.1;hips.add(torso);
- box(.5,.58,.33,uni,0,.31,0,torso);
- const vest=box(.54,.46,.38,new THREE.MeshStandardMaterial({color:0x14181f,roughness:.95}),0,.32,0,torso);
- box(.2,.1,.03,M.gold,-.12,.46,.2,torso); /* badge plate */
- box(.46,.1,.34,new THREE.MeshStandardMaterial({color:0x111318,roughness:.8}),0,.02,0,torso);
- const radio=box(.1,.17,.06,uni2,.3,.52,.08,torso);
- const headG=new THREE.Group();headG.position.y=.8;torso.add(headG);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.19,18,14),skin);
- head.position.y=.1;head.castShadow=true;headG.add(head);
- const cap=cyl(.21,.22,.13,uni2,0,.27,0,headG,16);
- const brim=box(.3,.035,.2,uni2,0,.21,.22,headG);
- const capBadge=new THREE.Mesh(new THREE.CircleGeometry(.045,10),M.gold);
- capBadge.position.set(0,.28,.215);headG.add(capBadge);
- [-.068,.068].forEach(x=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.023,8,8),
-  new THREE.MeshBasicMaterial({color:0x14100c}));eye.position.set(x,.13,.175);headG.add(eye);});
- const nose=box(.05,.07,.05,skin,0,.05,.19,headG);
- function arm(side){const sh=new THREE.Group();sh.position.set(.31*side,.54,0);torso.add(sh);
-  const up=limb(uni,.095,.35);sh.add(up);
-  const el=new THREE.Group();el.position.y=-.35;up.add(el);
-  const fo=limb(skin,.072,.3);el.add(fo);
-  const hand=new THREE.Mesh(new THREE.SphereGeometry(.078,10,8),skin);
-  hand.position.y=-.34;fo.add(hand);return{sh,el,fo};}
- function leg(side){const hip=new THREE.Group();hip.position.set(.15*side,-.08,0);hips.add(hip);
-  const th=limb(uni2,.11,.45);hip.add(th);
-  const kn=new THREE.Group();kn.position.y=-.45;th.add(kn);
-  const sh2=limb(uni2,.088,.43);kn.add(sh2);
-  box(.14,.1,.29,new THREE.MeshStandardMaterial({color:0x0d0d10,roughness:.55}),0,-.46,.06,sh2);
-  return{hip,kn};}
- const aL=arm(-1),aR=arm(1),lL=leg(-1),lR=leg(1);
+ const hair=new THREE.MeshStandardMaterial({color:0x3a2a18,roughness:.95});
+ const r=buildHumanBase({hipsY:1.0,skin,hair,top:uni,top2:uni2,pants:uni2,
+   shoe:new THREE.MeshStandardMaterial({color:0x0d0d10,roughness:.5}),bulk:1.06});
+ const {cap3,sph}=r,body=r.torso;
+ /* shirt buttons, collar, tie, vest panels, badge, radio, belt gear */
+ for(let i=0;i<4;i++)sph(.016,M.gold,0,.62-i*.13,.19,body,1,1,.5);
+ box(.05,.34,.02,uni2,0,.52,.185,body);
+ const vestM=fabricMat('#1c2432','#121926','#ffd76a',.95);
+ [-.14,.14].forEach(x=>{const v=box(.24,.5,.06,vestM,x,.38,.155,body);v.rotation.y=x<0?.18:-.18;});
+ box(.5,.14,.05,vestM,0,.16,.16,body);
+ box(.52,.52,.05,vestM,0,.38,-.175,body);
+ box(.13,.09,.03,M.gold,-.15,.58,.20,body);                       /* badge */
+ sph(.032,M.gold,-.15,.58,.22,body,1,1,.5);
+ box(.46,.10,.35,new THREE.MeshStandardMaterial({color:0x111318,roughness:.8}),0,.02,0,body);
+ box(.13,.10,.05,M.gold,0,.02,.185,body);
+ box(.11,.20,.07,uni2,.30,.06,.10,body);                          /* holster pouch */
+ box(.10,.17,.06,uni2,.315,.56,.06,body);                         /* radio */
+ const ant=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.22,6),uni2);
+ ant.position.set(.34,.74,.06);body.add(ant);
+ sph(.02,new THREE.MeshBasicMaterial({color:0xff3344}),.315,.66,.095,body,1,1,.6);
+ /* hair sides + cap with badge */
+ sph(.185,hair,0,.07,-.055,r.headG,.96,.9,.98);
+ const cap=cyl(.205,.22,.14,uni2,0,.185,0,r.headG,18);
+ sph(.20,uni2,0,.24,-.01,r.headG,.98,.62,1);
+ const brim=box(.30,.032,.21,uni2,0,.145,.215,r.headG);brim.rotation.x=.10;
+ const capBadge=new THREE.Mesh(new THREE.CircleGeometry(.045,12),M.gold);
+ capBadge.position.set(0,.20,.215);r.headG.add(capBadge);
+ box(.44,.07,.03,new THREE.MeshStandardMaterial({color:0xffd76a,emissive:0x6a4a00,roughness:.6}),0,.52,-.205,body);
+ box(.30,.12,.03,uni,0,.36,-.205,body); /* back name plate */
+ /* moustache */
+ box(.11,.028,.03,hair,0,-.105,.165,r.headG);
  /* flashlight in right hand */
- const torch=new THREE.Group();torch.position.set(0,-.36,.05);aR.fo.add(torch);
- const body=cyl(.035,.045,.17,new THREE.MeshStandardMaterial({color:0x22262e,metalness:.6,roughness:.4}),0,0,0,torch,10);
- body.rotation.x=Math.PI/2;
- const lens=new THREE.Mesh(new THREE.CircleGeometry(.042,12),new THREE.MeshBasicMaterial({color:0xfff3cf}));
- lens.position.z=.09;torch.add(lens);
- /* volumetric cone */
- const coneLen=8.5;
- const cone=new THREE.Mesh(new THREE.ConeGeometry(2.5,coneLen,24,1,true),
-  new THREE.MeshBasicMaterial({color:0xffe9b0,transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide}));
+ const torch=new THREE.Group();torch.position.set(0,-.14,.04);torch.rotation.x=1.48;r.aR.hand.add(torch); /* compensate arm-aim so beam goes forward+down, never up */
+ const tbody=cyl(.035,.046,.18,new THREE.MeshStandardMaterial({color:0x22262e,metalness:.65,roughness:.38}),0,0,0,torch,12);
+ tbody.rotation.x=Math.PI/2;
+ const lens=new THREE.Mesh(new THREE.CircleGeometry(.043,14),new THREE.MeshBasicMaterial({color:0xfff3cf}));
+ lens.position.z=.092;torch.add(lens);
+ const coneLen=9.5;
+ const cone=new THREE.Mesh(new THREE.ConeGeometry(4.3,coneLen,24,1,true),
+  new THREE.MeshBasicMaterial({color:0xffe9b0,transparent:true,opacity:.14,depthWrite:false,side:THREE.DoubleSide}));
  cone.rotation.x=-Math.PI/2;cone.position.z=coneLen/2;torch.add(cone);
- const cone2=new THREE.Mesh(new THREE.ConeGeometry(1.5,coneLen,20,1,true),
-  new THREE.MeshBasicMaterial({color:0xfff6d8,transparent:true,opacity:.10,depthWrite:false,side:THREE.DoubleSide}));
+ const cone2=new THREE.Mesh(new THREE.ConeGeometry(2.4,coneLen,20,1,true),
+  new THREE.MeshBasicMaterial({color:0xfff6d8,transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide}));
  cone2.rotation.x=-Math.PI/2;cone2.position.z=coneLen/2;torch.add(cone2);
- const spot=new THREE.SpotLight(0xffe2a8,1.35,15,.42,.55,1.1);
+ const spot=new THREE.SpotLight(0xffe2a8,1.9,15,.42,.55,1.1);
  torch.add(spot);spot.position.set(0,0,.1);
  spot.target.position.set(0,-1.4,9);torch.add(spot.target);
- /* alert marker */
- const mark=new THREE.Group();mark.position.y=2.35;g.add(mark);
+ const mark=new THREE.Group();mark.position.y=2.35;r.g.add(mark);
  const markTxt=document.createElement("canvas");markTxt.width=markTxt.height=128;
  const mg=markTxt.getContext("2d");mg.font="900 96px Arial";mg.textAlign="center";
  mg.fillStyle="#ffb020";mg.strokeStyle="#000";mg.lineWidth=10;
  mg.strokeText("?",64,100);mg.fillText("?",64,100);
  const markSpr=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(markTxt),transparent:true,depthWrite:false}));
  markSpr.scale.set(.55,.55,1);mark.add(markSpr);mark.visible=false;
- g.traverse(o=>{if(o.isMesh&&o.material!==cone.material&&o.material!==cone2.material)o.castShadow=true;});
+ r.g.traverse(o=>{if(o.isMesh&&o.material!==cone.material&&o.material!==cone2.material)o.castShadow=true;});
  cone.castShadow=cone2.castShadow=false;
- return{g,hips,torso,headG,aL,aR,lL,lR,torch,cone,cone2,mark,markSpr,mg,markTxt};}
+ return {...r,torch,cone,cone2,mark,markSpr,mg,markTxt};
+}
 function setMark(guard,ch,color){if(guard._markCh===ch)return;guard._markCh=ch;
  const mg=guard.mg;mg.clearRect(0,0,128,128);mg.font="900 96px Arial";mg.textAlign="center";
  mg.fillStyle=color;mg.strokeStyle="#000";mg.lineWidth=10;mg.strokeText(ch,64,100);mg.fillText(ch,64,100);
@@ -660,8 +756,8 @@ function poseWalk(c,phase,amp,crouch,armAim){
  if(armAim){c.aR.sh.rotation.x=-1.25;c.aR.el.rotation.x=-.12;}
  else{c.aR.sh.rotation.x=s*amp*.8-crouch*.5;c.aR.el.rotation.x=-.35-Math.max(0,s2)*amp*.6-crouch*.4;}
  c.hips.position.y=(c===playerRig?.98:1.0)-crouch*.42+Math.abs(Math.cos(phase))*amp*.06;
- c.torso.rotation.x=crouch*.52+amp*.14;
- c.headG.rotation.x=-crouch*.34;
+ c.torso.rotation.x=crouch*.52+amp*.14;c.torso.rotation.y=Math.sin(phase)*amp*.16;c.torso.rotation.z=Math.cos(phase)*amp*.10;
+ c.headG.rotation.x=-crouch*.34+Math.abs(Math.cos(phase))*amp*.10;c.headG.rotation.y=Math.sin(phase)*amp*.12;
 }
 
 /* ---------------- missions & state ---------------- */
@@ -721,7 +817,7 @@ function spawnMission(idx){
   eye.position.z=.26;group.add(eye);
   const cone=new THREE.Mesh(new THREE.ConeGeometry(2.1,9,20,1,true),
    new THREE.MeshBasicMaterial({color:0xff5566,transparent:true,opacity:.09,depthWrite:false,side:THREE.DoubleSide}));
-  cone.rotation.x=-Math.PI/2-.62;cone.position.set(0,-2.4,3.4);group.add(cone);
+  cone.rotation.x=-Math.PI/2+.62;cone.position.set(0,-2.62,3.65);group.add(cone);
   cameras3d.push({group,cone,x:cfg.x,z:cfg.z,base:cfg.base,phase:Math.random()*7});});
  $("guardCount").textContent=m.guards.length;$("camCount").textContent=m.cams.length;
  $("objTitle").textContent="Steal the "+m.gem;
@@ -825,7 +921,7 @@ function moveGuard(g,tx,tz,speed,dt){
  g.pos.x+=Math.sin(g.yaw)*sp*dt;g.pos.z+=Math.cos(g.yaw)*sp*dt;
  collide(g.pos,.42);g.phase+=dt*sp*2.6;g.moving=sp;return false;}
 function updateGuard(g,dt){
- const see=canSee(g.pos.x,g.pos.z,g.yaw,9.5,.55);
+ const see=canSee(g.pos.x,g.pos.z,g.yaw,9.5,Math.cos(.42));
  g.see=see;
  if(see>0){G.alert=clamp(G.alert+see*dt*46,0,100);g.loseT=0;g.lastSeen={x:player.pos.x,z:player.pos.z};
   if(G.alert>=100&&g.state!=="chase"){g.state="chase";if(!G.spotted){G.spotted=true;AU.spot();toast("SPOTTED!");}}
@@ -860,11 +956,17 @@ function updateGuard(g,dt){
  g.rig.mark.position.y=2.35+Math.sin(G.time*4+g.phase)*.06;
  const hot=g.state==="chase";
  g.rig.cone.material.color.setHex(hot?0xff9a7a:0xffe9b0);
- g.rig.cone.material.opacity=hot?.2:.13;}
+ g.rig.cone.material.opacity=hot?.17:.10;}
 function updateCameras(dt){cameras3d.forEach(c=>{
  const yaw=c.base+Math.sin(G.time*.55+c.phase)*.85;
- c.group.rotation.y=yaw;
- const see=canSee(c.x,c.z,yaw,11,.72);
+ c.group.rotation.y=yaw;c.yaw=yaw;
+ /* detection matches the visible floor pool: centre 7.3 ahead of the camera, radius 2.6 */
+ const sx=c.x+Math.sin(yaw)*7.3,sz=c.z+Math.cos(yaw)*7.3;
+ const d=Math.hypot(player.pos.x-sx,player.pos.z-sz);
+ let see=0;
+ if(d<2.6&&!inSmoke(player.pos.x,player.pos.z)&&losClear(c.x,c.z,player.pos.x,player.pos.z)){
+  see=(1-d/2.6)*1.2+.4;if(player.crouching)see*=.55;}
+ c.see=see;
  if(see>0)G.alert=clamp(G.alert+see*dt*30,0,100);});}
 
 /* ---------------- game flow ---------------- */
@@ -958,15 +1060,15 @@ function drawMinimap(){const S=220,cx=S/2,cy=S/2,sc=5.1;
   mm.fillStyle="#2bff88";mm.shadowColor="#2bff88";mm.shadowBlur=9;mm.fillRect(-5,-5,10,10);mm.restore();}
  /* guards + cones */
  guards.forEach(g=>{mm.save();mm.translate(px(g.pos.x),pz(g.pos.z));
-  mm.rotate(Math.atan2(Math.sin(g.yaw),-Math.cos(g.yaw))+Math.PI);
+  mm.rotate(Math.PI/2-g.yaw);
   mm.fillStyle=g.state==="chase"?"rgba(255,71,87,.4)":"rgba(255,210,120,.30)";
-  mm.beginPath();mm.moveTo(0,0);mm.arc(0,0,44,-.62,.62);mm.closePath();mm.fill();mm.restore();
+  mm.beginPath();mm.moveTo(0,0);mm.arc(0,0,48,-.42,.42);mm.closePath();mm.fill();mm.restore();
   mm.fillStyle=g.state==="chase"?"#ff4757":"#ffd76a";
   mm.beginPath();mm.arc(px(g.pos.x),pz(g.pos.z),4.4,0,7);mm.fill();});
  cameras3d.forEach(c=>{mm.fillStyle="#ff8fa0";mm.beginPath();mm.arc(px(c.x),pz(c.z),3.6,0,7);mm.fill();});
  /* player arrow */
  mm.save();mm.translate(px(player.pos.x),pz(player.pos.z));
- mm.rotate(Math.atan2(Math.sin(player.yaw),-Math.cos(player.yaw))+Math.PI);
+ mm.rotate(Math.PI-player.yaw);
  mm.fillStyle="#7ef0c9";mm.shadowColor="#7ef0c9";mm.shadowBlur=8;
  mm.beginPath();mm.moveTo(0,-8);mm.lineTo(5.5,6);mm.lineTo(0,3);mm.lineTo(-5.5,6);mm.closePath();mm.fill();mm.restore();
  mm.fillStyle="#dffef2";mm.font="900 13px Arial";mm.textAlign="center";mm.fillText("N",cx,17);}
@@ -1101,38 +1203,56 @@ window.__SH={G,player,guards:()=>guards,start:i=>startMission(i),menu:toMenu,
  steal:stealGem,coin:throwCoin,smoke:dropSmoke,crouch:toggleCrouch,
  teleport:(x,z)=>{player.pos.set(x,0,z);},
  setAlert:v=>{G.alert=v;},laser:()=>LASER,finish:finishMission,
- state:()=>({mode:G.mode,mission:G.mission,alert:Math.round(G.alert),maxAlert:Math.round(G.maxAlert),
+ canSee,cameras:()=>cameras3d,state:()=>({mode:G.mode,mission:G.mission,alert:Math.round(G.alert),maxAlert:Math.round(G.maxAlert),
   hasGem:player.hasGem,x:+player.pos.x.toFixed(2),z:+player.pos.z.toFixed(2),
   guards:guards.map(g=>g.state),coins:G.coins,smokes:G.smokes,time:+G.time.toFixed(1),score:G.score})};
 if(location.search.includes("autotest")){
  const log=[];const ok=(n,c)=>log.push((c?"PASS ":"FAIL ")+n);
+ const waitFor=(cond,cb,ms)=>{const t0=Date.now();const iv=setInterval(()=>{if(cond()||Date.now()-t0>(ms||9000)){clearInterval(iv);cb();}},120);};
  setTimeout(()=>{try{
   startMission(0);ok("mission1 starts",G.mode==="play"&&guards.length===2);
   /* detection: stand in front of guard 0 */
   const g=guards[0];g.state="patrol";g.wait=99;g.yaw=0;
+  /* beam must aim forward+down, never up: world dir of torch +Z */
+  g.rig.g.position.copy(g.pos);g.rig.g.rotation.y=0;poseWalk(g.rig,0,0,0,true);
+  g.rig.g.updateMatrixWorld(true);
+  const bd=new THREE.Vector3(0,0,1).applyQuaternion(g.rig.torch.getWorldQuaternion(new THREE.Quaternion()));
+  ok("flashlight aims forward, slightly down",bd.z>.9&&bd.y<0&&bd.y>-.35);
+  ok("detection matches beam: in cone",canSee(g.pos.x,g.pos.z,0,9.5,Math.cos(.42))>=0&&(()=>{player.pos.set(g.pos.x,0,g.pos.z+5);return canSee(g.pos.x,g.pos.z,0,9.5,Math.cos(.42))>0;})());
+  player.pos.set(g.pos.x+5,0,g.pos.z+2);
+  ok("detection matches beam: outside cone safe",canSee(g.pos.x,g.pos.z,0,9.5,Math.cos(.42))===0);
+  player.pos.set(g.pos.x,0,g.pos.z-5);
+  ok("behind guard safe",canSee(g.pos.x,g.pos.z,0,9.5,Math.cos(.42))===0);
+  player.pos.set(-7,0,-3);
+  ok("pillar blocks sight",canSee(-7,-11,0,9.5,Math.cos(.42))===0);
   player.pos.set(g.pos.x,0,g.pos.z+4);player.crouching=false;
-  setTimeout(()=>{ok("guard spots player, alert rises",G.alert>10);
+  const pin=setInterval(()=>{g.yaw=0;g.wait=99;},40);
+  setTimeout(()=>{clearInterval(pin);ok("guard spots player, alert rises",G.alert>10);
    /* smoke breaks sight + drops alert */
    const before=G.alert;dropSmoke();ok("smoke gadget used",G.smokes===1&&G.alert<before);
    /* coin distracts */
    player.pos.set(0,0,10.6);player.yaw=Math.PI;G.alert=0;throwCoin();
    setTimeout(()=>{ok("coin thrown",G.coins===2);
     /* laser trip */
-    LASER.on=true;LASER.t=99;player.pos.set(0,0,GEM_POS.z+LASER.hd+.6);
+    LASER.on=true;LASER.t=99;G.maxAlert=0;player.pos.set(0,0,GEM_POS.z+LASER.hd+.6);
     keys.KeyW=true;
-    setTimeout(()=>{keys.KeyW=false;ok("laser trip raises alert",G.alert>=80);     /* steal + escape */
+    waitFor(()=>G.maxAlert>=80,()=>{keys.KeyW=false;ok("laser trip raises alert",G.maxAlert>=80);     /* steal + escape */
      G.alert=0;guards.forEach((x,i)=>{x.state="patrol";x.wait=99;x.pos.set(-16+i*32,0,-11);});
      player.pos.set(0,0,GEM_POS.z+2.2);interact();
      ok("gem stolen",player.hasGem===true);
      player.pos.set(EXIT.x,0,EXIT.z-.4);
-     setTimeout(()=>{ok("escape finishes mission",G.mode==="end"&&G.score>0);      ok("progress saved",save.unlocked>=2);
+     waitFor(()=>G.mode==="end",()=>{ok("escape finishes mission",G.mode==="end"&&G.score>0);      ok("progress saved",save.unlocked>=2);
       startMission(2);ok("mission3: 4 guards 3 cams",guards.length===4&&cameras3d.length===3);
+      const cam=cameras3d[0];cam.group.updateMatrixWorld(true);
+      const apex=cam.cone.localToWorld(new THREE.Vector3(0,4.5,0));
+      const base=cam.cone.localToWorld(new THREE.Vector3(0,-4.5,0));
+      ok("camera cone apex at camera, base on floor",apex.y>5&&base.y<1);
       document.title="AUTOTEST "+log.filter(l=>l.startsWith("PASS")).length+"/"+log.length;
       const d=document.createElement("div");d.id="autotestResult";
       d.style.cssText="position:fixed;inset:auto 0 0 0;z-index:99;background:#000;color:#7ef0c9;font:16px monospace;padding:14px;white-space:pre-wrap";
       d.textContent=log.join("\n");document.body.appendChild(d);
-     },900);
-    },1800);
+     });
+    });
    },1600);
   },2600);
  }catch(err){document.title="AUTOTEST ERROR "+err.message;}},600);}

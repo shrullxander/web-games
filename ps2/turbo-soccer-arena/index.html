@@ -670,7 +670,7 @@ function buildCarMesh(typeId,color,accent,label,labelColor){
   const grp=new THREE.Group();
   const body=new THREE.MeshLambertMaterial({color:color});
   const dark=new THREE.MeshLambertMaterial({color:0x14161f});
-  const glass=new THREE.MeshLambertMaterial({color:0x9fe6ff,emissive:0x2a6a8f,emissiveIntensity:0.5});
+  const glass=new THREE.MeshLambertMaterial({color:0x9fe6ff,emissive:0x2a6a8f,emissiveIntensity:0.35,transparent:true,opacity:0.45});
   const acc=new THREE.MeshLambertMaterial({color:accent,emissive:accent,emissiveIntensity:0.35});
   const parts=[];
   function box(w,h,d,x,y,z,mat,rx,rz){
@@ -703,6 +703,28 @@ function buildCarMesh(typeId,color,accent,label,labelColor){
     box(3.4,0.35,5.3,0,1.72,0,acc);
     [-1.2,0,1.2].forEach(x=>box(0.45,0.4,0.3,x,2.95,1.9,new THREE.MeshBasicMaterial({color:0xfff3a0})));
   }
+
+  /* driver character: suit, helmet, visible face, gloves on wheel */
+  const suitM=new THREE.MeshLambertMaterial({color:accent});
+  const skinM=new THREE.MeshLambertMaterial({color:0xc98a5e});
+  const dy=typeId==='titan'?2.0:1.35,dz=typeId==='titan'?1.0:-0.35;
+  const torsoD=new THREE.Mesh(new THREE.CapsuleGeometry(0.38,0.5,5,12),suitM);
+  torsoD.position.set(0,dy,dz);torsoD.scale.set(1.15,1,0.8);torsoD.castShadow=true;grp.add(torsoD);
+  const headD=new THREE.Mesh(new THREE.SphereGeometry(0.34,18,14),skinM);
+  headD.position.set(0,dy+0.62,dz+0.03);headD.scale.set(0.9,1.12,0.96);headD.castShadow=true;grp.add(headD);
+  const helmD=new THREE.Mesh(new THREE.SphereGeometry(0.40,18,13,0,Math.PI*2,0,Math.PI*0.62),body);
+  helmD.position.set(0,dy+0.68,dz);helmD.castShadow=true;grp.add(helmD);
+  box(0.56,0.20,0.06,0,dy+0.62,dz+0.34,dark);
+  [-0.11,0.11].forEach(dx=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(0.045,10,8),
+    new THREE.MeshBasicMaterial({color:0xffffff}));eye.position.set(dx,dy+0.58,dz+0.36);grp.add(eye);});
+  box(0.20,0.05,0.05,0,dy+0.40,dz+0.34,skinM);
+  [-1,1].forEach(sd=>{const armD=new THREE.Mesh(new THREE.CapsuleGeometry(0.12,0.52,5,10),suitM);
+    armD.position.set(sd*0.42,dy+0.08,dz+0.38);armD.rotation.x=-1.05;armD.rotation.z=sd*0.35;
+    armD.castShadow=true;grp.add(armD);
+    const glove=new THREE.Mesh(new THREE.SphereGeometry(0.13,12,10),dark);
+    glove.position.set(sd*0.30,dy+0.16,dz+0.72);grp.add(glove);});
+  const wheelD=new THREE.Mesh(new THREE.TorusGeometry(0.38,0.055,10,24),dark);
+  wheelD.position.set(0,dy+0.18,dz+0.78);wheelD.rotation.x=-0.5;grp.add(wheelD);
   /* headlights / taillights */
   [-0.95,0.95].forEach(x=>{
     const hl=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.34,0.16),new THREE.MeshBasicMaterial({color:0xfff8c9}));

@@ -650,7 +650,7 @@ function buildFighter(ch){
     const mantle=mk(new THREE.TorusGeometry(0.4*bulk,0.1,8,16),boss?M(0x3a0e5a,0.95):M(0x8a6a4a,1),0,0.68,-0.05,chest);
     mantle.rotation.x=Math.PI/2.15; mantle.scale.set(1.15,0.9,1);}
   /* ---- head: face, hair, headgear ---- */
-  const headG=new THREE.Group(); headG.position.y=2.3; body.add(headG);
+  const headG=new THREE.Group(); headG.position.y=2.27; headG.scale.setScalar(0.86); body.add(headG);
   mk(new THREE.CylinderGeometry(0.11,0.14,0.24,10),skin,0,-0.3,0,headG); // neck
   sph(0.27,skin,0,0,0,headG,0.92,1.12,0.98);                              // skull
   sph(0.17,skin,0,-0.17,0.08,headG,0.95,0.75,0.9);                       // jaw
@@ -776,6 +776,61 @@ function buildFighter(ch){
         i%2?accent:armor,sd*(0.55+i*0.13),0.42-i*0.24,-0.06*i,wing);
         feather.rotation.z=sd*(0.55-i*0.3);}
       wing.userData.side=sd;});}
+
+  /* ---- Blender-style human detail pass: muscle groups, facial features,
+     hair strands, cloth folds/stitching, boot laces, knuckles ---- */
+  const skin2=M(new THREE.Color(ch.skin).multiplyScalar(0.9).getHex(),0.8);
+  const lipM=M(0x8a4438,0.65);
+  /* traps, lats, obliques, serratus over the torso base */
+  sph(0.17*bulk,skin,-0.20*bulk,0.70,-0.06,chest,1.35,0.5,0.95);
+  sph(0.17*bulk,skin, 0.20*bulk,0.70,-0.06,chest,1.35,0.5,0.95);
+  sph(0.16*bulk,cloth,-0.30*bulk,0.34,-0.10,chest,0.62,1.5,0.8);
+  sph(0.16*bulk,cloth, 0.30*bulk,0.34,-0.10,chest,0.62,1.5,0.8);
+  [-1,1].forEach(sd=>{for(let i=0;i<3;i++)
+    sph(0.055*bulk,skin2,sd*0.255*bulk,0.30-i*0.11,0.16,chest,0.7,1.1,0.45);});
+  /* segmented abs (2 columns x 3) + navel line */
+  [-1,1].forEach(sd=>{for(let i=0;i<3;i++)
+    sph(0.072*bulk,skin,sd*0.085*bulk,0.02+i*0.125,0.245*bulk,chest,1.05,0.82,0.42);});
+  mk(new THREE.BoxGeometry(0.022,0.36,0.02),skin2,0,0.14,0.27*bulk,chest);
+  /* cloth folds + stitching on tassets and belt */
+  for(let i=-2;i<=2;i++){const fold=mk(new THREE.BoxGeometry(0.028,0.30,0.02),cloth,
+      i*0.19*bulk,0.98,0.335*bulk-Math.abs(i)*0.045);fold.rotation.x=0.18;fold.rotation.y=-i*0.22;}
+  for(let i=0;i<10;i++){const a=i/10*Math.PI*2;
+    sph(0.022,accent,Math.cos(a)*0.365*bulk,1.24,Math.sin(a)*0.32*bulk,body,1,1,1);}
+  /* face: eyelids, lashes, lips, chin, nostrils */
+  [-1,1].forEach(sd=>{
+    const lid=mk(new THREE.BoxGeometry(0.105,0.022,0.02),skin2,sd*0.1,0.105,0.255,headG);
+    lid.rotation.z=-sd*0.12;
+    const lash=mk(new THREE.BoxGeometry(0.10,0.014,0.014),hairM,sd*0.1,0.088,0.265,headG);
+    lash.rotation.z=-sd*0.12;
+    sph(0.016,skin2,sd*0.028,-0.095,0.30,headG,1,0.7,0.6);
+  });
+  mk(new THREE.BoxGeometry(0.105,0.026,0.03),lipM,0,-0.185,0.235,headG);
+  mk(new THREE.BoxGeometry(0.09,0.03,0.03),M(0xa05a4a,0.65),0,-0.215,0.23,headG);
+  sph(0.055,skin,0,-0.27,0.16,headG,1.1,0.7,0.8);
+  /* hair strands over the base hair (non-boss) */
+  if(!boss){for(let i=0;i<9;i++){const a=(i/8-0.5)*2.2;
+    const strand=mk(new THREE.ConeGeometry(0.038,0.30,6),hairM,
+      Math.sin(a)*0.23,0.16,Math.cos(a)*0.13-0.10,headG);
+    strand.rotation.x=0.55+Math.cos(a)*0.35;strand.rotation.z=-Math.sin(a)*0.55;}}
+  /* arm muscles: deltoid split, biceps, triceps, forearm flexors, knuckles */
+  [[armL,foreL,-1],[armR,foreR,1]].forEach(([sh,fore,sd])=>{
+    sph(0.105*bulk,skin,sd*0.055,-0.16,0.055,sh,0.9,1.35,0.9);
+    sph(0.10*bulk,skin,0,-0.20,0.075,sh,0.95,1.45,0.8);
+    sph(0.095*bulk,skin2,0,-0.20,-0.08,sh,0.95,1.4,0.75);
+    sph(0.082*bulk,skin,0,-0.13,0.045,fore,0.92,1.4,0.85);
+    for(let i=-1;i<=1;i++)sph(0.034,dark,i*0.055,-0.475,0.075,fore,1,0.8,0.8);
+  });
+  /* leg muscles: quads, hamstrings, calf heads, boot laces */
+  [[legL,shinL],[legR,shinR]].forEach(([hip,shin])=>{
+    sph(0.125*bulk,cloth,0,-0.22,0.075,hip,1,1.55,0.75);
+    sph(0.115*bulk,cloth,0,-0.24,-0.08,hip,1,1.5,0.7);
+    sph(0.088*bulk,skin,-0.045,-0.16,-0.07,shin,0.85,1.45,0.8);
+    sph(0.088*bulk,skin, 0.045,-0.16,-0.07,shin,0.85,1.45,0.8);
+    [-0.36,-0.42,-0.48].forEach(y=>{
+      const lace=mk(new THREE.BoxGeometry(0.13,0.022,0.03),accent,0,y,0.145,shin);
+      lace.rotation.x=-0.3;});
+  });
   const ring=new THREE.Mesh(new THREE.RingGeometry(0.55,0.72,24),
     new THREE.MeshBasicMaterial({color:ch.color,transparent:true,opacity:0.75,side:THREE.DoubleSide}));
   ring.rotation.x=-Math.PI/2; ring.position.y=0.04; root.add(ring);

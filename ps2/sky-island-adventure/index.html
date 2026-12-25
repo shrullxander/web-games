@@ -534,46 +534,108 @@ function cyl(rt,rb,h,color,seg,opts){const m=new THREE.Mesh(new THREE.CylinderGe
    HERO — built from primitives, articulated limbs
    ============================================================ */
 function buildHero(){
-  const g=new THREE.Group();          /* physics root, origin at feet */
-  const flip=new THREE.Group(); g.add(flip);   /* double-jump flip */
+  /* Blender-style procedural human: realistic ~7-head proportions, sculpted
+     face/hair, layered clothes, articulated elbow/knee joints, fingers.
+     Original procedural model (no imported/copyrighted mesh) so the
+     standalone file stays light on phones. */
+  const g=new THREE.Group();
+  const flip=new THREE.Group(); g.add(flip);
   const body=new THREE.Group(); flip.add(body);
-  const SKIN=0xffc79a,SHIRT=0x1d7fe0,PANTS=0x2b3a8f,SHOE=0xe02e4a,CAP=0xe02e4a,SCARF=0xffd94d;
-  const torso=cyl(0.30,0.36,0.62,SHIRT,14); torso.position.y=0.98; body.add(torso);
-  const belt=cyl(0.37,0.37,0.14,0x5e3a1a,14); belt.position.y=0.70; body.add(belt);
-  const buckle=box(0.16,0.11,0.05,0xffd94d,{metalness:0.6,roughness:0.3}); buckle.position.set(0,0.70,0.37); body.add(buckle);
-  const emblem=ball(0.11,0x6ff3ff,{emissive:0x1899bb,emissiveIntensity:0.9}); emblem.scale.z=0.45; emblem.position.set(0,1.08,0.33); body.add(emblem);
-  /* head */
-  const headG=new THREE.Group(); headG.position.y=1.62; body.add(headG);
-  const head=ball(0.34,SKIN); headG.add(head);
-  const nose=ball(0.07,0xf0a878); nose.position.set(0,-0.03,0.33); headG.add(nose);
-  [-0.13,0.13].forEach(x=>{
-    const eye=ball(0.055,0x1a1a2e,{roughness:0.25}); eye.position.set(x,0.07,0.30); headG.add(eye);
-    const spark=ball(0.02,0xffffff); spark.position.set(x+0.02,0.10,0.35); headG.add(spark);
-    const cheek=ball(0.06,0xff9db0); cheek.scale.z=0.4; cheek.position.set(x*1.7,-0.08,0.27); headG.add(cheek);
-  });
-  const capTop=new THREE.Mesh(new THREE.SphereGeometry(0.365,20,12,0,Math.PI*2,0,Math.PI*0.52),mat(CAP));
-  capTop.castShadow=true; capTop.position.y=0.045; headG.add(capTop);
-  const brim=cyl(0.30,0.30,0.045,CAP,16); brim.scale.set(1,1,1.25); brim.position.set(0,0.13,0.34); brim.rotation.x=0.16; headG.add(brim);
-  const capBtn=ball(0.07,0xffd94d); capBtn.position.y=0.40; headG.add(capBtn);
-  /* scarf (animated tail) */
-  const scarfRing=new THREE.Mesh(new THREE.TorusGeometry(0.24,0.095,10,18),mat(SCARF));
-  scarfRing.rotation.x=Math.PI/2; scarfRing.position.y=1.34; scarfRing.castShadow=true; body.add(scarfRing);
-  const scarfTail=box(0.20,0.55,0.06,SCARF); scarfTail.geometry.translate(0,-0.27,0);
-  scarfTail.position.set(0.14,1.34,-0.24); body.add(scarfTail);
-  /* limbs with shoulder/hip pivots */
-  function limb(x,y,len,r,color,endColor,endR){
-    const pivot=new THREE.Group(); pivot.position.set(x,y,0);
-    const seg=cyl(r*0.82,r,len,color,10); seg.geometry.translate(0,-len/2,0); pivot.add(seg);
-    const end=ball(endR,endColor); end.position.y=-len; pivot.add(end);
-    body.add(pivot); return pivot;
+  const SKIN=0xc98a5e,SKIN2=0xb57a50,HAIR=0x241610,SHIRT=0x1d7fe0,SHIRT2=0x155fa8,
+        PANTS=0x2b3a8f,SHOE=0xe02e4a,CAP=0xe02e4a,SCARF=0xffd94d;
+  const cap3=(r,len,color,x,y,z,parent,opts)=>{const m=new THREE.Mesh(
+    new THREE.CapsuleGeometry(r,len,5,12),mat(color,opts));m.position.set(x,y,z);
+    m.castShadow=true;(parent||body).add(m);return m;};
+  const sph=(r,color,x,y,z,parent,sx,sy,sz,opts)=>{const m=ball(r,color,opts);
+    m.position.set(x,y,z);m.scale.set(sx||1,sy||1,sz||1);(parent||body).add(m);return m;};
+  /* ---- legs: hip -> thigh -> knee -> shin/calf -> sneaker ---- */
+  function buildLeg(side){
+    const hip=new THREE.Group(); hip.position.set(side*0.13,0.94,0); body.add(hip);
+    const thigh=cap3(0.105,0.30,PANTS,0,-0.22,0,hip); thigh.scale.set(1,1,1.12);
+    sph(0.085,PANTS,0,-0.44,0.025,hip,1,0.9,1);                    // knee
+    const shin=new THREE.Group(); shin.position.set(0,-0.45,0); hip.add(shin);
+    const calf=cap3(0.078,0.26,PANTS,0,-0.20,-0.012,shin); calf.scale.set(0.92,1,1.1);
+    const sock=cyl(0.082,0.088,0.09,0xf2f2f2,12); sock.position.set(0,-0.40,0); shin.add(sock);
+    const shoe=box(0.15,0.09,0.30,SHOE); shoe.position.set(0,-0.465,0.055); shin.add(shoe);
+    const toe=sph(0.075,SHOE,0,-0.465,0.19,shin,1,0.62,1);
+    const sole=box(0.16,0.035,0.33,0xffffff); sole.position.set(0,-0.515,0.06); shin.add(sole);
+    [-0.04,0.015,0.07].forEach(z=>{const lace=box(0.10,0.018,0.03,0xffffff);
+      lace.position.set(0,-0.415,z); lace.rotation.x=-0.25; shin.add(lace);});
+    return {hip,shin};
   }
-  const armL=limb(-0.42,1.22,0.52,0.11,SHIRT,SKIN,0.115);
-  const armR=limb( 0.42,1.22,0.52,0.11,SHIRT,SKIN,0.115);
-  const legL=limb(-0.17,0.66,0.56,0.13,PANTS,SHOE,0.14);
-  const legR=limb( 0.17,0.66,0.56,0.13,PANTS,SHOE,0.14);
-  [legL,legR].forEach(l=>{const shoe=box(0.20,0.11,0.32,SHOE);shoe.position.set(0,-0.60,0.06);l.add(shoe);
-                          const sole=box(0.21,0.045,0.34,0xffffff);sole.position.set(0,-0.655,0.06);l.add(sole);});
-  return {group:g,flip,body,headG,armL,armR,legL,legR,scarfTail};
+  const LL=buildLeg(-1),LR=buildLeg(1);
+  /* ---- pelvis, belt, jacket torso with chest/abs shaping ---- */
+  sph(0.21,PANTS,0,0.99,0,body,1.18,0.78,0.92);
+  const belt=cyl(0.235,0.245,0.09,0x5e3a1a,16); belt.scale.z=0.82; belt.position.y=1.08; body.add(belt);
+  const buckle=box(0.11,0.075,0.035,0xffd94d,{metalness:0.65,roughness:0.3});
+  buckle.position.set(0,1.08,0.20); body.add(buckle);
+  const torsoG=new THREE.Group(); torsoG.position.y=1.10; body.add(torsoG);
+  const abdomen=cap3(0.185,0.20,SHIRT,0,0.16,0,torsoG); abdomen.scale.set(1.12,1,0.78);
+  const chest=cap3(0.215,0.20,SHIRT,0,0.38,0,torsoG); chest.scale.set(1.22,1,0.80);
+  sph(0.115,SHIRT2,-0.11,0.43,0.115,torsoG,1.15,0.9,0.55);        // pecs
+  sph(0.115,SHIRT2, 0.11,0.43,0.115,torsoG,1.15,0.9,0.55);
+  const zip=box(0.028,0.52,0.02,0x0d3f73); zip.position.set(0,0.30,0.175); torsoG.add(zip);
+  [-0.13,0.13].forEach(x=>{const pocket=box(0.11,0.09,0.025,SHIRT2);
+    pocket.position.set(x,0.10,0.145); pocket.rotation.y=x<0?0.25:-0.25; torsoG.add(pocket);});
+  const emblem=ball(0.065,0x6ff3ff,{emissive:0x1899bb,emissiveIntensity:0.95});
+  emblem.scale.z=0.45; emblem.position.set(-0.14,0.47,0.17); torsoG.add(emblem);
+  /* traps + neck */
+  sph(0.16,SHIRT,-0.17,0.56,-0.02,torsoG,1.25,0.55,0.9);
+  sph(0.16,SHIRT, 0.17,0.56,-0.02,torsoG,1.25,0.55,0.9);
+  const neck=cyl(0.062,0.075,0.16,SKIN,12); neck.position.y=1.72; body.add(neck);
+  /* scarf */
+  const scarfRing=new THREE.Mesh(new THREE.TorusGeometry(0.145,0.062,10,20),mat(SCARF));
+  scarfRing.rotation.x=Math.PI/2; scarfRing.position.y=1.70; scarfRing.castShadow=true; body.add(scarfRing);
+  const scarfTail=box(0.15,0.48,0.045,SCARF); scarfTail.geometry.translate(0,-0.24,0);
+  scarfTail.position.set(0.10,1.68,-0.16); body.add(scarfTail);
+  /* ---- head: skull, jaw, full face, layered hair under cap ---- */
+  const headG=new THREE.Group(); headG.position.y=1.88; body.add(headG);
+  sph(0.175,SKIN,0,0,0,headG,0.90,1.14,0.96);                      // skull
+  sph(0.125,SKIN,0,-0.115,0.035,headG,0.92,0.78,0.9);              // jaw/chin
+  sph(0.045,SKIN2,-0.155,-0.015,0,headG,0.42,0.85,0.65);           // ears
+  sph(0.045,SKIN2, 0.155,-0.015,0,headG,0.42,0.85,0.65);
+  const nose=cone(0.032,0.10,SKIN2,8); nose.rotation.x=Math.PI/2.25;
+  nose.position.set(0,-0.035,0.165); headG.add(nose);
+  sph(0.026,SKIN2,0,-0.065,0.175,headG,1.25,0.7,0.7);              // nose tip
+  [-1,1].forEach(sd=>{
+    sph(0.034,0xffffff,sd*0.062,0.035,0.148,headG,1,1.18,0.55,{roughness:0.25}); // eye white
+    sph(0.018,0x3a2410,sd*0.062,0.035,0.172,headG,1,1.2,0.5);      // iris
+    sph(0.008,0xffffff,sd*0.068,0.052,0.186,headG,1,1,0.5);        // glint
+    const brow=box(0.075,0.016,0.018,HAIR); brow.position.set(sd*0.064,0.098,0.152);
+    brow.rotation.z=-sd*0.16; headG.add(brow);
+    sph(0.038,0xd98a68,sd*0.105,-0.07,0.115,headG,1,0.72,0.5);     // cheek
+  });
+  const lipU=box(0.07,0.016,0.02,0x9a4a3a); lipU.position.set(0,-0.132,0.145); headG.add(lipU);
+  const lipL=box(0.058,0.018,0.02,0xb05a48); lipL.position.set(0,-0.152,0.142); headG.add(lipL);
+  /* hair: back + side layers + fringe strands */
+  sph(0.185,HAIR,0,0.075,-0.045,headG,0.96,0.92,0.98);
+  [-1,1].forEach(sd=>{cap3(0.045,0.13,HAIR,sd*0.155,-0.03,-0.02,headG);});
+  for(let i=-2;i<=2;i++){const strand=cone(0.035,0.13,HAIR,6);
+    strand.rotation.x=Math.PI-0.35; strand.position.set(i*0.055,0.115,0.135); headG.add(strand);}
+  /* cap over hair */
+  const capTop=new THREE.Mesh(new THREE.SphereGeometry(0.20,20,12,0,Math.PI*2,0,Math.PI*0.5),mat(CAP));
+  capTop.castShadow=true; capTop.position.y=0.055; capTop.scale.set(0.96,1,1); headG.add(capTop);
+  const brim=cyl(0.17,0.17,0.028,CAP,18); brim.scale.set(1,1,1.3);
+  brim.position.set(0,0.085,0.20); brim.rotation.x=0.14; headG.add(brim);
+  sph(0.04,0xffd94d,0,0.255,0,headG);
+  /* ---- arms: shoulder -> upper -> elbow -> forearm -> hand+fingers ---- */
+  function buildArm(side){
+    const sh=new THREE.Group(); sh.position.set(side*0.30,1.58,0); body.add(sh);
+    sph(0.115,SHIRT,side*0.02,0.01,0,sh,1,1.05,1);                 // deltoid/sleeve
+    const upper=cap3(0.078,0.20,SHIRT,0,-0.17,0,sh); upper.scale.set(1,1,1.08);
+    sph(0.062,SKIN,0,-0.34,0,sh);                                  // elbow
+    const fore=new THREE.Group(); fore.position.set(0,-0.34,0); sh.add(fore);
+    const fm=cap3(0.062,0.19,SKIN,0,-0.16,0,fore); fm.scale.set(0.95,1,1.05);
+    const cuff=cyl(0.072,0.078,0.07,SHIRT2,12); cuff.position.y=-0.045; fore.add(cuff);
+    const hand=new THREE.Group(); hand.position.set(0,-0.33,0); fore.add(hand);
+    sph(0.062,SKIN,0,-0.035,0,hand,0.88,1.15,0.55);                // palm
+    for(let i=-1;i<=2;i++){const f=cap3(0.0145,0.055,SKIN,(i-0.5)*0.032,-0.125,0.005,hand);}
+    const thumb=cap3(0.016,0.045,SKIN,-side*0.055,-0.075,0.02,hand); thumb.rotation.z=side*0.55;
+    return {sh,fore};
+  }
+  const AL=buildArm(-1),AR=buildArm(1);
+  return {group:g,flip,body,headG,armL:AL.sh,armR:AR.sh,foreL:AL.fore,foreR:AR.fore,
+          legL:LL.hip,legR:LR.hip,shinL:LL.shin,shinR:LR.shin,scarfTail,torsoG};
 }
 const hero=buildHero(); scene.add(hero.group);
 
@@ -1365,6 +1427,8 @@ function animateHero(dt,t){
     L(hero.armR,"z",-2.5+Math.sin(t*6)*0.45,20);   /* wave */
     L(hero.armR,"x",0); L(hero.armL,"x",Math.sin(t*2.6)*0.25); L(hero.armL,"z",0.15);
     L(hero.legL,"x",0); L(hero.legR,"x",0);
+    L(hero.foreR,"x",-0.35+Math.sin(t*6)*0.3,20); L(hero.foreL,"x",-0.3);
+    L(hero.shinL,"x",0.06); L(hero.shinR,"x",0.06);
     L(hero.body,"x",0,8); L(hero.body,"z",0,8);
     hero.headG.rotation.y=Math.sin(t*0.9)*0.35;
     hero.headG.rotation.x=0;
@@ -1373,6 +1437,8 @@ function animateHero(dt,t){
     L(hero.armL,"x",rise?-2.6:-0.7,9); L(hero.armR,"x",rise?-2.6:-0.7,9);
     L(hero.armL,"z",0.55,9); L(hero.armR,"z",-0.55,9);
     L(hero.legL,"x",rise?0.75:-0.35,9); L(hero.legR,"x",rise?-0.45:0.55,9);
+    L(hero.shinL,"x",rise?1.15:0.35,9); L(hero.shinR,"x",rise?0.5:1.0,9);
+    L(hero.foreL,"x",rise?-0.5:-1.15,9); L(hero.foreR,"x",rise?-0.5:-1.15,9);
     hero.body.position.y=lerp(hero.body.position.y,0,1-Math.exp(-10*dt));
     hero.body.position.x=lerp(hero.body.position.x,0,1-Math.exp(-10*dt));
     L(hero.body,"x",P.dashT>0?0.55:clamp(-P.vel.y*0.016,-0.18,0.34),7);
@@ -1385,7 +1451,12 @@ function animateHero(dt,t){
     L(hero.armL,"x",sw*1.15*amp+br*(1-amp),22);
     L(hero.armR,"x",-sw*1.15*amp-br*(1-amp),22);
     L(hero.armL,"z",0.12+0.06*amp); L(hero.armR,"z",-0.12-0.06*amp);
-    L(hero.legL,"x",-sw*1.25*amp,22); L(hero.legR,"x",sw*1.25*amp,22);
+    L(hero.legL,"x",-sw*1.15*amp,22); L(hero.legR,"x",sw*1.15*amp,22);
+    /* knees bend on swing-through, elbows pump like a real runner */
+    L(hero.shinL,"x",(Math.max(0,Math.cos(P.runPhase))*1.25+0.08)*amp+0.05*(1-amp),22);
+    L(hero.shinR,"x",(Math.max(0,-Math.cos(P.runPhase))*1.25+0.08)*amp+0.05*(1-amp),22);
+    L(hero.foreL,"x",(-0.95-Math.max(0,-sw)*0.55)*amp-0.28*(1-amp),22);
+    L(hero.foreR,"x",(-0.95-Math.max(0,sw)*0.55)*amp-0.28*(1-amp),22);
     hero.body.position.y=Math.abs(Math.cos(P.runPhase))*0.11*amp+Math.sin(t*2.4)*0.025*(1-amp);
     hero.body.position.x=Math.sin(P.runPhase)*0.045*amp; /* hip sway */
     L(hero.body,"x",0.14*amp,8);

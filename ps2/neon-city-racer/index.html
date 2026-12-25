@@ -582,7 +582,7 @@ function buildCar(def){
  const g=new THREE.Group();
  const paint=new THREE.MeshStandardMaterial({color:def.color,roughness:.3,metalness:.32,emissive:def.color,emissiveIntensity:.14});
  const dark=new THREE.MeshStandardMaterial({color:0x0c0e1c,roughness:.35,metalness:.6});
- const glass=new THREE.MeshStandardMaterial({color:0x0a1830,roughness:.08,metalness:.9,emissive:0x113355,emissiveIntensity:.5});
+ const glass=new THREE.MeshStandardMaterial({color:0x3a7ac8,roughness:.08,metalness:.4,transparent:true,opacity:.42,emissive:0x113355,emissiveIntensity:.35});
  const accentMat=new THREE.MeshBasicMaterial({color:def.accent});
  const add=(geo,mat,x,y,z,rx,rz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);
   if(rx)m.rotation.x=rx;if(rz)m.rotation.z=rz;m.castShadow=true;g.add(m);return m;};
@@ -610,6 +610,24 @@ function buildCar(def){
  const glow=new THREE.Mesh(new THREE.PlaneGeometry(3.6,6),
   new THREE.MeshBasicMaterial({map:glowTex,color:def.accent,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));
  glow.rotation.x=-Math.PI/2;glow.position.y=.06;g.add(glow);
+
+ // driver character: racing suit, helmet with visible face, arms on wheel
+ const suit=new THREE.MeshStandardMaterial({color:def.accent,roughness:.85});
+ const skinD=new THREE.MeshStandardMaterial({color:0xc98a5e,roughness:.7});
+ const torsoD=add(new THREE.CapsuleGeometry(.30,.42,5,12),suit,-.34,.92,-.45);torsoD.scale.set(1.15,1,.8);
+ add(new THREE.BoxGeometry(.5,.1,.06),dark,-.34,1.08,-.16); // harness
+ const headD=add(new THREE.SphereGeometry(.27,18,14),skinD,-.34,1.42,-.42);headD.scale.set(.9,1.12,.96);
+ const helmD=add(new THREE.SphereGeometry(.315,18,13,0,Math.PI*2,0,Math.PI*.62),
+   new THREE.MeshStandardMaterial({color:def.color,roughness:.25,metalness:.4}),-.34,1.47,-.45);
+ add(new THREE.BoxGeometry(.44,.16,.05),new THREE.MeshStandardMaterial({color:0x0a1428,roughness:.1,metalness:.7}),-.34,1.45,-.16); // visor
+ [-.09,.09].forEach(dx=>add(new THREE.SphereGeometry(.035,10,8),
+   new THREE.MeshBasicMaterial({color:0xffffff}),-.34+dx,1.42,-.145));
+ add(new THREE.BoxGeometry(.16,.04,.04),skinD,-.34,1.28,-.17); // chin/mouth area
+ [-1,1].forEach(sd=>{const armD=add(new THREE.CapsuleGeometry(.095,.42,5,10),suit,-.34+sd*.34,1.02,-.08);
+   armD.rotation.x=-1.05;armD.rotation.z=sd*.35;
+   add(new THREE.SphereGeometry(.10,12,10),dark,-.34+sd*.24,1.08,.24);}); // gloves
+ const wheelD=add(new THREE.TorusGeometry(.30,.045,10,24),dark,-.34,1.10,.28);wheelD.rotation.x=-.5;
+ add(new THREE.BoxGeometry(.5,.06,.05),dark,-.34,1.10,.28);
  // wheels
  const wheels=[];
  const tireGeo=new THREE.CylinderGeometry(.42,.42,.34,18);

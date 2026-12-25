@@ -574,8 +574,26 @@ function buildShip(){
   body.rotation.x=Math.PI/2;body.castShadow=true;g.add(body);
   var canopy=new THREE.Mesh(new THREE.SphereGeometry(.42,18,14),
     new THREE.MeshStandardMaterial({color:0x0ea5e9,roughness:.12,metalness:.4,
-      emissive:0x0369a1,emissiveIntensity:.9}));
+      emissive:0x0369a1,emissiveIntensity:.45,transparent:true,opacity:.55}));
   canopy.scale.set(.85,.62,1.5);canopy.position.set(0,.34,.18);g.add(canopy);
+
+  /* pilot character inside canopy: suit, helmet, visible face, arms */
+  var suitM=new THREE.MeshStandardMaterial({color:0x7c3aed,roughness:.85});
+  var skinM=new THREE.MeshStandardMaterial({color:0xc98a5e,roughness:.7});
+  var torsoP=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.34,5,12),suitM);
+  torsoP.position.set(0,.28,.05);torsoP.scale.set(1.15,1,.8);g.add(torsoP);
+  var headP=new THREE.Mesh(new THREE.SphereGeometry(.23,18,14),skinM);
+  headP.position.set(0,.72,.08);headP.scale.set(.9,1.12,.96);g.add(headP);
+  var helmP=new THREE.Mesh(new THREE.SphereGeometry(.27,18,13,0,Math.PI*2,0,Math.PI*.6),
+    new THREE.MeshStandardMaterial({color:0xf3f4ff,roughness:.3,metalness:.4}));
+  helmP.position.set(0,.77,.05);g.add(helmP);
+  var visorP=new THREE.Mesh(new THREE.BoxGeometry(.36,.15,.05),
+    new THREE.MeshStandardMaterial({color:0x0a1428,roughness:.1,metalness:.7}));
+  visorP.position.set(0,.72,.29);g.add(visorP);
+  [-.075,.075].forEach(function(dx){var eye=new THREE.Mesh(new THREE.SphereGeometry(.032,10,8),
+    new THREE.MeshBasicMaterial({color:0xffffff}));eye.position.set(dx,.70,.325);g.add(eye);});
+  [-1,1].forEach(function(sd){var armP=new THREE.Mesh(new THREE.CapsuleGeometry(.08,.34,5,10),suitM);
+    armP.position.set(sd*.30,.36,.28);armP.rotation.x=-1.1;armP.rotation.z=sd*.3;g.add(armP);});
   [-1,1].forEach(function(s){
     var wing=new THREE.Mesh(new THREE.BoxGeometry(1.55,.13,1.05),accentMat);
     wing.position.set(s*1.02,-.02,-.72);wing.rotation.z=s*-.16;wing.rotation.y=s*.38;
@@ -913,6 +931,30 @@ function buildEnemyMesh(type){
       new THREE.MeshBasicMaterial({color:0x7f1d1d}));
     bPupil.position.set(0,.3,1.24);g.add(bPupil);
   }
+
+  /* alien face on every enemy: eyes, brows, mouth, teeth, antennae */
+  var eyeW=new THREE.MeshBasicMaterial({color:0xfff7ed});
+  var eyeB=new THREE.MeshBasicMaterial({color:0x160a33});
+  [-1,1].forEach(function(sd){
+    var ew=new THREE.Mesh(new THREE.SphereGeometry(.17,14,12),eyeW);
+    ew.position.set(sd*.30,.28,.72);ew.scale.set(1,1.2,.55);g.add(ew);
+    var ep=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),eyeB);
+    ep.position.set(sd*.30,.28,.86);ep.scale.set(1,1.25,.5);g.add(ep);
+    var gl=new THREE.Mesh(new THREE.SphereGeometry(.03,8,8),
+      new THREE.MeshBasicMaterial({color:0xffffff}));
+    gl.position.set(sd*.34,.36,.93);g.add(gl);
+    var brow=new THREE.Mesh(new THREE.BoxGeometry(.30,.06,.05),mat);
+    brow.position.set(sd*.30,.52,.76);brow.rotation.z=sd*.55;g.add(brow);
+    var ant=new THREE.Mesh(new THREE.CylinderGeometry(.03,.045,.55,7),mat);
+    ant.position.set(sd*.28,.88,-.05);ant.rotation.z=-sd*.35;g.add(ant);
+    var tipA=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),
+      new THREE.MeshBasicMaterial({color:def.color}));
+    tipA.position.set(sd*.38,1.16,-.05);g.add(tipA);
+  });
+  var mouth=new THREE.Mesh(new THREE.TorusGeometry(.24,.055,8,18,Math.PI),eyeB);
+  mouth.position.set(0,-.18,.78);mouth.rotation.z=Math.PI;g.add(mouth);
+  for(var ti=-1;ti<=1;ti++){var tooth=new THREE.Mesh(new THREE.ConeGeometry(.05,.16,6),eyeW);
+    tooth.position.set(ti*.15,-.30,.82);tooth.rotation.x=Math.PI;g.add(tooth);}
   core.castShadow=true;g.add(core);g.userData.core=core;g.userData.mat=mat;
   var glow=new THREE.Sprite(new THREE.SpriteMaterial({
     map:radialTex("rgba(255,255,255,.9)","rgba(255,255,255,0)"),color:def.color,
