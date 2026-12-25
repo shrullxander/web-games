@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="SHADOW HEIST — 3D stealth">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1626"/><stop offset=".6" stop-color="#0d1f2b"/><stop offset="1" stop-color="#05090f"/></linearGradient>
+<radialGradient id="gemGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2bff88" stop-opacity=".75"/><stop offset="1" stop-color="#2bff88" stop-opacity="0"/></radialGradient>
+<linearGradient id="cone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".85"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></linearGradient>
+<linearGradient id="title" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#7ef0c9"/><stop offset="1" stop-color="#0d9464"/></linearGradient>
+<pattern id="check" width="128" height="64" patternUnits="userSpaceOnUse" patternTransform="skewX(-38)">
+<rect width="64" height="64" fill="#1b1e26"/><rect x="64" width="64" height="64" fill="#b9b2a4"/>
+</pattern>
+</defs>
+<rect width="1280" height="640" fill="url(#bg)"/>
+<!-- moon windows -->
+<g><path d="M150 430 V170 a85 85 0 0 1 170 0 V430 Z" fill="#16305a" stroke="#c9a45c" stroke-width="7"/>
+<path d="M960 430 V150 a95 95 0 0 1 190 0 V430 Z" fill="#16305a" stroke="#c9a45c" stroke-width="7"/>
+<circle cx="1092" cy="170" r="34" fill="#f4f8ff"/><circle cx="1092" cy="170" r="62" fill="#9db9ff" opacity=".25"/>
+<g fill="#dfeaff"><circle cx="210" cy="220" r="3"/><circle cx="270" cy="300" r="2.5"/><circle cx="1010" cy="300" r="3"/><circle cx="1120" cy="330" r="2.5"/><circle cx="640" cy="90" r="3"/><circle cx="520" cy="60" r="2.5"/></g></g>
+<!-- pillars -->
+<g fill="#8f887b"><rect x="392" y="40" width="86" height="440" rx="14"/><rect x="806" y="40" width="86" height="440" rx="14"/></g>
+<g fill="#c9a45c"><rect x="380" y="448" width="110" height="30" rx="8"/><rect x="794" y="448" width="110" height="30" rx="8"/></g>
+<!-- checkered floor -->
+<polygon points="0,640 1280,640 1120,470 160,470" fill="url(#check)" opacity=".92"/>
+<polygon points="0,640 1280,640 1120,470 160,470" fill="#060b16" opacity=".28"/>
+<!-- pedestal + emerald -->
+<ellipse cx="640" cy="392" rx="230" ry="150" fill="url(#gemGlow)"/>
+<g><rect x="520" y="452" width="240" height="26" rx="6" fill="#a79e8e"/>
+<rect x="548" y="392" width="184" height="64" rx="8" fill="#4a2c17"/>
+<rect x="536" y="378" width="208" height="18" rx="6" fill="#c9a45c"/>
+<path d="M566 378 a74 74 0 0 1 148 0 Z" fill="#bfe8ff" opacity=".18" stroke="#dff4ff" stroke-width="3"/>
+<polygon points="640,268 688,332 640,382 592,332" fill="#0be06e"/>
+<polygon points="640,268 664,332 640,382 616,332" fill="#54ff9a"/>
+<polygon points="592,332 688,332 640,382" fill="#079e50"/></g>
+<!-- lasers -->
+<g stroke="#ff2233" stroke-width="4" stroke-linecap="round">
+<line x1="452" y1="402" x2="828" y2="402"/><line x1="452" y1="440" x2="828" y2="440"/>
+<line x1="452" y1="402" x2="452" y2="478"/><line x1="828" y1="402" x2="828" y2="478"/>
+<line x1="452" y1="478" x2="828" y2="478"/></g>
+<g fill="#ff3344"><circle cx="452" cy="402" r="8"/><circle cx="828" cy="402" r="8"/><circle cx="452" cy="478" r="8"/><circle cx="828" cy="478" r="8"/></g>
+<!-- thief silhouette crouching -->
+<g fill="#10131a"><circle cx="322" cy="452" r="34"/>
+<path d="M286 452 q-6 -52 36 -58 q46 4 40 58 l-10 30 h-56 Z"/>
+<path d="M292 478 q-38 30 -30 66 l44 6 q6 -34 22 -52 Z"/>
+<path d="M338 486 q44 8 58 40 l-16 24 q-34 -18 -52 -34 Z"/>
+<rect x="252" y="452" width="52" height="72" rx="14"/></g>
+<circle cx="334" cy="446" r="5" fill="#7ef0c9"/>
+<!-- guard + flashlight cone -->
+<polygon points="1018,420 760,486 790,548" fill="url(#cone)" opacity=".55"/>
+<g fill="#1d2735"><circle cx="1032" cy="356" r="27"/>
+<rect x="1002" y="380" width="60" height="86" rx="16"/>
+<rect x="1006" y="462" width="22" height="84" rx="9"/><rect x="1038" y="462" width="22" height="84" rx="9"/>
+<rect x="962" y="404" width="52" height="18" rx="9" transform="rotate(24 962 404)"/></g>
+<rect x="1000" y="322" width="64" height="20" rx="9" fill="#14181f"/>
+<circle cx="1016" cy="424" r="10" fill="#fff3cf"/>
+<!-- title -->
+<text x="640" y="128" text-anchor="middle" font-family="Georgia,serif" font-size="96" letter-spacing="14" fill="url(#title)" stroke="#04241a" stroke-width="2">SHADOW HEIST</text>
+<text x="640" y="176" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="27" letter-spacing="12" fill="#eafff5">SLIP IN · STEAL · VANISH</text>
+</svg>
