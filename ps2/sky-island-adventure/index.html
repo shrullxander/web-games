@@ -646,9 +646,12 @@ const hero=buildHero(); scene.add(hero.group);
    the double-jump flip carries the model; animateHero drives the clips.
    Model faces +Z at rotation.y=0, same as the procedural hero/facing math. */
 hero.modelCtl=PopModel.attach(hero.flip,"../lib/models/man.glb",1.82,
-  inst=>{inst.tint(0x4a90ff,.30); /* blue lift: base model reads near-black */
-    inst.root.traverse(o=>{if(o.isMesh&&o.material.emissive)
-      o.material.emissive.setHex(0x232c42);});});
+  inst=>{const O=PopModel.outfit;
+    /* bright adventurer jacket so he pops against the sky */
+    inst.recolor({Shirt:0xe86a17,Shirt2:0xc25410,Pants:0x2e6b8f,
+     Hair:0x4a2c14,Hair2:0x4a2c14,Shoes:0xf0f0f0,Socks:0xffcf4d});
+    inst.wear([O.cap(0xe86a17,0x1d2c52),O.backpack(0x2e9b6b,0xffcf4d),
+     O.scarf(0xffcf4d)],1.82);});
 function driveModel(ctl,clip,speed,once){if(!ctl)return;speed=speed||1;
   if(ctl._clip!==clip){ctl._clip=clip;ctl.play(clip,{speed,once:!!once});}
   else if(ctl.inst&&ctl.inst.actions[clip])ctl.inst.actions[clip].timeScale=speed;}
@@ -858,9 +861,18 @@ function loadLevel(idx){
     built.group.position.set(e.x,e.y,e.z); worldGroup.add(built.group);
     /* goblin GLB over the blob rig (fallback), tinted to its accent colour */
     built.modelCtl=PopModel.attach(built.group,"../lib/models/goblin.glb",1.05,
-      inst=>{inst.tint(enemyCols[i%enemyCols.length],.35);
+      inst=>{const O=PopModel.outfit,acc=enemyCols[i%enemyCols.length];
+        inst.tint(acc,.35); /* atlas texture: tint + accent accessories */
         inst.root.traverse(o=>{if(o.isMesh&&o.material.emissive)
-          o.material.emissive.setHex(0x1a140d);});});
+          o.material.emissive.setHex(0x1a140d);});
+        const big=(it,k)=>{const m=it.make;
+          it.make=()=>{const inner=m();inner.scale.setScalar(k);
+            const g=new THREE.Group();g.add(inner);return g;};return it;};
+        const hat=big(i%2?O.mohawk(acc):O.headband(acc),i%2?1.6:1.8);
+        hat.at=[0,i%2?.36:.42,-.01];
+        const collar=big(O.collar(acc,0xffcf4d),2.1);
+        collar.bone='Body';collar.boneAlt=[];collar.at=[0,.55,0];
+        inst.wear([hat,collar],1.05);});
     enemies.push(Object.assign(built,{spec:e,t:rng()*6.28,dir:1,alive:true,
       pos:new THREE.Vector3(e.x,e.y,e.z),squash:0}));
   });

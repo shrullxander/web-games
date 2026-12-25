@@ -825,8 +825,14 @@ function persist(){try{localStorage.setItem("shadowHeistSave",JSON.stringify(sav
 
 const playerRig=buildThief();scene.add(playerRig.g);
 playerRig.modelCtl=PopModel.attach(playerRig.proc,"../lib/models/man.glb",1.78,
- inst=>{inst.tint(0x2a4478,.30); /* dark-blue thief, lifted so he reads in the hall */
-  inst.root.traverse(o=>{if(o.isMesh&&o.material.emissive)o.material.emissive.setHex(0x10182a);});});
+ inst=>{const O=PopModel.outfit;
+  /* dark-blue hoodie thief; recolor's emissive lift keeps him readable */
+  inst.recolor({Shirt:0x1d2c52,Shirt2:0x141f3d,Pants:0x101623,
+   Hair:0x1a120c,Hair2:0x1a120c,Shoes:0x0c0e14,Socks:0x14181f});
+  const mask=O.mask(0x101623);mask.at=[0,-.01,.09];
+  inst.wear([O.hood(0x1d2c52,0x3a5a9c),mask,
+   O.backpack(0x24355e,0xd8a83a),O.belt(0x2c1e12,0xd8a83a),
+   O.gloves(0x14181f)],1.78);});
 const playerLight=new THREE.PointLight(0xffe0b3,.85,7.5,1.6);scene.add(playerLight);
 const player={pos:new THREE.Vector3(0,0,10.6),yaw:Math.PI,phase:0,crouch:0,crouching:false,
  speedNow:0,stepAcc:0,hasGem:false};
@@ -848,8 +854,12 @@ function spawnMission(idx){
  LASER.on=true;LASER.t=m.laserOn;laserGroup.visible=true;
  m.guards.forEach(cfg=>{const rig=buildGuard();scene.add(rig.g);
   rig.modelCtl=PopModel.attach(rig.proc,"../lib/models/swat.glb",1.84,
-   inst=>inst.root.traverse(o=>{if(o.isMesh&&o.material.emissive)
-    o.material.emissive.setHex(0x0d1420);})); /* swat black: slight lift vs dark hall */
+   inst=>{const O=PopModel.outfit;
+    /* security-blue uniform instead of plain swat black */
+    inst.recolor({Swat:0x2e4a6b,Swat_Black:0x16202e});
+    const badge=O.badge(0xffcf4d);badge.at=[0,.07,.225];
+    inst.wear([O.cap(0x1d3350,0xd8a83a),O.vest(0x1c2c42,0xd8a83a),
+     badge,O.belt(0x14181f,0xc8ccd4)],1.84);});
   const [sx,sz]=cfg.route[0];
   guards.push({rig,pos:new THREE.Vector3(sx,0,sz),yaw:0,route:cfg.route,wp:1,speed:cfg.speed,
    state:"patrol",wait:0,phase:Math.random()*7,see:0,loseT:0,target:null,scanT:0,stuckT:0,lastX:sx,lastZ:sz});});

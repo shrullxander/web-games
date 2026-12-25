@@ -871,6 +871,66 @@ const MODEL_SPECS={
 function modelSpecFor(ch){
   return MODEL_SPECS[ch.name]||MODEL_SPECS[(ch.id||"kael").toUpperCase()]||MODEL_SPECS.KAEL;
 }
+function dressKeyFor(ch){
+  return MODEL_SPECS[ch.name]?ch.name:(ch.id||"kael").toUpperCase();
+}
+/* Dandanan per gladiator: recolor material asli model + aksesoris nempel
+   tulang (PopModel.outfit), bukan tint polos. Warna = identitas karakter,
+   aksesoris = senjata/role/skill-nya, jadi kebaca dari jauh di arena. */
+const DRESS={
+ KAEL:{recolor:{Shirt:0x1d4ed8,Shirt2:0x122c66,Pants:0x1a2438,Shoes:0x2c1e12,
+   Hair:0x1a120c,Hair2:0x1a120c},
+  wear:O=>[O.cape(0x14306e,0xffd76a),O.chestplate(0x3a5a8c,0xffd76a,0x7ab4ff),
+   O.pauldrons(0x3a5a8c,0xffd76a),O.shield(0x1d4ed8,0xffd76a,0x7ab4ff),
+   O.sword(0xd8e6f5,0x14306e,0xffd76a),O.belt(0x2c1e12,0xffd76a),
+   O.tassets(0x2a446e,0xffd76a),O.boots(0x2c1e12)]},
+ BRUNA:{recolor:{White:0xb02a18,Orange:0x3a2a1e,Grey:0x4a4a52,
+   Hair_Blond:0xd83a1e,Hair_Brown:0x7a1e10},
+  wear:O=>[O.hammer(0x3a3a42,0x6b4423),O.pauldrons(0x3a3a42,0xd83a1e),
+   O.headband(0xd83a1e),O.gloves(0x2c2c34),O.belt(0x2c1e12,0xd83a1e),
+   O.tassets(0x4a2a1e,0xff8a2a),O.boots(0x2c1e12)]},
+ LYRA:{recolor:{White:0x147a44,Orange:0x0e2e1e,Grey:0x22332a,
+   Hair_Blond:0x2a1a0e,Hair_Brown:0x14301e},
+  wear:O=>[O.hood(0x0e5a34,0x3aff8a),O.scarf(0x1ec86a),
+   O.dagger(0xd8ffe6,0x0e2e1e),O.sword(0xd8ffe6,0x0e2e1e,0x1ec86a),
+   O.gloves(0x0e2e1e),O.belt(0x1a2e22,0x3aff8a),O.boots(0x14261c)]},
+ PIETRO:{recolor:{Shirt:0xe86a17,Shirt2:0x9a4a10,Pants:0x3a4a5a,
+   Shoes:0xf0f0f0,Hair:0x4a2c14,Hair2:0x4a2c14},
+  wear:O=>[O.cap(0xe86a17,0x1d3350),O.vest(0x8a6a3a,0xe86a17),
+   O.badge(0xffd76a),O.gloves(0xe86a17),O.belt(0x2c1e12,0xffd76a),
+   O.boots(0x3a4a5a)]},
+ SASKIA:{recolor:{White:0x8a1e8a,Orange:0x2a0e2e,Grey:0x3a2a44,
+   Hair_Blond:0xd83ad8,Hair_Brown:0x4a0e4a},
+  wear:O=>[O.headband(0xd83ad8),O.staff(0x2a0e2e,0xff3aff),
+   O.scarf(0x6a1e7a),O.collar(0xffd76a,0xff3aff),O.gloves(0x2a0e2e),
+   O.belt(0x1e0a24,0xd83ad8),O.boots(0x24102e)]},
+ GORO:{recolor:{Metal:0x8a7a5a,Metal_Dark:0x3a3428,Blue:0x4a4234,
+   Beige:0x9a8a6a,Gold:0xb08a3a,Hair_White:0x6a6a6a,DarkBrown:0x3a2c1c},
+  wear:O=>[O.helmet(0x8a7a5a,0x101820),O.hammer(0x6a5c42,0x4a3520),
+   O.shield(0x5c5142,0xb08a3a,0xff8a2a),O.chestplate(0x7a6c50,0xb08a3a,0xff8a2a),
+   O.pauldrons(0x7a6c50,0xb08a3a),O.tassets(0x5c5142,0xb08a3a),O.boots(0x3a3428)]},
+ VALERIA:{recolor:{Metal:0xd8d8e8,Metal_Dark:0x6a6a7a,Blue:0x8a1e2e,
+   Beige:0xf0e6d0,Gold:0xffd76a,Hair_White:0xf5f0e0,DarkBrown:0x5a3a22},
+  wear:O=>[O.crown(0xffd76a,0xff3355),O.cape(0x8a1e2e,0xffd76a),
+   O.chestplate(0xc8ccd8,0xffd76a,0xff3355),O.pauldrons(0xd8a83a,0xffd76a),
+   O.sword(0xf5f0e0,0x8a1e2e,0xffd76a),O.belt(0x5a1220,0xffd76a),
+   O.tassets(0xb8bcc8,0xffd76a),O.boots(0x6a6a7a)]},
+ VEXOR:{recolor:{Metal:0x2a1a3e,Metal_Dark:0x140a22,Blue:0x4a0e7a,
+   Beige:0x3a2a4e,Gold:0xc95aff,Hair_White:0x8a2aff,DarkBrown:0x1a0e2a,
+   Skin:[0xcbb8e8,0.55]},
+  wear:O=>[O.horns(0xe8dcc8),O.wings(0x2a0e4a,0x8a2aff),
+   O.cape(0x2a0e4a,0xc95aff),O.chestplate(0x1c1030,0x8a2aff,0xff3aff),
+   O.pauldrons(0x2a1a3e,0xc95aff),O.sword(0xc95aff,0x140a22,0x8a2aff),
+   O.collar(0x8a2aff,0xff3aff),O.tassets(0x241438,0xc95aff),O.boots(0x140a22)]},
+};
+function dressFighter(inst,spec,key){
+  const d=DRESS[key];
+  if(!d||!window.PopModel||!PopModel.outfit){inst.tint(spec.tint,spec.amt);return 0;}
+  inst.recolor(d.recolor);
+  const items=d.wear(PopModel.outfit);
+  inst.wear(items,spec.h); /* nempel tulang: ikut animasi klip */
+  return items.length;
+}
 function playClip(f,name,opts){
   if(!f||!f.modelCtl||!name)return;
   opts=opts||{};
@@ -891,11 +951,75 @@ function modelAttackClip(f,kind){
   else playClip(f,f.atkSide<0?c.punchL:c.punchR,
     {once:true,fit:f.comboStep===2?0.46:0.40,lock:0.34,restart:true});
 }
-function modelCastClip(f,kind){
+function modelCastClip(f,kind,type){
+  /* klip mengikuti TIPE skill, bukan slot: dulu semua skill2 = Roll
+     (shield rush / mauler charge ikut guling) dan semua skill1 = slash. */
   const c=MODEL_CLIPS[f.modelSpec.model];
   if(kind==="ulti")playClip(f,c.sword,{once:true,fit:0.85,lock:0.80,restart:true});
-  else if(kind==="skill2")playClip(f,c.roll,{once:true,fit:0.55,lock:0.50,restart:true});
-  else playClip(f,c.sword,{once:true,fit:0.58,lock:0.52,restart:true});
+  else if(type==="blink"||type==="dive")
+    playClip(f,c.roll,{once:true,fit:type==="blink"?0.42:0.55,lock:0.40,restart:true});
+  else if(type==="proj"||type==="dash")
+    playClip(f,c.punchR,{once:true,fit:0.52,lock:0.46,restart:true});
+  else /* fan sweep / slam overhead chop */
+    playClip(f,c.sword,{once:true,fit:0.60,lock:0.52,restart:true});
+}
+/* Lapisan postur prosedural di atas klip GLB (holder): tiap skill punya
+   wind-up (coil menjauhi arah serangan) -> strike (snap ke depan) ->
+   follow-through, plus kuda-kuda (crouch squash, lean, yaw bahu, lunge z).
+   Postur murni visual: f.yaw + hitbox tidak berubah, arah tetap sinkron. */
+function castPosture(f,t){
+  const P={rx:0,ry:0,rz:0,y:0,z:0,sy:1};
+  if(f.dead)return P;
+  if(f.atkT>0){
+    const p=clamp(1-f.atkT/f.atkTotal,0,1),kind=f.atkKind,type=f.castType||kind;
+    const windP=kind==="ulti"?0.55:0.34,hitP=kind==="ulti"?0.62:0.52;
+    let u; /* -1 wound back .. +1 struck forward .. settle */
+    if(p<windP)u=-easeOutCubic(p/windP);
+    else if(p<hitP)u=lerp(-1,1,easeInCubic((p-windP)/(hitP-windP)));
+    else u=lerp(1,0.3,easeOutCubic((p-hitP)/(1-hitP)));
+    const w=Math.max(0,-u),s=Math.max(0,u);
+    if(type==="proj"){ /* bahu coil, lalu condong depan tangan menembak */
+      P.rx=-0.14*w+0.42*s;P.ry=0.58*w-0.38*s;P.rz=0.14*w-0.10*s;
+      P.y=-0.09*w+0.02*s;P.z=-0.10*w+0.26*s;P.sy=1-0.06*w+0.02*s;
+    }else if(type==="fan"){ /* putar badan lebar, sweep melintasi depan */
+      P.rx=-0.08*w+0.34*s;P.ry=-0.78*w+0.82*s;P.rz=0.20*w-0.24*s;
+      P.y=-0.12*w;P.z=0.18*s;P.sy=1-0.08*w;
+    }else if(type==="slam"){ /* angkat badan ke belakang, hentak jongkok */
+      P.rx=-0.32*w+0.66*s;P.ry=0.30*w-0.12*s;
+      P.y=0.14*w-0.26*s;P.z=-0.06*w+0.20*s;P.sy=1+0.07*w-0.18*s;
+    }else if(type==="dash"){ /* kuda-kuda rendah, lean tajam menerjang */
+      P.rx=0.16*w+0.74*s;P.ry=0.42*w-0.20*s;
+      P.y=-0.18*w-0.10*s;P.z=-0.12*w+0.30*s;P.sy=1-0.10*w-0.05*s;
+    }else if(type==="dive"){ /* jongkok, lalu menukik condong penuh */
+      P.rx=0.10*w+0.88*s;P.ry=0.35*w;
+      P.y=-0.16*w+0.14*s;P.z=0.30*s;P.sy=1-0.10*w+0.04*s;
+    }else if(type==="blink"){ /* crouch spin 360, muncul menghadap lawan */
+      const m=Math.sin(p*Math.PI);
+      P.ry=-easeInOut(p)*Math.PI*2;P.rx=0.34*m;P.rz=0.18*Math.sin(p*Math.PI*2);
+      P.y=-0.24*m;P.sy=1-0.14*m;
+    }else if(type==="ult"){ /* pose besar: arch ke langit, slam ke depan */
+      P.rx=-0.36*w+0.70*s;P.ry=0.30*w-0.18*s;P.rz=0.12*w;
+      P.y=0.18*w-0.28*s;P.z=-0.08*w+0.24*s;P.sy=1+0.08*w-0.17*s;
+    }else if(type==="heavy"){ /* overhead chop */
+      P.rx=-0.30*w+0.58*s;P.ry=0.55*w-0.45*s;
+      P.y=0.10*w-0.18*s;P.z=0.22*s;P.sy=1+0.05*w-0.12*s;
+    }else{ /* light: jab/cross/hook, bahu berputar sesuai sisi pukul */
+      const side=f.atkSide<0?-1:1,fin=f.comboStep===2?1.35:1;
+      P.rx=-0.10*w+0.34*s;P.ry=side*(0.52*w-0.55*s)*fin;
+      P.rz=side*(0.12*w-0.14*s);P.y=-0.07*w-0.04*s;
+      P.z=-0.06*w+0.20*s;P.sy=1-0.05*w;
+    }
+    return P;
+  }
+  if(f.dodgeT>0){const d=Math.sin(clamp(1-f.dodgeT/0.34,0,1)*Math.PI);
+    P.rx=0.50*d;P.y=-0.20*d;P.sy=1-0.12*d;P.rz=0.15*d;return P;}
+  if(f.hurtT>0){const h=easeOutCubic(clamp(f.hurtT/0.42,0,1));
+    P.rx=-0.34*h;P.ry=0.38*h;P.rz=0.20*h;P.y=0.05*h;P.z=-0.14*h;return P;}
+  if(f.block){P.rx=0.24;P.ry=0.42;P.rz=-0.08;P.y=-0.11;P.sy=0.93;return P;}
+  if(f.y>0.03){P.rx=0.18;P.rz=0.08;P.y=0.02;return P;}
+  P.ry=0.10;P.rx=0.04+Math.sin(t*2.1+f.walkPh)*0.015;
+  P.y=Math.sin(t*2.1+f.walkPh)*0.015;P.rz=Math.sin(t*1.7+f.walkPh)*0.02;
+  return P;
 }
 /* ================= AUDIO: WebAudio music + SFX, all synthesized =================
    Signal chain: instruments -> musicGain/sfxGain -> master -> compressor -> out.
@@ -1131,14 +1255,23 @@ function makeFighter(ch,isPlayer,x,z,scaleHp,scalePow){
   const spec=modelSpecFor(ch);
   f.modelSpec=spec; f.animClip=null; f.animKey=""; f.animLockT=0;
   f.glbReady=false; f.glbHolder=null; f.glbMats=[]; f.dodgeYawOff=0; f._em=0;
+  f.castType=null; f.glbBulk=spec.bulk||1; f._poseSy=1; f.dressCount=0;
   if(window.PopModel){
     f.modelCtl=PopModel.attach(m.body,"../lib/models/"+spec.model+".glb",spec.h,
       (inst,holder)=>{
-        inst.tint(spec.tint,spec.amt);
+        /* wear() membake pose dunia ke tulang: harus di skala penuh.
+           Model cached onReady-nya jalan saat root masih skala spawn 0.01,
+           aksesoris jadi raksasa saat spawn membesar (ketemu di Valeria). */
+        const prevScale=m.root.scale.x;
+        m.root.scale.setScalar(f.baseScale||1);
+        m.root.updateMatrixWorld(true);
+        f.dressCount=dressFighter(inst,spec,dressKeyFor(ch));
+        m.root.scale.setScalar(prevScale);
         holder.scale.x=holder.scale.z=spec.bulk||1; /* width = bulk, height kept */
         f.glbHolder=holder; f.glbReady=true;
-        inst.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive)
-          f.glbMats.push(o.material);});
+        inst.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){
+          o.material.userData.baseEm=o.material.emissive.getHex();
+          f.glbMats.push(o.material);}});
         if(!f.animClip)playClip(f,MODEL_CLIPS[spec.model].idle,{});
       });
   }
@@ -1247,9 +1380,10 @@ function startMatch(){
   beginPlay(); startRound(true);
 }
 function startRound(first){
+  const prevMeter=(!first&&player)?player.meter:35; /* meter lanjut antar ronde */
   clearFighters(); hitStop=0; shake=0; slowmo=0; fovKick=0; comboP=0; comboT=0; lastTickSec=-1;
   player=makeFighter(CHARS[selChar],true,-4.2,0,1,1);
-  player.yaw=Math.PI/2; player.meter=first?35:player.meter;
+  player.yaw=Math.PI/2; player.meter=prevMeter;
   const spec=cpuCharFor(stage);
   cpu=makeFighter(spec.ch,false,4.2,0,spec.hp,spec.pow);
   cpu.yaw=-Math.PI/2; cpu.speed*=spec.spd; cpu.aggro=spec.aggro; cpu.title=spec.title;
@@ -1496,11 +1630,11 @@ function tryAttack(f,kind){
     if(f.atkHitDone&&f.atkT<f.atkTotal*0.5){/* fall through: cancel */}
     else{bufferAction(f,kind);return false;}
   }
-  if(f.cd>0||f.hurtT>0.25){bufferAction(f,kind);return false;}
+  if(f.cd>0||f.hurtT>0.25||f.dodgeT>0){bufferAction(f,kind);return false;}
   faceFoe(f,1.85,26,0.05); /* settle facing toward a foe in front, never behind */
-  f.atkKind=kind; f.atkHitDone=false;
+  f.atkKind=kind; f.castType=kind; f.atkHitDone=false; f.block=false;
   if(kind==="light"){f.comboStep=f.comboWin>0?(f.comboStep+1)%3:0;f.comboWin=0.95;}
-  else f.comboStep=0;
+  else{f.comboStep=0;f.comboWin=0;} /* heavy menutup combo: light berikut = jab */
   f.atkSide=(kind==="light"&&f.comboStep===1)?-1:1; /* 2nd light = left cross */
   f.atkTotal=f.atkT=kind==="heavy"?0.58:(f.comboStep===2?0.42:0.34);
   f.cd=kind==="heavy"?0.6:0.3;
@@ -1532,9 +1666,10 @@ function resolveAttack(f){
     shake=Math.max(shake,kind==="heavy"?0.34:0.15);if(kind==="heavy")fovKick=Math.max(fovKick,3.5);}
 }
 function damage(t,amount,from,heavy){
-  if(t.dead)return;
+  if(t.dead||t.spawnT>0)return; /* spawn protection untuk SEMUA sumber:
+     dulu slam/ulti/dash/blink tetap kena fighter yang lagi spawn */
   const facingFrom=from?Math.abs((((Math.atan2(from.pos.x-t.pos.x,from.pos.z-t.pos.z)-t.yaw)+Math.PI*3)%(Math.PI*2))-Math.PI):9;
-  if(t.block&&facingFrom<1.5&&t.dodgeT<=0){
+  if(t.block&&t.atkT<=0&&facingFrom<1.5&&t.dodgeT<=0){ /* block saat menyerang tidak mengurangi damage */
     amount*=0.12; sfx.block(); dmgNumber(t.pos,"BLOCK","block"); burst(t.pos,0x9fd8ff,7,2.4,2.4);
     if(from){const a=Math.atan2(t.pos.x-from.pos.x,t.pos.z-from.pos.z);
       t.vel.x+=Math.sin(a)*2.2;t.vel.z+=Math.cos(a)*2.2;}
@@ -1544,8 +1679,15 @@ function damage(t,amount,from,heavy){
     dmgNumber(t.pos,Math.round(amount),t.isPlayer?"me":(heavy?"big":""));
     burst(t.pos,heavy?0xffa02a:0xffe27a,heavy?20:12,heavy?4.4:3.2,3.4);
     t.hurtT=heavy?0.5:0.32; t.flashT=0.14;
+    /* heavy interrupt skill yang belum resolve (ulti hyper-armor);
+       dulu cast tetap meledak walau caster kena pukul telak */
+    if(heavy&&t.atkT>0&&!t.atkHitDone&&
+       (t.atkKind==="skill1"||t.atkKind==="skill2")){
+      t.atkT=0;t.atkKind=null;t.castType=null;t.buffer=null;
+      dmgNumber(t.pos,"INTERRUPT!","big");}
     const hitClip=MODEL_CLIPS[t.modelSpec.model].hit;
-    if(hitClip)playClip(t,hitClip,{once:true,fit:0.42,lock:0.30,restart:true});
+    if(hitClip)playClip(t,hitClip,{once:true,fit:0.42,
+      lock:heavy?0.46:0.30,restart:true}); /* lock >= hurtT: flinch tidak ditimpa locomotion */
     else{t.animLockT=Math.max(t.animLockT||0,0.24);t.animKey="event";} /* man: lean+flash flinch */
     if(from){const a=Math.atan2(t.pos.x-from.pos.x,t.pos.z-from.pos.z),kb=heavy?9.5:5;
       t.vel.x+=Math.sin(a)*kb;t.vel.z+=Math.cos(a)*kb;
@@ -1568,6 +1710,8 @@ function damage(t,amount,from,heavy){
 }
 function kill(t){
   t.dead=true; t.deathT=0; t.block=false;
+  t.atkT=0;t.atkKind=null;t.castType=null;t.buffer=null;t.dashHitT=0;
+  t.vel.x*=0.25;t.vel.z*=0.25; /* mayat tidak resolve skill/ulti lagi */
   playClip(t,MODEL_CLIPS[t.modelSpec.model].death,{once:true,fit:1.15,lock:99,restart:true});
   burst(t.pos,0xffd76a,34,5.5,5); shockwave(t.pos,0xffd76a);
   if(mode!=="wave"){
@@ -1625,12 +1769,13 @@ function telegraph(f,color){
   dmgNumber(f.pos,"!","big");
 }
 function startCast(f,kind,total,def){
-  f.atkKind=kind; f.atkHitDone=false; f.atkTotal=f.atkT=total; f.cd=total+0.12;
-  f.atkSide=1; faceFoe(f,1.85,26,0.05);
+  f.atkKind=kind; f.castType=kind==="ulti"?"ult":def.type;
+  f.atkHitDone=false; f.atkTotal=f.atkT=total; f.cd=total+0.12;
+  f.atkSide=1; f.block=false; faceFoe(f,1.85,26,0.05);
   telegraph(f,def.color);
   const dP=player?Math.hypot(f.pos.x-player.pos.x,f.pos.z-player.pos.z):0;
   sfx.swing("heavy",f.isPlayer?1:clamp(1.15-dP/13,0.15,0.7));
-  modelCastClip(f,kind);
+  modelCastClip(f,kind,f.castType);
 }
 function trySkill(f,idx){
   if(!f||f.dead||f.spawnT>0)return false;
@@ -1640,7 +1785,7 @@ function trySkill(f,idx){
     if(f.atkHitDone&&f.atkT<f.atkTotal*0.5){/* cancel into skill */}
     else{bufferAction(f,idx===0?"skill1":"skill2");return false;}
   }
-  if(f.hurtT>0.25){bufferAction(f,idx===0?"skill1":"skill2");return false;}
+  if(f.hurtT>0.25||f.dodgeT>0){bufferAction(f,idx===0?"skill1":"skill2");return false;}
   f.skillCd[idx]=def.cd;
   startCast(f,idx===0?"skill1":"skill2",def.type==="blink"?0.42:0.52,def);
   if(f.isPlayer)toast(def.icon+" "+def.name+"!");
@@ -1662,13 +1807,17 @@ function resolveSkill(f){
   else if(def.type==="dash"||def.type==="dive"){
     if(def.type==="dive"&&f.y<=0){f.vy=6.4;f.airT=0.001;}
     f.vel.x+=Math.sin(f.yaw)*17;f.vel.z+=Math.cos(f.yaw)*17;
-    f.dashHitT=0.16;f.dashHitDmg=def.dmg;}
+    f.dashHitT=0.30;f.dashHitDmg=def.dmg;} /* 0.16 dulu: dash mati sebelum sampai lawan di 4-5m */
   else if(def.type==="blink"){
     burst(f.pos,def.color,22,4,4);
-    if(foe){const ba=foe.yaw+Math.PI;
-      f.pos.x=clamp(foe.pos.x+Math.sin(ba)*1.7,-ARENA_R,ARENA_R);
-      f.pos.z=clamp(foe.pos.z+Math.cos(ba)*1.7,-ARENA_R,ARENA_R);
+    const foeD=foe?Math.hypot(foe.pos.x-f.pos.x,foe.pos.z-f.pos.z):99;
+    if(foe&&foeD<9.5){const ba=foe.yaw+Math.PI; /* blink bukan teleport lintas arena */
+      f.pos.x=clamp(foe.pos.x+Math.sin(ba)*1.7,-ARENA_R+0.6,ARENA_R-0.6);
+      f.pos.z=clamp(foe.pos.z+Math.cos(ba)*1.7,-ARENA_R+0.6,ARENA_R-0.6);
       f.yaw=Math.atan2(foe.pos.x-f.pos.x,foe.pos.z-f.pos.z);}
+    else{ /* lawan kejauhan: blink maju searah hadap */
+      f.pos.x=clamp(f.pos.x+Math.sin(f.yaw)*4.5,-ARENA_R+0.6,ARENA_R-0.6);
+      f.pos.z=clamp(f.pos.z+Math.cos(f.yaw)*4.5,-ARENA_R+0.6,ARENA_R-0.6);}
     burst(f.pos,def.color,22,4,4);sfx.dodge();
     fighters.forEach(t=>{if(t!==f&&!t.dead&&(f.isPlayer||t.isPlayer)){
       const dx=t.pos.x-f.pos.x,dz=t.pos.z-f.pos.z,d=Math.hypot(dx,dz);
@@ -1680,7 +1829,7 @@ function tryUltimate(f){
   if(!f||f.dead||f.spawnT>0)return false;
   if(f.meter<100){if(f.isPlayer)toast("★ ULTI meter "+Math.round(f.meter)+"% — land hits to charge!");return false;}
   if(f.atkT>0&&!(f.atkHitDone&&f.atkT<f.atkTotal*0.5)){bufferAction(f,"ulti");return false;}
-  if(f.hurtT>0.25){bufferAction(f,"ulti");return false;}
+  if(f.hurtT>0.25||f.dodgeT>0){bufferAction(f,"ulti");return false;}
   f.meter=0;
   const ult=skillsOf(f).ult;
   startCast(f,"ulti",0.85,ult);
@@ -1715,12 +1864,17 @@ function resolveUltimate(f){
 function trySpecial(f){return tryUltimate(f);} /* legacy name = ulti now */
 function tryJump(f){
   if(!f||f.dead||f.spawnT>0||f.y>0.02)return false;
+  if(f.atkT>0&&!f.atkHitDone)return false; /* jangan cancel cast pakai lompat */
   f.vy=7.6; f.airT=0.001; if(f.isPlayer)sfx.dodge();
   playClip(f,MODEL_CLIPS[f.modelSpec.model].jump,{once:true,fit:0.62,lock:0.50,restart:true});
   burst(f.pos,0xcbb088,6,1.4,1); return true;
 }
 function tryDodge(f,dirx,dirz){
   if(!f||f.dead||f.dodgeCd>0||f.spawnT>0)return;
+  /* dodge sebelum strike = cancel gratis tapi skill tetap resolve: dilarang.
+     Dodge cancel hanya di follow-through (setelah hit) + tidak saat stun. */
+  if((f.atkT>0&&!f.atkHitDone)||f.hurtT>0.25)return;
+  f.block=false;
   f.dodgeT=0.34; f.dodgeCd=0.75;
   const m=Math.hypot(dirx,dirz);
   const dx=m>0.1?dirx/m:Math.sin(f.yaw), dz=m>0.1?dirz/m:Math.cos(f.yaw);
@@ -1731,7 +1885,7 @@ function tryDodge(f,dirx,dirz){
   burst(f.pos,0xcbb088,8,1.6,1.2);
 }
 function botThink(f,dt){
-  f.aiT-=dt;
+  f.aiT-=dt; f.aiSkillCd-=dt; /* cadence detik nyata, bukan per-tick aiT */
   const target=player; if(!target||target.dead)return;
   const dx=target.pos.x-f.pos.x,dz=target.pos.z-f.pos.z,d=Math.hypot(dx,dz)||0.01;
   const wantYaw=Math.atan2(dx,dz);
@@ -1747,13 +1901,18 @@ function botThink(f,dt){
       else if(r<aggression+0.2){f.block=true;f.aiT=rand(0.4,0.8);}
       else tryDodge(f,-dx/d*f.aiStrafe,dz/d*f.aiStrafe);
     }else if(d<5&&Math.random()<0.25)tryDodge(f,dx/d,dz/d);
-    if(player.atkT>0.12&&d<3.4&&Math.random()<0.25+aggression*0.4){f.block=true;f.aiT=rand(0.35,0.6);}
-    /* skills + ulti: fair cadence, telegraphed cast, never spam */
-    f.aiSkillCd-=0.3;
+    if(f.atkT<=0&&player.atkT>0.12&&d<3.4&&Math.random()<0.25+aggression*0.4){f.block=true;f.aiT=rand(0.35,0.6);}
+    /* skills + ulti: fair cadence, telegraphed cast, never spam.
+       Jarak per TIPE: dulu skill1 wajib d>3.2 sehingga SEISMIC SLAM Bruna
+       (radius 3.9) hampir selalu whiff di tepi radius. */
     if(roundState==="fight"&&f.atkT<=0&&f.aiSkillCd<=0){
+      const sk=skillsOf(f);
+      const inRange=def=>def.type==="slam"?d<3.4:
+        (def.type==="proj"||def.type==="fan")?(d>2.4&&d<9.5):
+        (def.type==="dash"||def.type==="dive")?(d>1.8&&d<6.5):d<6.5;
       if(f.meter>=100&&d<7.5&&Math.random()<0.75){tryUltimate(f);f.aiSkillCd=3.2;}
-      else if(d>3.2&&d<9&&f.skillCd[0]<=0&&Math.random()<(mode==="wave"?0.28:0.55)){trySkill(f,0);f.aiSkillCd=rand(2.4,3.6)+(mode==="wave"?2.5:0);}
-      else if(d<5.5&&f.skillCd[1]<=0&&Math.random()<(mode==="wave"?0.22:0.45)){trySkill(f,1);f.aiSkillCd=rand(2.8,4)+(mode==="wave"?2.5:0);}
+      else if(inRange(sk.s1)&&f.skillCd[0]<=0&&Math.random()<(mode==="wave"?0.28:0.55)){trySkill(f,0);f.aiSkillCd=rand(2.4,3.6)+(mode==="wave"?2.5:0);}
+      else if(inRange(sk.s2)&&f.skillCd[1]<=0&&Math.random()<(mode==="wave"?0.22:0.45)){trySkill(f,1);f.aiSkillCd=rand(2.8,4)+(mode==="wave"?2.5:0);}
       else if(d>6&&Math.random()<0.1)tryJump(f);
     }
   }
@@ -2090,15 +2249,26 @@ function animateFighter(f,dt,t){
   m.headG.rotation.y=damp(m.headG.rotation.y,f.dead?0:Math.sin(t*0.85+f.walkPh)*0.09,6,dt);
   m.headG.rotation.x=damp(m.headG.rotation.x,f.hurtT>0?-0.4:0.04,12,dt);
   if(m.torso.material.emissive)m.torso.material.emissive.setHex(f.flashT>0?0xff4422:0x000000);
-  if(f.glbHolder){ /* block crouch-lean / hurt recoil / dodge roll direction / hit flash */
-    const lean=f.dead?0:(f.block?0.16:(f.hurtT>0?-0.12:0));
-    f.glbHolder.rotation.x=damp(f.glbHolder.rotation.x,lean,14,dt);
-    f.glbHolder.rotation.y=angleDamp(f.glbHolder.rotation.y,
-      (f.dodgeT>0&&!f.dead)?(f.dodgeYawOff||0):0,18,dt);
-    f.glbHolder.position.y=damp(f.glbHolder.position.y,
-      (f.block&&!f.dead)?-0.07:0,14,dt);
-    const em=f.flashT>0?0x7a1a08:((f.block&&!f.dead)?0x0e2c55:0x000000);
-    if(f._em!==em){f._em=em;f.glbMats.forEach(mt=>mt.emissive.setHex(em));}
+  if(f.glbHolder){ /* postur skill/block/hurt/dodge di atas klip + hit flash */
+    const P=castPosture(f,t),lam=f.atkT>0?30:16,H=f.glbHolder;
+    H.rotation.x=damp(H.rotation.x,P.rx,lam,dt);
+    if(f.atkT>0&&f.castType==="blink")
+      H.rotation.y=damp(H.rotation.y,P.ry,42,dt); /* spin penuh, jangan shortcut */
+    else{ /* normalisasi sisa spin blink/dodge sebelum damp ke target */
+      H.rotation.y=wrapAng(H.rotation.y);
+      H.rotation.y=damp(H.rotation.y,
+        P.ry+((f.dodgeT>0&&!f.dead)?(f.dodgeYawOff||0):0),lam,dt);}
+    H.rotation.z=damp(H.rotation.z,P.rz,lam,dt);
+    H.position.y=damp(H.position.y,P.y,lam,dt);
+    H.position.z=damp(H.position.z,P.z,lam,dt);
+    f._poseSy=damp(f._poseSy,P.sy,lam,dt);
+    const bx=(f.glbBulk||1)/Math.sqrt(Math.max(0.6,f._poseSy));
+    H.scale.set(bx,f._poseSy,bx); /* crouch squash, volume tetap */
+    const em=f.flashT>0?0x7a1a08:((f.block&&!f.dead)?0x0e2c55:-1);
+    if(f._em!==em){f._em=em;
+      /* pulihkan emissive dasar recolor/aksesoris, bukan hitam permanen */
+      f.glbMats.forEach(mt=>mt.emissive.setHex(
+        em>=0?em:(mt.userData.baseEm||0))); }
   }
   if(f.dead){
     f.deathT+=dt;
@@ -2257,10 +2427,11 @@ function frame(now){
       if(f.wasDodge&&f.dodgeT<=0&&!f.dead){f.landT=0.22;if(f.isPlayer)sfx.land(0.8);
         burst(f.pos,0xcbb088,6,1.3,0.9);}
       f.wasDodge=f.dodgeT>0;
-      if(f.atkT>0){const before=f.atkT;f.atkT-=dt;
-        if(f.atkKind==="skill1"||f.atkKind==="skill2"||f.atkKind==="ulti")
-          faceFoe(f,1.85,14,dt); /* track a foe in front while casting */
+      if(f.atkT>0&&!f.dead){const before=f.atkT;f.atkT-=dt;
         const strikeAt=f.atkTotal*(f.atkKind==="ulti"?0.38:0.48);
+        if((f.atkKind==="skill1"||f.atkKind==="skill2"||f.atkKind==="ulti")&&
+           f.atkT>strikeAt)
+          faceFoe(f,1.85,14,dt); /* track hanya wind-up; follow-through tidak muter badan */
         if(before>strikeAt&&f.atkT<=strikeAt){
           slashTrail(f,f.atkKind==="heavy"||f.atkKind==="ulti");
           if(!f.atkHitDone){f.atkHitDone=true;
@@ -2459,7 +2630,9 @@ window.__gameTest=function(){
     bots:fighters.filter(f=>!f.isPlayer).map(f=>({name:f.ch.name,hp:Math.round(f.hp),dead:f.dead})),
     fighters:fighters.length,chars:CHARS.map(c=>c.name),
     models:fighters.map(f=>({name:f.ch.name,model:f.modelSpec?f.modelSpec.model:null,
-      ready:!!f.glbReady,clip:f.animClip})),
+      ready:!!f.glbReady,clip:f.animClip,dress:f.dressCount||0,
+      pose:f.glbHolder?[+f.glbHolder.rotation.x.toFixed(2),
+        +f.glbHolder.rotation.y.toFixed(2),+f.glbHolder.position.y.toFixed(2)]:null})),
     quality:qMode+"/"+QUALITY[qLevel].name,muted,arenaR:ARENA_R,three:!!window.THREE,
     audio:{ctx:AC?AC.state:"none",music:musicMode,intensity:musicIntensity,
       notes:audioStats.notes,sfx:audioStats.sfx},
@@ -2469,7 +2642,7 @@ window.__gameTest=function(){
 };
 if(qs.get("qa"))window.__qa={get fighters(){return fighters},get player(){return player},startStory,advanceStory,
   get cpu(){return cpu},damage,tryAttack,trySpecial,trySkill,tryUltimate,tryJump,resolveAttack,
-  get projectiles(){return projectiles},SKILLS,skillsOf,startLadder,startVersus,startBattle,toMenu,tryDodge,
+  get projectiles(){return projectiles},SKILLS,skillsOf,startLadder,startVersus,startBattle,toMenu,tryDodge,castPosture,
   setTimeScale(v){timeScale=v;},
   setRoundFight(){roundState="fight";},setRoundState(v){roundState=v;}};
 requestAnimationFrame(frame);

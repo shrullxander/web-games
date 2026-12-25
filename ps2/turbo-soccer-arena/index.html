@@ -755,10 +755,19 @@ function buildCarMesh(typeId,color,accent,label,labelColor,modelName){
     (inst,holder)=>{
       holder.position.set(0,seat.y,seat.z);
       holder.rotation.x=0.22;
-      inst.tint(accent,0.18);
-      /* readable inside the shadowed cabin */
+      /* team suit + helmet & gloves (blue astronaut / orange swat) */
+      if(modelName==='swat')
+        inst.recolor({Swat:color,Swat_Black:[0x140b06,0.55],Visor:accent});
+      else
+        inst.recolor({SciFi_Light:color,SciFi_Light_Accent:accent,
+          SciFi_Main:0xf2f6ff,SciFi_MainDark:0x10203e});
+      inst.wear([PopModel.outfit.helmet(color,0x0a1428),
+        PopModel.outfit.gloves(accent)],seat.h);
+      /* readable inside the shadowed cabin: emissive follows each part's
+         own color so suit/helmet/gloves stay distinct */
       inst.root.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;
-        if(o.material&&o.material.emissive)o.material.emissive=new THREE.Color(accent).multiplyScalar(0.3);}});
+        if(o.material&&o.material.emissive){o.material=o.material.clone();
+          o.material.emissive=o.material.color.clone().multiplyScalar(0.36);}}});
     },'Idle');
   /* headlights / taillights */
   [-0.95,0.95].forEach(x=>{

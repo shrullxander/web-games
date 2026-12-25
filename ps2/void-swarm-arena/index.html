@@ -622,9 +622,16 @@ function buildShip(){
   attachModel(pilotRig,"../lib/models/astronaut.glb",1.25,function(inst,holder){
     holder.position.set(0,-.38,-.10);
     holder.rotation.x=.3;
-    inst.tint(0x7c3aed,.15);
+    /* violet/white flight suit + white helmet, pack & badge */
+    inst.recolor({SciFi_Light:0x7c3aed,SciFi_Main:0xf3f4ff,
+      SciFi_Light_Accent:0xc084fc,SciFi_MainDark:0x2e1065});
+    inst.wear([PopModel.outfit.helmet(0xf3f4ff,0x2e1065),
+      PopModel.outfit.backpack(0x5b21b6,0x67e8f9),
+      PopModel.outfit.badge(0xfbbf24)],1.25);
+    /* readable inside the canopy: emissive follows each part's own color */
     inst.root.traverse(function(o){if(o.isMesh){o.castShadow=false;o.receiveShadow=false;
-      if(o.material&&o.material.emissive)o.material.emissive=new THREE.Color(0x7c3aed).multiplyScalar(.4);}});
+      if(o.material&&o.material.emissive){o.material=o.material.clone();
+        o.material.emissive=o.material.color.clone().multiplyScalar(.42);}}});
   },"Idle");
   [-1,1].forEach(function(s){
     var wing=new THREE.Mesh(new THREE.BoxGeometry(1.55,.13,1.05),accentMat);
@@ -1030,7 +1037,23 @@ function spawnEnemy(type,x,z){
     e.ctl=attachModel(mesh,"../lib/models/"+em.model+".glb",em.h/def.scale,
       function(inst,holder){
         holder.position.y=-1.10/def.scale;
-        inst.tint(def.color,em.tint);
+        /* dressed per type: identity color + signature accessory.
+           wear() gets the WORLD height (em.h); the mesh group's
+           def.scale is compensated by bone.attach. */
+        var dark=new THREE.Color(def.color).multiplyScalar(.42).getHex();
+        if(em.model==="alien"){
+          inst.recolor({Main:def.color,Stripe:0xf8fafc,Nails:dark});
+          inst.wear([PopModel.outfit.antenna(dark,0xffffff),
+            PopModel.outfit.collar(dark,def.color)],em.h);
+        }else if(em.model==="demon"){
+          inst.recolor({BlueDemon_Main:def.color,BlueDemon_Secondary:dark});
+          inst.wear([PopModel.outfit.horns(0xf5ead6)],em.h);
+        }else{ /* skeleton: bone tinted toward type color */
+          inst.recolor({Skeleton:[def.color,.55]});
+          inst.wear([type==="shooter"
+            ?PopModel.outfit.crown(0xfbbf24,def.color)
+            :PopModel.outfit.headband(def.color)],em.h);
+        }
       },em.run);
   }
   enemies.push(e);

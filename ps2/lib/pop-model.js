@@ -66,6 +66,7 @@ function buildScene(gltf,bin){
   const materials=(gltf.materials||[]).map(m=>{
     const p=m.pbrMetallicRoughness||{};
     const mat=new THREE.MeshStandardMaterial({
+      name:m.name||'',
       color:new THREE.Color(1,1,1),
       roughness:Math.min(p.roughnessFactor!==undefined?p.roughnessFactor:1,.85),
       metalness:Math.min(p.metallicFactor!==undefined?p.metallicFactor:0,.25),
@@ -267,6 +268,66 @@ function makeInstance(tpl){
       root.position.y-=box.min.y;
       return root;
     },
+    /* Dress-up: recolor by glTF material name. map = {Shirt:0xff0000,
+       'Hair*':[0x222222,.8]} — value hex = set, [hex,amt] = lerp amt.
+       '*' suffix = prefix match. Emissive lift follows the new color. */
+    recolor(map){
+      root.traverse(o=>{
+        if(!o.isMesh||!o.material||!o.material.color)return;
+        const name=o.material.name||'';
+        for(const key in map){
+          const hit=key.endsWith('*')?name.startsWith(key.slice(0,-1)):name===key;
+          if(!hit)continue;
+          const v=map[key];
+          o.material=o.material.clone();
+          if(Array.isArray(v))o.material.color.lerp(new THREE.Color(v[0]),v[1]);
+          else o.material.color.setHex(v);
+          if(o.material.emissive)
+            o.material.emissive.copy(o.material.color).multiplyScalar(.30);
+          break;
+        }
+      });
+    },
+    /* Dress-up: attach accessory groups to rig bones so they follow the
+       animation. items = [{bone:'Head'|'Chest'|'Torso'|'Hips'|'Wrist_R'|
+       'Palm_R'|'Shoulder_L'|..., at:[x,y,z], rot:[rx,ry,rz], make:()=>Group}]
+       or arrays of such (presets in PopModel.outfit return ready items).
+       Offsets/rotations are in character space (+Z forward, +Y up, meters
+       for a 1.8 m character; pass fitted height to scale). Call inside
+       attach()'s onReady, while the idle pose is near-neutral. */
+    wear(items,height){
+      const flat=[];
+      (items||[]).forEach(it=>{if(Array.isArray(it))flat.push(...it);
+        else if(it)flat.push(it);});
+      if(!flat.length)return;
+      root.updateMatrixWorld(true);
+      const rootQ=new THREE.Quaternion();
+      root.getWorldQuaternion(rootQ);
+      const s=(height||1.8)/1.8;
+      flat.forEach(it=>{
+        const names=[it.bone].concat(it.boneAlt||[]);
+        let bone=null;
+        for(const n of names){bone=inst.bone(n);if(bone)break;}
+        if(!bone||!it.make)return;
+        const acc=it.make();
+        if(!acc)return;
+        acc.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+        const bp=new THREE.Vector3();
+        bone.getWorldPosition(bp);
+        const off=new THREE.Vector3(...(it.at||[0,0,0]))
+          .multiplyScalar(s).applyQuaternion(rootQ);
+        acc.position.copy(bp).add(off);
+        const q=new THREE.Quaternion().setFromEuler(
+          new THREE.Euler(...(it.rot||[0,0,0])));
+        acc.quaternion.copy(rootQ).multiply(q);
+        acc.scale.setScalar(s);
+        /* parent to scene root first so attach() can bake the world pose
+           into bone-local space; accessory then rides the bone. */
+        let top=root;while(top.parent)top=top.parent;
+        top.add(acc);acc.updateMatrixWorld(true);
+        bone.attach(acc);
+      });
+    },
     tint(hex,amount){
       const c=new THREE.Color(hex);
       root.traverse(o=>{
@@ -295,7 +356,221 @@ function parseGLB(buf){
   return buildScene(json,bin);
 }
 
+/* ---- outfit presets: ready wear() items, authored in meters for a
+   1.8 m character facing +Z. Each returns item(s) with bone/at/rot/make. */
+function oMat(hex,rough,metal,emissive){
+  const m=new THREE.MeshStandardMaterial({color:hex,
+    roughness:rough===undefined?.75:rough,
+    metalness:metal===undefined?.05:metal});
+  m.emissive=new THREE.Color(hex).multiplyScalar(emissive===undefined?.30:emissive);
+  return m;
+}
+function oMesh(geo,mat,x,y,z,rx,ry,rz,sx,sy,sz){
+  const m=new THREE.Mesh(geo,mat);
+  m.position.set(x||0,y||0,z||0);
+  m.rotation.set(rx||0,ry||0,rz||0);
+  if(sx!==undefined)m.scale.set(sx,sy===undefined?sx:sy,sz===undefined?sx:sz);
+  return m;
+}
+function oGroup(parts){const g=new THREE.Group();parts.forEach(p=>g.add(p));return g;}
+const outfit={
+  hood(c,trim){return{bone:'Head',at:[0,.10,-.035],make:()=>oGroup([
+    oMesh(new THREE.SphereGeometry(.165,18,14,0,Math.PI*2,0,Math.PI*.72),
+      oMat(c,.9),0,.015,-.02,-.5,0,0,1,1.08,1.05),
+    oMesh(new THREE.TorusGeometry(.145,.028,10,22),oMat(trim||c,.85),
+      0,.02,.045,.35,0,0,1,1.15,1),
+    oMesh(new THREE.ConeGeometry(.09,.22,12),oMat(c,.9),0,-.05,-.17,2.6,0,0)
+  ])};},
+  cap(c,brim){return{bone:'Head',at:[0,.155,0],make:()=>oGroup([
+    oMesh(new THREE.SphereGeometry(.145,18,12,0,Math.PI*2,0,Math.PI*.52),
+      oMat(c,.85),0,0,-.01,-.12,0,0,1,.85,1),
+    oMesh(new THREE.BoxGeometry(.17,.02,.15),oMat(brim||c,.85),0,-.015,.16,-.1,0,0),
+    oMesh(new THREE.SphereGeometry(.035,10,8),oMat(brim||c,.85),0,.105,-.01)
+  ])};},
+  helmet(c,visor){return{bone:'Head',at:[0,.09,0],make:()=>oGroup([
+    oMesh(new THREE.SphereGeometry(.16,18,14,0,Math.PI*2,0,Math.PI*.68),
+      oMat(c,.35,.55),0,.01,-.01,-.15,0,0,1,1.02,1.05),
+    oMesh(new THREE.BoxGeometry(.24,.07,.03),oMat(visor||0x101820,.15,.7,.12),
+      0,.015,.135,-.1,0,0),
+    oMesh(new THREE.BoxGeometry(.05,.05,.26),oMat(c,.35,.55),0,.145,-.01)
+  ])};},
+  headband(c){return{bone:'Head',at:[0,.175,-.01],make:()=>oGroup([
+    oMesh(new THREE.TorusGeometry(.135,.032,10,22),oMat(c,.9),0,0,0,Math.PI/2-.18,0,0,1,1,.92),
+    oMesh(new THREE.BoxGeometry(.07,.16,.015),oMat(c,.9),.1,-.1,-.11,.25,0,.35),
+    oMesh(new THREE.BoxGeometry(.07,.13,.015),oMat(c,.9),.15,-.08,-.09,.2,0,.6)
+  ])};},
+  mask(c){return{bone:'Head',at:[0,-.045,.085],make:()=>oGroup([
+    oMesh(new THREE.BoxGeometry(.17,.11,.07),oMat(c,.9),0,0,.02,.15,0,0)
+  ])};},
+  goggles(c,lens){return{bone:'Head',at:[0,.125,.1],make:()=>oGroup([
+    oMesh(new THREE.BoxGeometry(.23,.075,.05),oMat(c,.6,.2),0,0,.03),
+    oMesh(new THREE.BoxGeometry(.2,.05,.015),oMat(lens||0x66d9ff,.1,.6,.55),0,0,.06),
+    oMesh(new THREE.TorusGeometry(.135,.018,8,20),oMat(c,.9),0,-.01,-.09,Math.PI/2-.1,0,0)
+  ])};},
+  crown(c,gem){return{bone:'Head',at:[0,.19,0],make:()=>{const p=[
+    oMesh(new THREE.CylinderGeometry(.13,.14,.09,14,1,true),
+      oMat(c,.3,.8),0,0,0)];
+    for(let i=0;i<6;i++){const a=i/6*Math.PI*2;
+      p.push(oMesh(new THREE.ConeGeometry(.032,.11,6),oMat(c,.3,.8),
+        Math.sin(a)*.125,.09,Math.cos(a)*.125));}
+    p.push(oMesh(new THREE.OctahedronGeometry(.035),
+      oMat(gem||0xff3355,.2,.3,.7),0,0,.14));
+    return oGroup(p);}};},
+  horns(c){return{bone:'Head',at:[0,.13,0],make:()=>oGroup([
+    oMesh(new THREE.ConeGeometry(.045,.24,10),oMat(c,.55),-.13,.08,-.02,0,0,.75),
+    oMesh(new THREE.ConeGeometry(.045,.24,10),oMat(c,.55),.13,.08,-.02,0,0,-.75)
+  ])};},
+  mohawk(c){return{bone:'Head',at:[0,.17,-.01],make:()=>oGroup([
+    oMesh(new THREE.BoxGeometry(.035,.17,.3),oMat(c,.9),0,.05,0,-.08,0,0)
+  ])};},
+  backpack(c,accent){return{bone:'Chest',boneAlt:['Torso'],at:[0,-.02,-.25],
+    make:()=>oGroup([
+    oMesh(new THREE.BoxGeometry(.36,.46,.2),oMat(c,.9),0,0,0),
+    oMesh(new THREE.SphereGeometry(.18,14,10),oMat(c,.9),0,.23,0,0,0,0,1,.55,.58),
+    oMesh(new THREE.BoxGeometry(.26,.24,.07),oMat(accent||c,.85),0,-.06,-.13),
+    oMesh(new THREE.BoxGeometry(.3,.06,.03),oMat(accent||c,.85),0,.16,-.115),
+    oMesh(new THREE.BoxGeometry(.07,.4,.03),oMat(accent||c,.85),-.14,0,.21),
+    oMesh(new THREE.BoxGeometry(.07,.4,.03),oMat(accent||c,.85),.14,0,.21)
+  ])};},
+  vest(c,trim){return{bone:'Chest',boneAlt:['Torso'],at:[0,-.03,0],
+    make:()=>oGroup([
+    oMesh(new THREE.BoxGeometry(.4,.42,.07),oMat(c,.85),0,0,.155),
+    oMesh(new THREE.BoxGeometry(.4,.42,.07),oMat(c,.85),0,0,-.155),
+    oMesh(new THREE.BoxGeometry(.07,.42,.3),oMat(c,.85),-.2,0,0),
+    oMesh(new THREE.BoxGeometry(.07,.42,.3),oMat(c,.85),.2,0,0),
+    oMesh(new THREE.BoxGeometry(.34,.035,.02),oMat(trim||c,.7),0,.15,.195),
+    oMesh(new THREE.BoxGeometry(.34,.035,.02),oMat(trim||c,.7),0,-.16,.195),
+    oMesh(new THREE.BoxGeometry(.1,.13,.03),oMat(trim||c,.7),-.1,-.02,.2),
+    oMesh(new THREE.BoxGeometry(.1,.13,.03),oMat(trim||c,.7),.1,-.02,.2)
+  ])};},
+  chestplate(c,trim,emblem){return{bone:'Chest',boneAlt:['Torso'],at:[0,-.02,0],
+    make:()=>oGroup([
+    oMesh(new THREE.CylinderGeometry(.27,.24,.44,14,1,true,-.85,1.7),
+      oMat(c,.32,.75),0,0,0,0,Math.PI,0,1,1,.78),
+    oMesh(new THREE.TorusGeometry(.155,.02,8,20),oMat(trim||c,.3,.8),
+      0,.205,0,Math.PI/2,0,0,1,.78,1),
+    oMesh(new THREE.OctahedronGeometry(.06),oMat(emblem||trim||c,.25,.5,.6),
+      0,.04,.215,0,0,0,1,1.35,.45)
+  ])};},
+  badge(c){return{bone:'Chest',boneAlt:['Torso'],at:[-.13,.1,.2],
+    make:()=>oGroup([
+    oMesh(new THREE.CylinderGeometry(.045,.045,.018,6),oMat(c,.25,.85),
+      0,0,0,Math.PI/2,0,0),
+    oMesh(new THREE.SphereGeometry(.02,10,8),oMat(c,.25,.85),0,0,.015)
+  ])};},
+  scarf(c){return{bone:'Neck',boneAlt:['Chest','Torso'],at:[0,.02,0],
+    make:()=>oGroup([
+    oMesh(new THREE.TorusGeometry(.1,.034,10,20),oMat(c,.95),0,0,0,Math.PI/2-.15,0,0),
+    oMesh(new THREE.BoxGeometry(.11,.34,.03),oMat(c,.95),.09,-.2,-.13,.18,0,.12),
+    oMesh(new THREE.BoxGeometry(.11,.05,.035),oMat(c,.95),.11,-.36,-.16,.18,0,.12)
+  ])};},
+  cape(c,trim){return{bone:'Chest',boneAlt:['Torso'],at:[0,.16,-.19],
+    rot:[.14,0,0],make:()=>{
+    const geo=new THREE.PlaneGeometry(.52,.95,6,8);
+    const pos=geo.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const y=pos.getY(i),t=(.475-y)/.95;
+      pos.setX(i,pos.getX(i)*(0.72+0.55*t));
+      pos.setZ(i,-Math.sin(t*Math.PI)*.09-t*.1);
+    }
+    geo.computeVertexNormals();
+    const mat=oMat(c,.92);mat.side=THREE.DoubleSide;
+    const cape=oMesh(geo,mat,0,-.47,0);
+    return oGroup([cape,
+      oMesh(new THREE.SphereGeometry(.045,10,8),oMat(trim||c,.3,.8),-.17,0,.1),
+      oMesh(new THREE.SphereGeometry(.045,10,8),oMat(trim||c,.3,.8),.17,0,.1),
+      oMesh(new THREE.BoxGeometry(.36,.035,.02),oMat(trim||c,.5,.5),0,-.01,.11)
+    ]);}};},
+  wings(c,accent){return{bone:'Chest',boneAlt:['Torso'],at:[0,.08,-.2],
+    make:()=>{const p=[];[-1,1].forEach(s=>{
+      for(let i=0;i<4;i++)
+        p.push(oMesh(new THREE.ConeGeometry(.09-i*.012,.62-i*.07,8),
+          oMat(i%2?accent||c:c,.8),s*(.16+i*.13),.16-i*.1,-.05-i*.02,
+          .5,0,s*(1.05-i*.22),1,1,.32));
+    });return oGroup(p);}};},
+  pauldrons(c,trim){return['Shoulder_L','Shoulder_R'].map((b,i)=>({
+    bone:b,at:[i? .055:-.055,.06,0],make:()=>oGroup([
+    oMesh(new THREE.SphereGeometry(.135,14,10,0,Math.PI*2,0,Math.PI*.62),
+      oMat(c,.32,.75),0,0,0,0,0,(i?-1:1)*.25,1.15,.9,1.15),
+    oMesh(new THREE.TorusGeometry(.1,.02,8,18),oMat(trim||c,.3,.8),
+      0,-.045,0,Math.PI/2,0,0)
+  ])}));},
+  gloves(c){return[['Wrist_L','Palm_L'],['Wrist_R','Palm_R']].map(pair=>({
+    bone:pair[0],boneAlt:[pair[1]],at:[0,-.03,0],make:()=>oGroup([
+    oMesh(new THREE.SphereGeometry(.075,12,10),oMat(c,.8),0,0,0,0,0,0,1,1.25,1.1),
+    oMesh(new THREE.CylinderGeometry(.062,.07,.09,12),oMat(c,.8),0,.09,0)
+  ])}));},
+  belt(c,buckle){return{bone:'Hips',at:[0,.06,0],make:()=>oGroup([
+    oMesh(new THREE.TorusGeometry(.185,.042,10,22),oMat(c,.8),0,0,0,
+      Math.PI/2,0,0,1,.82,1),
+    oMesh(new THREE.BoxGeometry(.11,.09,.03),oMat(buckle||c,.3,.8),0,0,.185),
+    oMesh(new THREE.BoxGeometry(.09,.16,.04),oMat(c,.85),.19,-.1,.05,0,0,.1)
+  ])};},
+  tassets(c,trim){return{bone:'Hips',at:[0,.02,0],make:()=>oGroup([
+    oMesh(new THREE.CylinderGeometry(.21,.27,.24,14,1,true),
+      oMat(c,.4,.6),0,-.1,0,0,0,0,1,1,.85),
+    oMesh(new THREE.TorusGeometry(.215,.022,8,20),oMat(trim||c,.3,.8),
+      0,.015,0,Math.PI/2,0,0,1,.85,1)
+  ])};},
+  shield(c,trim,emblem){return{bone:'Wrist_L',boneAlt:['Palm_L'],
+    at:[-.06,-.05,.1],rot:[0,-.25,0],make:()=>oGroup([
+    oMesh(new THREE.CylinderGeometry(.3,.3,.04,24),
+      oMat(c,.35,.7),0,0,0,Math.PI/2,0,0),
+    oMesh(new THREE.TorusGeometry(.3,.028,8,24),oMat(trim||c,.3,.85),0,0,.01),
+    oMesh(new THREE.SphereGeometry(.085,14,10),oMat(trim||c,.3,.85),
+      0,0,.05,0,0,0,1,1,.55),
+    oMesh(new THREE.OctahedronGeometry(.07),oMat(emblem||trim||c,.25,.5,.6),
+      0,.16,.045,0,0,0,1,1.3,.4),
+    oMesh(new THREE.BoxGeometry(.05,.3,.03),oMat(0x4a3520,.9),0,0,-.05)
+  ])};},
+  sword(blade,grip,guard){return{bone:'Wrist_R',boneAlt:['Palm_R'],
+    at:[0,-.05,.02],rot:[Math.PI/2.25,0,0],make:()=>oGroup([
+    oMesh(new THREE.BoxGeometry(.055,.62,.014),oMat(blade||0xd8e6f5,.18,.9),0,.42,0),
+    oMesh(new THREE.ConeGeometry(.04,.14,4),oMat(blade||0xd8e6f5,.18,.9),
+      0,.79,0,0,Math.PI/4,0,1,1,.3),
+    oMesh(new THREE.BoxGeometry(.2,.035,.045),oMat(guard||0xd8a83a,.3,.85),0,.1,0),
+    oMesh(new THREE.CylinderGeometry(.026,.03,.17,10),oMat(grip||0x4a2c18,.9),0,0,0),
+    oMesh(new THREE.SphereGeometry(.04,10,8),oMat(guard||0xd8a83a,.3,.85),0,-.1,0)
+  ])};},
+  dagger(blade,grip){return{bone:'Wrist_L',boneAlt:['Palm_L'],
+    at:[0,-.05,.02],rot:[Math.PI/2.25,0,0],make:()=>oGroup([
+    oMesh(new THREE.BoxGeometry(.04,.3,.012),oMat(blade||0xd8e6f5,.18,.9),0,.24,0),
+    oMesh(new THREE.ConeGeometry(.03,.09,4),oMat(blade||0xd8e6f5,.18,.9),
+      0,.43,0,0,Math.PI/4,0,1,1,.3),
+    oMesh(new THREE.BoxGeometry(.12,.03,.04),oMat(0x8a8f99,.35,.8),0,.08,0),
+    oMesh(new THREE.CylinderGeometry(.022,.026,.13,10),oMat(grip||0x2c2c34,.9),0,0,0)
+  ])};},
+  hammer(head,handle){return{bone:'Wrist_R',boneAlt:['Palm_R'],
+    at:[0,-.05,.02],rot:[Math.PI/2.4,0,0],make:()=>oGroup([
+    oMesh(new THREE.CylinderGeometry(.03,.035,.62,10),oMat(handle||0x6b4423,.9),0,.22,0),
+    oMesh(new THREE.BoxGeometry(.34,.17,.17),oMat(head,.35,.75),0,.56,0),
+    oMesh(new THREE.BoxGeometry(.06,.2,.2),oMat(head,.35,.75),-.19,.56,0),
+    oMesh(new THREE.BoxGeometry(.06,.2,.2),oMat(head,.35,.75),.19,.56,0)
+  ])};},
+  staff(c,orb){return{bone:'Wrist_R',boneAlt:['Palm_R'],
+    at:[0,-.05,.02],rot:[Math.PI/2.15,0,0],make:()=>oGroup([
+    oMesh(new THREE.CylinderGeometry(.025,.032,.95,10),oMat(c,.85),0,.3,0),
+    oMesh(new THREE.OctahedronGeometry(.09),oMat(orb,.2,.3,.85),0,.86,0),
+    oMesh(new THREE.TorusGeometry(.11,.018,8,18),oMat(0xd8a83a,.3,.85),0,.86,0,.6,0,0)
+  ])};},
+  boots(c){return[['Foot_L'],['Foot_R']].map(pair=>({
+    bone:pair[0],at:[0,.015,.03],make:()=>oGroup([
+    oMesh(new THREE.BoxGeometry(.11,.09,.26),oMat(c,.75),0,0,.03),
+    oMesh(new THREE.CylinderGeometry(.065,.075,.16,12),oMat(c,.75),0,.09,-.03)
+  ])}));},
+  antenna(c,tip){return{bone:'Head',at:[0,.2,0],make:()=>oGroup([
+    oMesh(new THREE.CylinderGeometry(.012,.012,.3,8),oMat(c,.4,.7),0,.13,0,0,0,.18),
+    oMesh(new THREE.SphereGeometry(.04,12,10),oMat(tip||c,.25,.3,.9),-.055,.29,0)
+  ])};},
+  collar(c,gem){return{bone:'Neck',boneAlt:['Chest','Torso'],at:[0,0,0],
+    make:()=>oGroup([
+    oMesh(new THREE.TorusGeometry(.105,.028,10,20),oMat(c,.35,.7),0,0,0,Math.PI/2-.12,0,0),
+    oMesh(new THREE.OctahedronGeometry(.045),oMat(gem||0x66d9ff,.2,.3,.8),0,-.07,.11)
+  ])};}
+};
+
 window.PopModel={
+  outfit,
   load(url){
     if(!cache[url]){
       const key=String(url).split('/').pop().replace(/\.glb$/,'');
