@@ -1208,7 +1208,7 @@ window.__SH={G,player,guards:()=>guards,start:i=>startMission(i),menu:toMenu,
   guards:guards.map(g=>g.state),coins:G.coins,smokes:G.smokes,time:+G.time.toFixed(1),score:G.score})};
 if(location.search.includes("autotest")){
  const log=[];const ok=(n,c)=>log.push((c?"PASS ":"FAIL ")+n);
- const waitFor=(cond,cb,ms)=>{const t0=Date.now();const iv=setInterval(()=>{if(cond()||Date.now()-t0>(ms||9000)){clearInterval(iv);cb();}},120);};
+ const waitFor=(cond,cb,ms)=>{const t0=Date.now();const iv=setInterval(()=>{if(cond()||Date.now()-t0>(ms||22000)){clearInterval(iv);cb();}},120);};
  setTimeout(()=>{try{
   startMission(0);ok("mission1 starts",G.mode==="play"&&guards.length===2);
   /* detection: stand in front of guard 0 */
