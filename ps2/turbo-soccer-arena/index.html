@@ -230,6 +230,9 @@
 </div>
 
 <script src="../lib/three.min.js"></script>
+<script src="../lib/pop-model.js"></script>
+<script src="../lib/models/astronaut.js"></script>
+<script src="../lib/models/swat.js"></script>
 <script>
 'use strict';
 /* ================= TURBO SOCCER ARENA — PS2 arcade 2v2 car soccer ================= */
@@ -238,6 +241,23 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const wrapAngle=a=>{while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a;};
 const params=new URLSearchParams(location.search);
+/* ---------- GLB driver models (async; procedural driver = fallback) ---------- */
+const modelCtls=[];
+function attachModel(rig,url,height,onReady,clip){
+  if(typeof PopModel==='undefined')return null;
+  const ctl=PopModel.attach(rig,url,height,onReady);
+  ctl.play(clip||'Idle');
+  modelCtls.push({ctl,rig});
+  return ctl;
+}
+function updateModels(dt){
+  for(let i=modelCtls.length-1;i>=0;i--){
+    const m=modelCtls[i]; let p=m.rig;
+    while(p.parent)p=p.parent;
+    if(p!==scene){modelCtls.splice(i,1);continue;} /* car rebuilt/removed */
+    m.ctl.update(dt);
+  }
+}
 const SHOT=params.get('shot');           // menu | play  (screenshot mode)
 const TESTMODE=params.get('test');       // autoplay (headless proof)
 
@@ -666,17 +686,17 @@ function nameSprite(text,color){
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));
   s.scale.set(5.6,1.25,1); s.position.y=3.25; return s;
 }
-function buildCarMesh(typeId,color,accent,label,labelColor){
+function buildCarMesh(typeId,color,accent,label,labelColor,modelName){
   const grp=new THREE.Group();
   const body=new THREE.MeshLambertMaterial({color:color});
   const dark=new THREE.MeshLambertMaterial({color:0x14161f});
-  const glass=new THREE.MeshLambertMaterial({color:0x9fe6ff,emissive:0x2a6a8f,emissiveIntensity:0.35,transparent:true,opacity:0.45});
+  const glass=new THREE.MeshLambertMaterial({color:0x9fe6ff,emissive:0x2a6a8f,emissiveIntensity:0.35,transparent:true,opacity:0.32});
   const acc=new THREE.MeshLambertMaterial({color:accent,emissive:accent,emissiveIntensity:0.35});
   const parts=[];
-  function box(w,h,d,x,y,z,mat,rx,rz){
+  function box(w,h,d,x,y,z,mat,rx,rz,parent){
     const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
     m.position.set(x,y,z); if(rx)m.rotation.x=rx; if(rz)m.rotation.z=rz;
-    m.castShadow=true; grp.add(m); parts.push(m); return m;
+    m.castShadow=true; (parent||grp).add(m); parts.push(m); return m;
   }
   if(typeId==='viper'){
     box(2.9,0.75,5.4,0,0.72,0,body);
@@ -704,27 +724,42 @@ function buildCarMesh(typeId,color,accent,label,labelColor){
     [-1.2,0,1.2].forEach(x=>box(0.45,0.4,0.3,x,2.95,1.9,new THREE.MeshBasicMaterial({color:0xfff3a0})));
   }
 
-  /* driver character: suit, helmet, visible face, gloves on wheel */
+  /* driver character: procedural fallback in its own rig; GLB replaces it */
+  const driverRig=new THREE.Group(); grp.add(driverRig);
   const suitM=new THREE.MeshLambertMaterial({color:accent});
   const skinM=new THREE.MeshLambertMaterial({color:0xc98a5e});
   const dy=typeId==='titan'?2.0:1.35,dz=typeId==='titan'?1.0:-0.35;
   const torsoD=new THREE.Mesh(new THREE.CapsuleGeometry(0.38,0.5,5,12),suitM);
-  torsoD.position.set(0,dy,dz);torsoD.scale.set(1.15,1,0.8);torsoD.castShadow=true;grp.add(torsoD);
+  torsoD.position.set(0,dy,dz);torsoD.scale.set(1.15,1,0.8);torsoD.castShadow=true;driverRig.add(torsoD);
   const headD=new THREE.Mesh(new THREE.SphereGeometry(0.34,18,14),skinM);
-  headD.position.set(0,dy+0.62,dz+0.03);headD.scale.set(0.9,1.12,0.96);headD.castShadow=true;grp.add(headD);
+  headD.position.set(0,dy+0.62,dz+0.03);headD.scale.set(0.9,1.12,0.96);headD.castShadow=true;driverRig.add(headD);
   const helmD=new THREE.Mesh(new THREE.SphereGeometry(0.40,18,13,0,Math.PI*2,0,Math.PI*0.62),body);
-  helmD.position.set(0,dy+0.68,dz);helmD.castShadow=true;grp.add(helmD);
-  box(0.56,0.20,0.06,0,dy+0.62,dz+0.34,dark);
+  helmD.position.set(0,dy+0.68,dz);helmD.castShadow=true;driverRig.add(helmD);
+  box(0.56,0.20,0.06,0,dy+0.62,dz+0.34,dark,0,0,driverRig);
   [-0.11,0.11].forEach(dx=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(0.045,10,8),
-    new THREE.MeshBasicMaterial({color:0xffffff}));eye.position.set(dx,dy+0.58,dz+0.36);grp.add(eye);});
-  box(0.20,0.05,0.05,0,dy+0.40,dz+0.34,skinM);
+    new THREE.MeshBasicMaterial({color:0xffffff}));eye.position.set(dx,dy+0.58,dz+0.36);driverRig.add(eye);});
+  box(0.20,0.05,0.05,0,dy+0.40,dz+0.34,skinM,0,0,driverRig);
   [-1,1].forEach(sd=>{const armD=new THREE.Mesh(new THREE.CapsuleGeometry(0.12,0.52,5,10),suitM);
     armD.position.set(sd*0.42,dy+0.08,dz+0.38);armD.rotation.x=-1.05;armD.rotation.z=sd*0.35;
-    armD.castShadow=true;grp.add(armD);
+    armD.castShadow=true;driverRig.add(armD);
     const glove=new THREE.Mesh(new THREE.SphereGeometry(0.13,12,10),dark);
-    glove.position.set(sd*0.30,dy+0.16,dz+0.72);grp.add(glove);});
+    glove.position.set(sd*0.30,dy+0.16,dz+0.72);driverRig.add(glove);});
   const wheelD=new THREE.Mesh(new THREE.TorusGeometry(0.38,0.055,10,24),dark);
   wheelD.position.set(0,dy+0.18,dz+0.78);wheelD.rotation.x=-0.5;grp.add(wheelD);
+  /* GLB driver seated in cabin: legs sunk into hull, head behind glass,
+     body leaned toward the wheel (per-body seat fit) */
+  const seat=typeId==='titan'?{h:1.65,y:1.4,z:0.82}
+            :typeId==='falcon'?{h:1.45,y:0.7,z:-0.53}
+            :{h:1.45,y:0.8,z:-0.53};
+  attachModel(driverRig,'../lib/models/'+(modelName||'astronaut')+'.glb',seat.h,
+    (inst,holder)=>{
+      holder.position.set(0,seat.y,seat.z);
+      holder.rotation.x=0.22;
+      inst.tint(accent,0.18);
+      /* readable inside the shadowed cabin */
+      inst.root.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;
+        if(o.material&&o.material.emissive)o.material.emissive=new THREE.Color(accent).multiplyScalar(0.3);}});
+    },'Idle');
   /* headlights / taillights */
   [-0.95,0.95].forEach(x=>{
     const hl=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.34,0.16),new THREE.MeshBasicMaterial({color:0xfff8c9}));
@@ -830,7 +865,8 @@ let lastScorer=null;
 
 function makeCar(name,team,typeId,color,accent,isPlayer,role){
   const type=CAR_TYPES.find(t=>t.id===typeId);
-  const mesh=buildCarMesh(typeId,color,accent,name,team==='blue'?'#6fe3ff':'#ffab4a');
+  const mesh=buildCarMesh(typeId,color,accent,name,team==='blue'?'#6fe3ff':'#ffab4a',
+    team==='blue'?'astronaut':'swat');
   scene.add(mesh);
   return {name,team,type,mesh,isPlayer:!!isPlayer,role:role||'chaser',
     pos:new THREE.Vector3(),vel:new THREE.Vector3(),heading:0,vy:0,y:0,
@@ -1347,7 +1383,7 @@ function buildGarage(){
 }
 function refreshGarageCar(){
   const old=player;
-  const mesh=buildCarMesh(CAR_TYPES[selectedCar].id,COLORS[selectedColor],0x1287ff,'YOU','#6fe3ff');
+  const mesh=buildCarMesh(CAR_TYPES[selectedCar].id,COLORS[selectedColor],0x1287ff,'YOU','#6fe3ff','astronaut');
   mesh.position.copy(old.mesh.position); mesh.rotation.y=old.mesh.rotation.y;
   scene.remove(old.mesh); scene.add(mesh);
   player.mesh=mesh; player.type=CAR_TYPES[selectedCar];
@@ -1585,6 +1621,7 @@ function frame(now){
     ball.ring.position.set(ball.pos.x,0.09,ball.pos.z);
     ball.beam.position.set(ball.pos.x,13,ball.pos.z);
   }
+  updateModels(state==='paused'?0:sdt);
   updateTrail();
   /* engine + audio follow the player */
   const inMatch=['countdown','play','goal'].includes(state);

@@ -340,6 +340,10 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:none;overscroll-be
 <div id="storyBox"><div id="storyHead"><div id="storyFace">📜</div><div id="storyWho">NARRATOR</div><div id="storyDots"></div></div><div id="storyText"></div><div id="storyNext">TAP / ENTER ▶</div></div></div>
 <div id="toast"></div>
 <script src="../lib/three.min.js"></script>
+<script src="../lib/pop-model.js"></script>
+<script src="../lib/models/man.js"></script>
+<script src="../lib/models/woman.js"></script>
+<script src="../lib/models/king.js"></script>
 <script src="announcer.js"></script>
 <script>
 "use strict";
@@ -598,9 +602,10 @@ const podiumRings=CHARS.map((ch,i)=>{
   disc.rotation.x=-Math.PI/2;disc.position.set((i-1)*4.4,0.05,0);scene.add(disc);
   return {ring,disc};});
 function buildFighter(ch){
-  /* Detailed procedural PS2-class character: articulated joints (elbow/knee),
-     face, hair, layered costume. Original design — no imported/copyrighted
-     models, so the standalone file stays light on phones. */
+  /* Detailed procedural character (articulated joints, face, hair, layered
+     costume). It is the fallback rig: a real GLB model (Quaternius CC0, see
+     ../lib/models/CREDITS.md) is attached into body by makeFighter and hides
+     these meshes once loaded; if the model ever fails, this rig still shows. */
   const bulk=ch.bulk||1, root=new THREE.Group(), body=new THREE.Group(); root.add(body);
   const boss=!!ch.boss||ch.name==="VEXOR";
   const HAIR={kael:0x2a1c3a,bruna:0x7a2c10,lyra:0x1e4a2c,PIETRO:0x4a3a20,SASKIA:0x101018,
@@ -836,6 +841,62 @@ function buildFighter(ch){
   ring.rotation.x=-Math.PI/2; ring.position.y=0.04; root.add(ring);
   return {root,body,legL,legR,shinL,shinR,armL,armR,foreL,foreR,headG,cape,chest,wings,hairTail,torso,ring};
 }
+/* ================= GLB MODELS (Quaternius CC0) =================
+   Real skinned models replace the procedural meshes (kept as fallback).
+   Models face +Z at rotation.y=0, matching f.yaw (atan2(dx,dz) forward),
+   so punches/kicks travel toward the foe with no holder yaw offset.
+   Identity = model + tint + height + bulk; story rivals reuse the three
+   human models with their own tint so every fighter reads distinct. */
+const MODEL_CLIPS={
+ man:  {idle:"Man_Idle",walk:"Man_Walk",run:"Man_Run",jump:"Man_Jump",
+        punchR:"Man_Punch",punchL:"Man_Punch",kick:"Man_SwordSlash",
+        sword:"Man_SwordSlash",roll:"Man_Jump",hit:null,death:"Man_Death"},
+ woman:{idle:"Idle",walk:"Walk",run:"Run",jump:"Roll",
+        punchR:"Punch_Right",punchL:"Punch_Left",kick:"Kick_Right",
+        sword:"Sword_Slash",roll:"Roll",hit:"HitRecieve",death:"Death"},
+ king: {idle:"Idle",walk:"Walk",run:"Run",jump:"Roll",
+        punchR:"Punch_Right",punchL:"Punch_Left",kick:"Kick_Right",
+        sword:"Sword_Slash",roll:"Roll",hit:"HitRecieve",death:"Death"},
+};
+const MODEL_SPECS={
+ KAEL:   {model:"man",  h:2.50,tint:0x2a6aff,amt:0.12,bulk:1.05},
+ BRUNA:  {model:"woman",h:2.58,tint:0xd83a1e,amt:0.12,bulk:1.30},
+ LYRA:   {model:"woman",h:2.40,tint:0x1ec86a,amt:0.14,bulk:0.90},
+ PIETRO: {model:"man",  h:2.36,tint:0xff9a1e,amt:0.14,bulk:0.95},
+ SASKIA: {model:"woman",h:2.46,tint:0xd83ad8,amt:0.16,bulk:0.95},
+ GORO:   {model:"king", h:2.65,tint:0x8a7a5a,amt:0.08,bulk:1.32},
+ VALERIA:{model:"king", h:2.54,tint:0xffd76a,amt:0.10,bulk:1.02},
+ VEXOR:  {model:"king", h:2.55,tint:0x8a2aff,amt:0.26,bulk:1.18},
+};
+function modelSpecFor(ch){
+  return MODEL_SPECS[ch.name]||MODEL_SPECS[(ch.id||"kael").toUpperCase()]||MODEL_SPECS.KAEL;
+}
+function playClip(f,name,opts){
+  if(!f||!f.modelCtl||!name)return;
+  opts=opts||{};
+  let speed=opts.speed||1;
+  if(opts.fit&&f.modelCtl.inst){ /* fit clip length to the gameplay window */
+    const a=f.modelCtl.inst.actions[name];
+    if(a)speed=clamp(a.getClip().duration/opts.fit,0.7,2.8);
+  }
+  f.animClip=name;
+  if(opts.once)f.animKey="event"; /* locomotion re-picks after the lock */
+  f.modelCtl.play(name,{once:!!opts.once,speed,restart:!!opts.restart,
+    fade:opts.fade!==undefined?opts.fade:0.14});
+  if(opts.lock!==undefined)f.animLockT=Math.max(f.animLockT||0,opts.lock);
+}
+function modelAttackClip(f,kind){
+  const c=MODEL_CLIPS[f.modelSpec.model];
+  if(kind==="heavy")playClip(f,c.kick,{once:true,fit:0.62,lock:0.55,restart:true});
+  else playClip(f,f.atkSide<0?c.punchL:c.punchR,
+    {once:true,fit:f.comboStep===2?0.46:0.40,lock:0.34,restart:true});
+}
+function modelCastClip(f,kind){
+  const c=MODEL_CLIPS[f.modelSpec.model];
+  if(kind==="ulti")playClip(f,c.sword,{once:true,fit:0.85,lock:0.80,restart:true});
+  else if(kind==="skill2")playClip(f,c.roll,{once:true,fit:0.55,lock:0.50,restart:true});
+  else playClip(f,c.sword,{once:true,fit:0.58,lock:0.52,restart:true});
+}
 /* ================= AUDIO: WebAudio music + SFX, all synthesized =================
    Signal chain: instruments -> musicGain/sfxGain -> master -> compressor -> out.
    Soundtrack: D-minor Roman arena theme. Menu = slow pads + pluck + frame drum.
@@ -1065,6 +1126,22 @@ function makeFighter(ch,isPlayer,x,z,scaleHp,scalePow){
     skillCd:[0,0],aiSkillCd:rand(1.5,3),buffer:null,bufferT:0,comboStep:0,comboWin:0,atkSide:1,
     y:0,vy:0,airT:0,teleT:0,dashHitT:0,dashHitDmg:0};
   m.root.scale.setScalar(0.01);
+  /* attach the real GLB into body: hides procedural meshes on load (they
+     stay as fallback), ring on root remains. Tint = fighter identity. */
+  const spec=modelSpecFor(ch);
+  f.modelSpec=spec; f.animClip=null; f.animKey=""; f.animLockT=0;
+  f.glbReady=false; f.glbHolder=null; f.glbMats=[]; f.dodgeYawOff=0; f._em=0;
+  if(window.PopModel){
+    f.modelCtl=PopModel.attach(m.body,"../lib/models/"+spec.model+".glb",spec.h,
+      (inst,holder)=>{
+        inst.tint(spec.tint,spec.amt);
+        holder.scale.x=holder.scale.z=spec.bulk||1; /* width = bulk, height kept */
+        f.glbHolder=holder; f.glbReady=true;
+        inst.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive)
+          f.glbMats.push(o.material);});
+        if(!f.animClip)playClip(f,MODEL_CLIPS[spec.model].idle,{});
+      });
+  }
   return f;
 }
 function clearFighters(){fighters.forEach(f=>scene.remove(f.model.root));fighters=[];
@@ -1432,6 +1509,7 @@ function tryAttack(f,kind){
   const lunge=kind==="heavy"?3.0:(f.comboStep===2?3.4:2.0);
   f.vel.x+=Math.sin(f.yaw)*lunge;
   f.vel.z+=Math.cos(f.yaw)*lunge;
+  modelAttackClip(f,kind); /* anim follows state; timing/damage untouched */
   return true;
 }
 function resolveAttack(f){
@@ -1466,6 +1544,9 @@ function damage(t,amount,from,heavy){
     dmgNumber(t.pos,Math.round(amount),t.isPlayer?"me":(heavy?"big":""));
     burst(t.pos,heavy?0xffa02a:0xffe27a,heavy?20:12,heavy?4.4:3.2,3.4);
     t.hurtT=heavy?0.5:0.32; t.flashT=0.14;
+    const hitClip=MODEL_CLIPS[t.modelSpec.model].hit;
+    if(hitClip)playClip(t,hitClip,{once:true,fit:0.42,lock:0.30,restart:true});
+    else{t.animLockT=Math.max(t.animLockT||0,0.24);t.animKey="event";} /* man: lean+flash flinch */
     if(from){const a=Math.atan2(t.pos.x-from.pos.x,t.pos.z-from.pos.z),kb=heavy?9.5:5;
       t.vel.x+=Math.sin(a)*kb;t.vel.z+=Math.cos(a)*kb;
       if(from.isPlayer){const wasFull=player.meter>=100;
@@ -1487,6 +1568,7 @@ function damage(t,amount,from,heavy){
 }
 function kill(t){
   t.dead=true; t.deathT=0; t.block=false;
+  playClip(t,MODEL_CLIPS[t.modelSpec.model].death,{once:true,fit:1.15,lock:99,restart:true});
   burst(t.pos,0xffd76a,34,5.5,5); shockwave(t.pos,0xffd76a);
   if(mode!=="wave"){
     if(roundState==="fight")endRound(!t.isPlayer);
@@ -1548,6 +1630,7 @@ function startCast(f,kind,total,def){
   telegraph(f,def.color);
   const dP=player?Math.hypot(f.pos.x-player.pos.x,f.pos.z-player.pos.z):0;
   sfx.swing("heavy",f.isPlayer?1:clamp(1.15-dP/13,0.15,0.7));
+  modelCastClip(f,kind);
 }
 function trySkill(f,idx){
   if(!f||f.dead||f.spawnT>0)return false;
@@ -1633,6 +1716,7 @@ function trySpecial(f){return tryUltimate(f);} /* legacy name = ulti now */
 function tryJump(f){
   if(!f||f.dead||f.spawnT>0||f.y>0.02)return false;
   f.vy=7.6; f.airT=0.001; if(f.isPlayer)sfx.dodge();
+  playClip(f,MODEL_CLIPS[f.modelSpec.model].jump,{once:true,fit:0.62,lock:0.50,restart:true});
   burst(f.pos,0xcbb088,6,1.4,1); return true;
 }
 function tryDodge(f,dirx,dirz){
@@ -1641,6 +1725,8 @@ function tryDodge(f,dirx,dirz){
   const m=Math.hypot(dirx,dirz);
   const dx=m>0.1?dirx/m:Math.sin(f.yaw), dz=m>0.1?dirz/m:Math.cos(f.yaw);
   f.vel.x+=dx*13; f.vel.z+=dz*13;
+  f.dodgeYawOff=wrapAng(Math.atan2(dx,dz)-f.yaw); /* roll toward dodge dir */
+  playClip(f,MODEL_CLIPS[f.modelSpec.model].roll,{once:true,fit:0.42,lock:0.36,restart:true});
   if(f.isPlayer)sfx.dodge();
   burst(f.pos,0xcbb088,8,1.6,1.2);
 }
@@ -1848,6 +1934,20 @@ function animateFighter(f,dt,t){
   f.turnVel=damp(f.turnVel,wrapAng(f.yaw-prevYaw)/Math.max(dt,0.001),8,dt);
   const speed=Math.hypot(f.vel.x,f.vel.z);
   const moving=speed>0.55&&!f.dead;
+  /* GLB animation: mixer + locomotion (event clips lock locomotion out) */
+  if(f.modelCtl)f.modelCtl.update(dt);
+  f.animLockT=Math.max(0,(f.animLockT||0)-dt);
+  if(!f.dead&&f.animLockT<=0&&f.modelCtl){
+    const c=MODEL_CLIPS[f.modelSpec.model];
+    let key,clip,spd=1;
+    if(f.y>0.03){key="air";clip=c.jump;spd=1.1;}
+    else if(moving&&speed>3.4){key="run";clip=c.run;spd=clamp(speed/5.6,0.75,1.45);}
+    else if(moving){key="walk";clip=c.walk;spd=clamp(speed/2.3,0.7,1.35);}
+    else{key="idle";clip=c.idle;} /* block also idles; holder lean sells it */
+    if(key!==f.animKey){f.animKey=key;playClip(f,clip,{speed:spd,fade:0.16});}
+    else if(f.modelCtl.inst&&f.modelCtl.inst.actions[clip])
+      f.modelCtl.inst.actions[clip].timeScale=spd;
+  }
   const runF=clamp(speed/6.5,0,1.25);
   if(moving)f.walkPh+=dt*(4.2+speed*1.55);
   const sinW=Math.sin(f.walkPh), cosW=Math.cos(f.walkPh);
@@ -1979,6 +2079,7 @@ function animateFighter(f,dt,t){
   if(m.hairTail){m.hairTail.rotation.x=damp(m.hairTail.rotation.x,
     0.15+speed*0.06+Math.sin(t*3+f.walkPh)*0.12,8,dt);
     m.hairTail.rotation.z=Math.sin(t*2.2+f.walkPh)*0.1;}
+  if(f.glbReady){bodyY*=0.55;bodyRX*=0.42;bodyRY*=0.38;bodyRZ*=0.55;} /* clip leads, body adds juice */
   m.body.position.y=damp(m.body.position.y,bodyY,20,dt);
   m.body.rotation.x=damp(m.body.rotation.x,bodyRX,f.atkT>0?26:14,dt);
   m.body.rotation.z=damp(m.body.rotation.z,bodyRZ,12,dt);
@@ -1989,11 +2090,26 @@ function animateFighter(f,dt,t){
   m.headG.rotation.y=damp(m.headG.rotation.y,f.dead?0:Math.sin(t*0.85+f.walkPh)*0.09,6,dt);
   m.headG.rotation.x=damp(m.headG.rotation.x,f.hurtT>0?-0.4:0.04,12,dt);
   if(m.torso.material.emissive)m.torso.material.emissive.setHex(f.flashT>0?0xff4422:0x000000);
+  if(f.glbHolder){ /* block crouch-lean / hurt recoil / dodge roll direction / hit flash */
+    const lean=f.dead?0:(f.block?0.16:(f.hurtT>0?-0.12:0));
+    f.glbHolder.rotation.x=damp(f.glbHolder.rotation.x,lean,14,dt);
+    f.glbHolder.rotation.y=angleDamp(f.glbHolder.rotation.y,
+      (f.dodgeT>0&&!f.dead)?(f.dodgeYawOff||0):0,18,dt);
+    f.glbHolder.position.y=damp(f.glbHolder.position.y,
+      (f.block&&!f.dead)?-0.07:0,14,dt);
+    const em=f.flashT>0?0x7a1a08:((f.block&&!f.dead)?0x0e2c55:0x000000);
+    if(f._em!==em){f._em=em;f.glbMats.forEach(mt=>mt.emissive.setHex(em));}
+  }
   if(f.dead){
     f.deathT+=dt;
-    const p=easeOutCubic(clamp(f.deathT*2.2,0,1));
-    m.body.rotation.x=lerp(m.body.rotation.x,-Math.PI/2+0.08,p);
-    m.body.position.y=lerp(m.body.position.y,0.32,p);
+    if(f.glbReady){ /* Death clip carries the fall; no procedural tip-over */
+      m.body.rotation.x=damp(m.body.rotation.x,0,10,dt);
+      m.body.position.y=damp(m.body.position.y,0,10,dt);
+    }else{
+      const p=easeOutCubic(clamp(f.deathT*2.2,0,1));
+      m.body.rotation.x=lerp(m.body.rotation.x,-Math.PI/2+0.08,p);
+      m.body.position.y=lerp(m.body.position.y,0.32,p);
+    }
     m.ring.material.opacity=Math.max(0,0.75-f.deathT*0.4);
     if(f.deathT>2.6)m.root.position.y=-(f.deathT-2.6)*0.55;
   }
@@ -2342,6 +2458,8 @@ window.__gameTest=function(){
       skillCd:player.skillCd.map(v=>+v.toFixed(2)),skills:(()=>{const k=skillsOf(player);return[k.s1.name,k.s2.name,k.ult.name];})()}:null,
     bots:fighters.filter(f=>!f.isPlayer).map(f=>({name:f.ch.name,hp:Math.round(f.hp),dead:f.dead})),
     fighters:fighters.length,chars:CHARS.map(c=>c.name),
+    models:fighters.map(f=>({name:f.ch.name,model:f.modelSpec?f.modelSpec.model:null,
+      ready:!!f.glbReady,clip:f.animClip})),
     quality:qMode+"/"+QUALITY[qLevel].name,muted,arenaR:ARENA_R,three:!!window.THREE,
     audio:{ctx:AC?AC.state:"none",music:musicMode,intensity:musicIntensity,
       notes:audioStats.notes,sfx:audioStats.sfx},
@@ -2351,7 +2469,8 @@ window.__gameTest=function(){
 };
 if(qs.get("qa"))window.__qa={get fighters(){return fighters},get player(){return player},startStory,advanceStory,
   get cpu(){return cpu},damage,tryAttack,trySpecial,trySkill,tryUltimate,tryJump,resolveAttack,
-  get projectiles(){return projectiles},SKILLS,skillsOf,startLadder,startVersus,startBattle,toMenu,
+  get projectiles(){return projectiles},SKILLS,skillsOf,startLadder,startVersus,startBattle,toMenu,tryDodge,
+  setTimeScale(v){timeScale=v;},
   setRoundFight(){roundState="fight";},setRoundState(v){roundState=v;}};
 requestAnimationFrame(frame);
 </script></body></html>

@@ -235,6 +235,9 @@
 
 <div id="fadeBlack"></div>
 <script src="../lib/three.min.js"></script>
+<script src="../lib/pop-model.js"></script>
+<script src="../lib/models/man.js"></script>
+<script src="../lib/models/goblin.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -638,6 +641,17 @@ function buildHero(){
           legL:LL.hip,legR:LR.hip,shinL:LL.shin,shinR:LR.shin,scarfTail,torsoG};
 }
 const hero=buildHero(); scene.add(hero.group);
+/* GLB hero (man.glb — has a Jump clip, woman.glb doesn't) over the procedural
+   rig, which stays as loading/failure fallback. Attached under hero.flip so
+   the double-jump flip carries the model; animateHero drives the clips.
+   Model faces +Z at rotation.y=0, same as the procedural hero/facing math. */
+hero.modelCtl=PopModel.attach(hero.flip,"../lib/models/man.glb",1.82,
+  inst=>{inst.tint(0x4a90ff,.30); /* blue lift: base model reads near-black */
+    inst.root.traverse(o=>{if(o.isMesh&&o.material.emissive)
+      o.material.emissive.setHex(0x232c42);});});
+function driveModel(ctl,clip,speed,once){if(!ctl)return;speed=speed||1;
+  if(ctl._clip!==clip){ctl._clip=clip;ctl.play(clip,{speed,once:!!once});}
+  else if(ctl.inst&&ctl.inst.actions[clip])ctl.inst.actions[clip].timeScale=speed;}
 
 /* ============================================================
    ENEMY — Grumbling blob
@@ -842,6 +856,11 @@ function loadLevel(idx){
   L.enemies.forEach((e,i)=>{
     const built=buildEnemy(enemyCols[i%enemyCols.length]);
     built.group.position.set(e.x,e.y,e.z); worldGroup.add(built.group);
+    /* goblin GLB over the blob rig (fallback), tinted to its accent colour */
+    built.modelCtl=PopModel.attach(built.group,"../lib/models/goblin.glb",1.05,
+      inst=>{inst.tint(enemyCols[i%enemyCols.length],.35);
+        inst.root.traverse(o=>{if(o.isMesh&&o.material.emissive)
+          o.material.emissive.setHex(0x1a140d);});});
     enemies.push(Object.assign(built,{spec:e,t:rng()*6.28,dir:1,alive:true,
       pos:new THREE.Vector3(e.x,e.y,e.z),squash:0}));
   });
@@ -1476,6 +1495,25 @@ function animateHero(dt,t){
   /* scarf flutter */
   hero.scarfTail.rotation.x=0.5+clamp(P.speed2d*0.09,0,0.85)+Math.sin(t*9)*0.16;
   hero.scarfTail.rotation.z=Math.sin(t*7.3)*0.22;
+  /* GLB hero clips (procedural pose above keeps running on hidden meshes) */
+  const ctl=hero.modelCtl;
+  if(ctl){
+    if(G.mode==="over")driveModel(ctl,"Man_Death",1,true);
+    else if(G.mode==="menu"||G.mode==="complete")driveModel(ctl,"Man_Idle",1);
+    else if(P.dashT>0)driveModel(ctl,"Man_Run",1.6);
+    else if(!P.grounded)driveModel(ctl,"Man_Jump",1);
+    else if(P.speed2d<0.6)driveModel(ctl,"Man_Idle",1);
+    else if(P.speed2d<3.2)driveModel(ctl,"Man_Walk",clamp(P.speed2d/2.4,0.6,1.4));
+    else driveModel(ctl,"Man_Run",clamp(P.speed2d/6.2,0.75,1.45));
+    if(ctl.holder){ /* squash/lean/bank the holder like the procedural body */
+      ctl.holder.scale.set(sqXZ,sq,sqXZ);
+      ctl.holder.rotation.x=P.dashT>0?0.5:
+        (!P.grounded?clamp(-P.vel.y*0.014,-0.15,0.3):amp*0.12);
+      ctl.holder.rotation.z=clamp(-P.turnSm*0.09,-0.28,0.28)*
+        (P.grounded?Math.max(amp,0.25):1);
+    }
+    ctl.update(dt);
+  }
   /* invulnerability blink */
   hero.group.visible=!(P.invuln>0&&G.mode==="playing"&&Math.floor(t*14)%2===0);
 }
@@ -1507,6 +1545,14 @@ function animateWorld(dt,t){
     en.bodyG.scale.set(1+hop*0.10,1-hop*0.13,1+hop*0.10);
     en.footL.position.z=0.05+Math.sin(t*7+en.spec.x)*0.17;
     en.footR.position.z=0.05-Math.sin(t*7+en.spec.x)*0.17;
+    /* goblin clips from patrol velocity (d(sin)/dt = cos*range*speed) */
+    if(en.modelCtl){
+      const v=Math.abs(Math.cos(en.t))*en.spec.range*en.spec.speed;
+      if(v<0.35)driveModel(en.modelCtl,"Idle",1);
+      else if(v>3.2)driveModel(en.modelCtl,"Run",clamp(v/4.2,0.8,1.4));
+      else driveModel(en.modelCtl,"Walk",clamp(v/1.9,0.7,1.6));
+      en.modelCtl.update(dt);
+    }
   });
   const waveFlag=f=>{
     const pos=f.flag.geometry.attributes.position;
@@ -1795,6 +1841,9 @@ window.__game={G,P,CAM,LEVELS,startLevel,goMenu,renderer,scene,camera,AudioSys,Q
     updateCamera(dt,elapsed);
   },
   get _enemies(){return enemies;},
+  models:()=>({hero:hero.modelCtl.ready,
+    enemies:enemies.map(e=>!!(e.modelCtl&&e.modelCtl.ready))}),
+  heroCtl:()=>hero.modelCtl,enemyCtls:()=>enemies.map(e=>e.modelCtl),
   get state(){return{mode:G.mode,level:G.level,lives:G.lives,score:G.score,
     crystals:G.crystalsGot,crystalsTotal:crystals.length,time:G.time,
     player:{x:+P.pos.x.toFixed(2),y:+P.pos.y.toFixed(2),z:+P.pos.z.toFixed(2)},

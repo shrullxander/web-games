@@ -322,6 +322,11 @@ text-align:center;box-shadow:0 6px 0 var(--ink);animation:popIn .6s var(--spring
 </div>
 
 <script src="../lib/three.min.js"></script>
+<script src="../lib/pop-model.js"></script>
+<script src="../lib/models/astronaut.js"></script>
+<script src="../lib/models/alien.js"></script>
+<script src="../lib/models/demon.js"></script>
+<script src="../lib/models/skeleton.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -337,6 +342,24 @@ var TAU=Math.PI*2;
 function angLerp(a,b,t){var d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return a+d*t}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var ARENA_R=26;
+
+/* ---------- GLB models (async; procedural meshes = fallback) ---------- */
+var modelCtls=[];
+function attachModel(rig,url,height,onReady,clip){
+  if(typeof PopModel==="undefined")return null;
+  var ctl=PopModel.attach(rig,url,height,onReady);
+  if(clip)ctl.play(clip);
+  modelCtls.push({ctl:ctl,rig:rig});
+  return ctl;
+}
+function updateModels(dt){
+  for(var i=modelCtls.length-1;i>=0;i--){
+    var m=modelCtls[i],p=m.rig;
+    while(p.parent)p=p.parent;
+    if(p!==scene){modelCtls.splice(i,1);continue;} /* entity removed */
+    m.ctl.update(dt);
+  }
+}
 
 /* ---------------- renderer / scene ---------------- */
 var renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
@@ -577,23 +600,32 @@ function buildShip(){
       emissive:0x0369a1,emissiveIntensity:.45,transparent:true,opacity:.55}));
   canopy.scale.set(.85,.62,1.5);canopy.position.set(0,.34,.18);g.add(canopy);
 
-  /* pilot character inside canopy: suit, helmet, visible face, arms */
+  /* pilot character: procedural fallback in its own rig; GLB replaces it */
+  var pilotRig=new THREE.Group();g.add(pilotRig);
   var suitM=new THREE.MeshStandardMaterial({color:0x7c3aed,roughness:.85});
   var skinM=new THREE.MeshStandardMaterial({color:0xc98a5e,roughness:.7});
   var torsoP=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.34,5,12),suitM);
-  torsoP.position.set(0,.28,.05);torsoP.scale.set(1.15,1,.8);g.add(torsoP);
+  torsoP.position.set(0,.28,.05);torsoP.scale.set(1.15,1,.8);pilotRig.add(torsoP);
   var headP=new THREE.Mesh(new THREE.SphereGeometry(.23,18,14),skinM);
-  headP.position.set(0,.72,.08);headP.scale.set(.9,1.12,.96);g.add(headP);
+  headP.position.set(0,.72,.08);headP.scale.set(.9,1.12,.96);pilotRig.add(headP);
   var helmP=new THREE.Mesh(new THREE.SphereGeometry(.27,18,13,0,Math.PI*2,0,Math.PI*.6),
     new THREE.MeshStandardMaterial({color:0xf3f4ff,roughness:.3,metalness:.4}));
-  helmP.position.set(0,.77,.05);g.add(helmP);
+  helmP.position.set(0,.77,.05);pilotRig.add(helmP);
   var visorP=new THREE.Mesh(new THREE.BoxGeometry(.36,.15,.05),
     new THREE.MeshStandardMaterial({color:0x0a1428,roughness:.1,metalness:.7}));
-  visorP.position.set(0,.72,.29);g.add(visorP);
+  visorP.position.set(0,.72,.29);pilotRig.add(visorP);
   [-.075,.075].forEach(function(dx){var eye=new THREE.Mesh(new THREE.SphereGeometry(.032,10,8),
-    new THREE.MeshBasicMaterial({color:0xffffff}));eye.position.set(dx,.70,.325);g.add(eye);});
+    new THREE.MeshBasicMaterial({color:0xffffff}));eye.position.set(dx,.70,.325);pilotRig.add(eye);});
   [-1,1].forEach(function(sd){var armP=new THREE.Mesh(new THREE.CapsuleGeometry(.08,.34,5,10),suitM);
-    armP.position.set(sd*.30,.36,.28);armP.rotation.x=-1.1;armP.rotation.z=sd*.3;g.add(armP);});
+    armP.position.set(sd*.30,.36,.28);armP.rotation.x=-1.1;armP.rotation.z=sd*.3;pilotRig.add(armP);});
+  /* GLB pilot in the canopy: legs sunk into the hull, head above canopy line */
+  attachModel(pilotRig,"../lib/models/astronaut.glb",1.25,function(inst,holder){
+    holder.position.set(0,-.38,-.10);
+    holder.rotation.x=.3;
+    inst.tint(0x7c3aed,.15);
+    inst.root.traverse(function(o){if(o.isMesh){o.castShadow=false;o.receiveShadow=false;
+      if(o.material&&o.material.emissive)o.material.emissive=new THREE.Color(0x7c3aed).multiplyScalar(.4);}});
+  },"Idle");
   [-1,1].forEach(function(s){
     var wing=new THREE.Mesh(new THREE.BoxGeometry(1.55,.13,1.05),accentMat);
     wing.position.set(s*1.02,-.02,-.72);wing.rotation.z=s*-.16;wing.rotation.y=s*.38;
@@ -877,6 +909,17 @@ var ETYPES={
   shooter:{hp:4,speed:4.2,r:.88,score:250,dmg:12,color:0xc084fc,scale:1.02},
   brute:{hp:42,speed:2.5,r:1.85,score:1000,dmg:26,color:0xff6b4a,scale:2.1}
 };
+/* GLB per enemy type: model, chase clip, death clip, world height, tint amt.
+   Procedural mesh stays as fallback until the model lands. */
+var EMODELS={
+  chaser:  {model:"alien",   run:"Alien_Run",       death:"Alien_Death",    h:1.9,tint:.22},
+  weaver:  {model:"skeleton",run:"Skeleton_Running",death:"Skeleton_Death", h:1.8,tint:.35},
+  splitter:{model:"demon",   run:"Run",             death:"Death",          h:2.2,tint:.3},
+  mini:    {model:"alien",   run:"Alien_Run",       death:"Alien_Death",    h:1.1,tint:.3},
+  shooter: {model:"skeleton",run:"Skeleton_Running",death:"Skeleton_Death", h:2.0,tint:.4},
+  brute:   {model:"demon",   run:"Run",             death:"Death",          h:3.6,tint:.3}
+};
+var corpses=[]; /* dead enemies playing their Death clip before removal */
 function buildEnemyMesh(type){
   var def=ETYPES[type],g=new THREE.Group();
   var mat=new THREE.MeshStandardMaterial({color:def.color,roughness:.38,metalness:.35,
@@ -973,7 +1016,23 @@ function spawnEnemy(type,x,z){
   var e={id:enemyIdSeq++,type:type,mesh:mesh,def:def,
     hp:def.hp*hpScale,maxHp:def.hp*hpScale,
     vx:0,vz:0,r:def.r*def.scale,t:rand(0,TAU),flash:0,
-    spawnT:.55,shootT:rand(1.2,2.4),dead:false,wob:rand(.8,1.25)};
+    spawnT:.55,shootT:rand(1.2,2.4),dead:false,wob:rand(.8,1.25),ctl:null};
+  /* GLB body replaces the procedural one (glow sprite keeps type color).
+     Mesh group floats at y=1.15 and is scaled by def.scale, so fit the
+     height in local units and drop the holder so feet land near ground. */
+  var em=EMODELS[type];
+  /* perf guard: at most 16 GLB enemies alive at once (wave cap is 28);
+     extra spawns keep the procedural body */
+  var glbAlive=corpses.length;
+  enemies.forEach(function(o){if(o.ctl)glbAlive++});
+  if(em&&glbAlive<16){
+    e.deathClip=em.death;
+    e.ctl=attachModel(mesh,"../lib/models/"+em.model+".glb",em.h/def.scale,
+      function(inst,holder){
+        holder.position.y=-1.10/def.scale;
+        inst.tint(def.color,em.tint);
+      },em.run);
+  }
   enemies.push(e);
   shockwave(x,z,def.color,2.6,.55);
   burst(x,1.15,z,10,def.color,4,.5,3);
@@ -1093,6 +1152,7 @@ function banner(big,small){
 }
 function clearEntities(){
   enemies.forEach(function(e){scene.remove(e.mesh)});enemies=[];
+  corpses.forEach(function(c){scene.remove(c.mesh)});corpses=[];
   bullets.forEach(function(b){b.active=false;b.mesh.visible=false});
   orbs.forEach(function(o){o.active=false;o.mesh.visible=false});
   pickups.forEach(function(p){scene.remove(p.mesh)});pickups=[];
@@ -1319,7 +1379,11 @@ function damageEnemy(e,dmg,fromBomb){
   shockwave(ex,ez,e.def.color,e.type==="brute"?7:3.2,.5);
   sfx.boom(e.type==="brute");
   if(e.type==="brute")shake=Math.max(shake,.55);
-  scene.remove(e.mesh);
+  if(e.ctl&&e.ctl.ready&&e.deathClip){
+    /* play the Death clip on the corpse, then remove it */
+    e.ctl.play(e.deathClip,{once:true});
+    corpses.push({mesh:e.mesh,t:.95});
+  }else scene.remove(e.mesh);
   if(e.type==="splitter"){
     for(var i=0;i<3;i++){
       var a=rand(0,TAU);
@@ -1761,6 +1825,11 @@ function animate(now){
     updatePickups(dt);
     reticle.visible=false;
   }
+  for(var ci=corpses.length-1;ci>=0;ci--){
+    corpses[ci].t-=dt;
+    if(corpses[ci].t<=0){scene.remove(corpses[ci].mesh);corpses.splice(ci,1)}
+  }
+  updateModels(dt);
   updateParticles(dt);
   updateRings(dt);
   updateAmbient(dt);

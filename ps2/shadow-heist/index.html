@@ -234,10 +234,14 @@ box-shadow:0 30px 70px rgba(0,0,0,.7);animation:cardIn .55s var(--spring) both}
 
 <div id="fade"></div>
 <script src="../lib/three.min.js"></script>
+<script src="../lib/pop-model.js"></script>
+<script src="../lib/models/man.js"></script>
+<script src="../lib/models/swat.js"></script>
 <script>
 "use strict";
 /* SHADOW HEIST — POP! Arcade game #7. Third-person museum stealth.
-   Original procedural art + WebAudio. Three.js vendored at ../lib. */
+   GLB characters (CC0, ../lib/models) over procedural fallback rigs +
+   WebAudio. Three.js vendored at ../lib. */
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
 const angLerp=(a,b,t)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return a+d*t};
@@ -562,7 +566,10 @@ function fabricMat(base,weave,stitch,rough){return new THREE.MeshStandardMateria
 function buildHumanBase(o){
  /* o: {hipsY, skin, hair, top, top2, pants, shoe, bulk} -> rig + helpers */
  const g=new THREE.Group(),bulk=o.bulk||1;
- const hips=new THREE.Group();hips.position.y=o.hipsY;g.add(hips);
+ /* proc holds only the procedural body: PopModel.attach(proc) hides it once
+    the GLB loads, while torch/marker on g stay visible either way */
+ const proc=new THREE.Group();g.add(proc);
+ const hips=new THREE.Group();hips.position.y=o.hipsY;proc.add(hips);
  const body=new THREE.Group();body.position.y=.08;hips.add(body);
  const {cap3,sph}=humanParts({body});
  sph(.205*bulk,o.pants,0,-.02,0,hips,1.18,.82,.92);               /* pelvis */
@@ -622,7 +629,7 @@ function buildHumanBase(o){
   return {hip,kn};
  }
  const aL=arm(-1),aR=arm(1),lL=leg(-1),lR=leg(1);
- return {g,hips,torso:body,headG,aL,aR,lL,lR,cap3,sph};
+ return {g,proc,hips,torso:body,headG,aL,aR,lL,lR,cap3,sph};
 }
 function buildThief(){
  const cloth=fabricMat('#33415e','#26324a','#7ef0c9',.9);
@@ -714,8 +721,10 @@ function buildGuard(){
  box(.30,.12,.03,uni,0,.36,-.205,body); /* back name plate */
  /* moustache */
  box(.11,.028,.03,hair,0,-.105,.165,r.headG);
- /* flashlight in right hand */
- const torch=new THREE.Group();torch.position.set(0,-.14,.04);torch.rotation.x=1.48;r.aR.hand.add(torch); /* compensate arm-aim so beam goes forward+down, never up */
+ /* flashlight: fixed to the rig root (NOT the procedural hand, which the
+    GLB swap hides) at right-hand height, beam forward + slightly down so it
+    stays in sync with canSee()'s yaw/range/FOV */
+ const torch=new THREE.Group();torch.position.set(.30,1.15,.45);torch.rotation.x=.15;r.g.add(torch);
  const tbody=cyl(.035,.046,.18,new THREE.MeshStandardMaterial({color:0x22262e,metalness:.65,roughness:.38}),0,0,0,torch,12);
  tbody.rotation.x=Math.PI/2;
  const lens=new THREE.Mesh(new THREE.CircleGeometry(.043,14),new THREE.MeshBasicMaterial({color:0xfff3cf}));
@@ -760,6 +769,33 @@ function poseWalk(c,phase,amp,crouch,armAim){
  c.headG.rotation.x=-crouch*.34+Math.abs(Math.cos(phase))*amp*.10;c.headG.rotation.y=Math.sin(phase)*amp*.12;
 }
 
+/* ---------------- GLB models (PopModel, ../lib) ----------------
+   Thief = man.glb tinted dark blue, guards = swat.glb. Procedural rigs stay
+   as the loading/failure fallback; poseWalk keeps running on the hidden
+   meshes (harmless) while the model clips carry the visible motion.
+   Models face +Z at rotation.y=0, same as the procedural rigs/yaw math. */
+function driveModel(ctl,clip,speed,once){if(!ctl)return;speed=speed||1;
+ if(ctl._clip!==clip){ctl._clip=clip;ctl.play(clip,{speed,once:!!once});}
+ else if(ctl.inst&&ctl.inst.actions[clip])ctl.inst.actions[clip].timeScale=speed;}
+function syncPlayerModel(dt){const ctl=playerRig.modelCtl;if(!ctl)return;
+ if(G.mode==="caught")driveModel(ctl,"Man_Death",1,true);
+ else if(G.mode==="menu"||G.mode==="end"||player.speedNow<.25)
+  driveModel(ctl,"Man_Idle",1);
+ else if(player.speedNow<4.2)
+  driveModel(ctl,"Man_Walk",clamp(player.speedNow/2.6,.55,1.45));
+ else driveModel(ctl,"Man_Run",clamp(player.speedNow/4.6,.9,1.35));
+ /* no crouch clip on man.glb: squash + lean the holder, feet stay planted */
+ if(ctl.holder){const c=(G.mode==="menu"||G.mode==="end")?.82:player.crouch;
+  ctl.holder.scale.y=1-c*.30;ctl.holder.rotation.x=c*.34;
+  ctl.holder.position.y=c*.05;}
+ ctl.update(dt);}
+function syncGuardModel(g,dt){const ctl=g.rig.modelCtl;if(!ctl)return;
+ if(G.mode==="menu"||G.mode==="end"||!g.moving)
+  driveModel(ctl,"Idle_Gun_Pointing",1); /* aim pose matches the torch */
+ else if(g.moving>2.5)driveModel(ctl,"Run",clamp(g.moving/3.4,.85,1.2));
+ else driveModel(ctl,"Walk",clamp(g.moving/1.7,.8,1.6));
+ ctl.update(dt);}
+
 /* ---------------- missions & state ---------------- */
 const MISSIONS=[
  {name:"Mission 1 · First Night",gem:"Emerald of Avaris",gemColor:0x0be06e,emoji:"💚",
@@ -788,6 +824,9 @@ try{const s=JSON.parse(localStorage.getItem("shadowHeistSave"));if(s&&s.unlocked
 function persist(){try{localStorage.setItem("shadowHeistSave",JSON.stringify(save));}catch(e){}}
 
 const playerRig=buildThief();scene.add(playerRig.g);
+playerRig.modelCtl=PopModel.attach(playerRig.proc,"../lib/models/man.glb",1.78,
+ inst=>{inst.tint(0x2a4478,.30); /* dark-blue thief, lifted so he reads in the hall */
+  inst.root.traverse(o=>{if(o.isMesh&&o.material.emissive)o.material.emissive.setHex(0x10182a);});});
 const playerLight=new THREE.PointLight(0xffe0b3,.85,7.5,1.6);scene.add(playerLight);
 const player={pos:new THREE.Vector3(0,0,10.6),yaw:Math.PI,phase:0,crouch:0,crouching:false,
  speedNow:0,stepAcc:0,hasGem:false};
@@ -808,6 +847,9 @@ function spawnMission(idx){
  gemLight.color.setHex(m.gemColor);
  LASER.on=true;LASER.t=m.laserOn;laserGroup.visible=true;
  m.guards.forEach(cfg=>{const rig=buildGuard();scene.add(rig.g);
+  rig.modelCtl=PopModel.attach(rig.proc,"../lib/models/swat.glb",1.84,
+   inst=>inst.root.traverse(o=>{if(o.isMesh&&o.material.emissive)
+    o.material.emissive.setHex(0x0d1420);})); /* swat black: slight lift vs dark hall */
   const [sx,sz]=cfg.route[0];
   guards.push({rig,pos:new THREE.Vector3(sx,0,sz),yaw:0,route:cfg.route,wp:1,speed:cfg.speed,
    state:"patrol",wait:0,phase:Math.random()*7,see:0,loseT:0,target:null,scanT:0,stuckT:0,lastX:sx,lastZ:sz});});
@@ -1192,6 +1234,9 @@ function frame(now){requestAnimationFrame(frame);
   camera.position.lerp(desired,1-Math.pow(.0005,dt));
   camera.lookAt(player.pos.x,1.55,player.pos.z);
  }
+ /* GLB animation (frozen while paused, like the rest of the sim) */
+ const adt=G.mode==="pause"?0:dt;
+ syncPlayerModel(adt);guards.forEach(g=>syncGuardModel(g,adt));
  renderer.render(scene,camera);}
 /* boot */
 spawnMission(0);buildMenu();showPanel("menu");
@@ -1203,7 +1248,10 @@ window.__SH={G,player,guards:()=>guards,start:i=>startMission(i),menu:toMenu,
  steal:stealGem,coin:throwCoin,smoke:dropSmoke,crouch:toggleCrouch,
  teleport:(x,z)=>{player.pos.set(x,0,z);},
  setAlert:v=>{G.alert=v;},laser:()=>LASER,finish:finishMission,
- canSee,cameras:()=>cameras3d,state:()=>({mode:G.mode,mission:G.mission,alert:Math.round(G.alert),maxAlert:Math.round(G.maxAlert),
+ canSee,cameras:()=>cameras3d,
+ models:()=>({player:playerRig.modelCtl.ready,guards:guards.map(g=>g.rig.modelCtl.ready)}),
+ playerCtl:()=>playerRig.modelCtl,guardCtls:()=>guards.map(g=>g.rig.modelCtl),
+ state:()=>({mode:G.mode,mission:G.mission,alert:Math.round(G.alert),maxAlert:Math.round(G.maxAlert),
   hasGem:player.hasGem,x:+player.pos.x.toFixed(2),z:+player.pos.z.toFixed(2),
   guards:guards.map(g=>g.state),coins:G.coins,smokes:G.smokes,time:+G.time.toFixed(1),score:G.score})};
 if(location.search.includes("autotest")){
