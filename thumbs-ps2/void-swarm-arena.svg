@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="VOID SWARM ARENA — twin-stick shooter">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1065"/><stop offset=".55" stop-color="#170a3d"/><stop offset="1" stop-color="#07031a"/></linearGradient>
+<radialGradient id="neb1" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".55"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient>
+<radialGradient id="neb2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff4d8d" stop-opacity=".45"/><stop offset="1" stop-color="#ff4d8d" stop-opacity="0"/></radialGradient>
+<radialGradient id="floor" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3b1d8f"/><stop offset=".7" stop-color="#24105e"/><stop offset="1" stop-color="#170a42"/></radialGradient>
+<linearGradient id="title1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c084fc"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+<linearGradient id="title2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#67e8f9"/><stop offset="1" stop-color="#0369a1"/></linearGradient>
+</defs>
+<rect width="1280" height="640" fill="url(#bg)"/>
+<ellipse cx="240" cy="120" rx="420" ry="240" fill="url(#neb1)"/>
+<ellipse cx="1060" cy="500" rx="430" ry="250" fill="url(#neb2)"/>
+<g fill="#ffffff"><circle cx="90" cy="80" r="3"/><circle cx="300" cy="50" r="2.4"/><circle cx="520" cy="90" r="3"/><circle cx="760" cy="46" r="2.2"/><circle cx="980" cy="84" r="3"/><circle cx="1180" cy="60" r="2.4"/><circle cx="150" cy="210" r="2.2"/><circle cx="1130" cy="200" r="2.6"/><circle cx="660" cy="140" r="2"/><circle cx="420" cy="160" r="2.2"/></g>
+<ellipse cx="640" cy="470" rx="470" ry="150" fill="url(#floor)" stroke="#ff4d8d" stroke-width="5"/>
+<ellipse cx="640" cy="470" rx="370" ry="112" fill="none" stroke="#67e8f9" stroke-opacity=".4" stroke-width="3"/>
+<ellipse cx="640" cy="470" rx="255" ry="74" fill="none" stroke="#c084fc" stroke-opacity=".45" stroke-width="3"/>
+<ellipse cx="640" cy="470" rx="130" ry="38" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="3"/>
+<g stroke="#a5f3fc" stroke-width="7" stroke-linecap="round" opacity=".95">
+<line x1="668" y1="392" x2="790" y2="330"/><line x1="612" y1="392" x2="500" y2="322"/><line x1="640" y1="382" x2="648" y2="262"/>
+</g>
+<g>
+<polygon points="640,330 588,448 640,414 692,448" fill="#f3f4ff" stroke="#160a33" stroke-width="5" stroke-linejoin="round"/>
+<polygon points="592,420 520,478 606,458" fill="#7c3aed" stroke="#160a33" stroke-width="5" stroke-linejoin="round"/>
+<polygon points="688,420 760,478 674,458" fill="#7c3aed" stroke="#160a33" stroke-width="5" stroke-linejoin="round"/>
+<ellipse cx="640" cy="398" rx="17" ry="30" fill="#0ea5e9" stroke="#160a33" stroke-width="4"/>
+<circle cx="640" cy="452" r="17" fill="#22d3ee" opacity=".9"/>
+</g>
+<g stroke="#160a33" stroke-width="5" stroke-linejoin="round">
+<polygon points="806,286 848,330 806,374 764,330" fill="#ff4d8d"/>
+<polygon points="486,278 524,318 486,358 448,318" fill="#a3e635"/>
+<polygon points="656,206 692,244 656,282 620,244" fill="#fbbf24"/>
+<polygon points="934,392 968,428 934,464 900,428" fill="#c084fc"/>
+<polygon points="348,398 380,432 348,466 316,432" fill="#ff6b4a"/>
+</g>
+<g fill="#ffffff"><circle cx="806" cy="330" r="11"/><circle cx="486" cy="318" r="10"/><circle cx="656" cy="244" r="10"/><circle cx="934" cy="428" r="9"/><circle cx="348" cy="432" r="9"/></g>
+<g fill="#160a33"><circle cx="806" cy="330" r="5"/><circle cx="486" cy="318" r="4.5"/><circle cx="656" cy="244" r="4.5"/><circle cx="934" cy="428" r="4"/><circle cx="348" cy="432" r="4"/></g>
+<text x="644" y="143" text-anchor="middle" font-family="'Arial Rounded MT Bold','Helvetica Rounded',Verdana,sans-serif" font-weight="900" font-size="98" fill="#160a33">VOID SWARM</text>
+<text x="640" y="138" text-anchor="middle" font-family="'Arial Rounded MT Bold','Helvetica Rounded',Verdana,sans-serif" font-weight="900" font-size="98" fill="url(#title1)">VOID SWARM</text>
+<rect x="470" y="168" width="340" height="46" rx="23" fill="#ff4d8d" stroke="#ffffff" stroke-width="4"/>
+<text x="640" y="201" text-anchor="middle" font-family="'Arial Rounded MT Bold','Helvetica Rounded',Verdana,sans-serif" font-weight="900" letter-spacing="14" font-size="27" fill="#ffffff">ARENA</text>
+<text x="640" y="592" text-anchor="middle" font-family="Verdana,sans-serif" font-weight="bold" letter-spacing="8" font-size="27" fill="#fde68a">TWIN-STICK SHOOTER · POP! ARCADE</text>
+</svg>

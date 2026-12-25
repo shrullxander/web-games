@@ -167,7 +167,7 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:none;overscroll-be
   <div class="panel" id="panelChars"><h2>— SELECT GLADIATOR —</h2><div class="chars" id="charCards"></div></div>
   <div class="panel" id="panelHow"><h2>— HOW TO PLAY —</h2><div class="how">
     <b>ARCADE</b>: climb the 5-stage ladder and dethrone the Champion. <b>VERSUS CPU</b>: 1v1, best of 3 rounds. <b>BATTLE WAVES</b>: bonus survival.<br>
-    <b>W A S D</b> / <b>Arrows</b> move &nbsp; <b>Mouse drag</b> orbit camera &nbsp; <b>J</b> / <b>Click</b> light attack<br>
+    <b>A / D</b> move &nbsp; <b>W / S</b> sidestep &nbsp; <b>J</b> / <b>Click</b> light attack<br>
     <b>K</b> heavy attack &nbsp; <b>Space</b> dodge dash &nbsp; <b>Shift</b> / <b>Right-click</b> block<br>
     <b>L</b> SPECIAL when the blue meter is full — a shockwave that launches everyone!<br>
     <b>P</b> pause &nbsp; <b>M</b> mute &nbsp; Touch: left stick + ATK / HEAVY / DODGE / SPECIAL buttons.
@@ -277,7 +277,7 @@ function applyQuality(){
   $("btnQual").textContent="Q:"+(qMode==="AUTO"?"AUTO·"+q.name:q.name);
 }
 const M=(c,r,m)=>new THREE.MeshStandardMaterial({color:c,roughness:r===undefined?0.85:r,metalness:m||0});
-const flames=[], banners=[];
+const flames=[], banners=[], southPillars=[]; /* +Z pillars: hidden when the Tekken camera dollies past them */
 function buildArena(){
   const g=new THREE.Group();
   const floor=new THREE.Mesh(new THREE.CircleGeometry(ARENA_R+0.6,56),M(0xc9a05e,1));
@@ -308,6 +308,7 @@ function buildArena(){
     pil.position.set(px,3.8,pz); pil.castShadow=true; g.add(pil);
     const cap=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.5,1.5),darkMat);
     cap.position.set(px,7.85,pz); cap.rotation.y=-a; g.add(cap);
+    if(pz>ARENA_R*0.55)southPillars.push(pil,cap);
     if(i%2===0){
       const bowl=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.18,0.4,10),M(0x3a2c1c,0.6,0.5));
       bowl.position.set(Math.cos(a)*(ARENA_R-0.15),2.9,Math.sin(a)*(ARENA_R-0.15)); g.add(bowl);
@@ -324,6 +325,7 @@ function buildArena(){
       const crest=new THREE.Mesh(new THREE.CircleGeometry(0.42,6),new THREE.MeshBasicMaterial({color:0xffd76a,side:THREE.DoubleSide}));
       crest.position.copy(ban.position); crest.rotation.copy(ban.rotation);
       crest.translateZ(0.02); crest.position.y+=0.7; g.add(crest);
+      if(ban.position.z>ARENA_R*0.55)southPillars.push(ban,crest);
     }
   }
   for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;
@@ -1041,6 +1043,7 @@ addEventListener("pointermove",e=>{
   if(!dragging)return;
   const dx=e.clientX-lastPX,dy=e.clientY-lastPY; lastPX=e.clientX;lastPY=e.clientY;
   dragMoved+=Math.abs(dx)+Math.abs(dy);
+  if(mode!=="wave")return; /* versus/ladder: Tekken side camera is locked */
   camYaw-=dx*0.0052;
   camPitch=clamp(camPitch+dy*0.004,0.08,1.15);
 });
@@ -1070,8 +1073,8 @@ canvas.addEventListener("touchstart",e=>{
 },{passive:true});
 canvas.addEventListener("touchmove",e=>{
   for(const t of e.changedTouches)if(t.identifier===camTouchId){
-    camYaw-=(t.clientX-camTX)*0.006;
-    camPitch=clamp(camPitch+(t.clientY-camTY)*0.005,0.08,1.15);
+    if(mode==="wave"){camYaw-=(t.clientX-camTX)*0.006;
+    camPitch=clamp(camPitch+(t.clientY-camTY)*0.005,0.08,1.15);}
     camTX=t.clientX;camTY=t.clientY;}
 },{passive:true});
 const camEnd=e=>{for(const t of e.changedTouches)if(t.identifier===camTouchId)camTouchId=null;};
@@ -1380,24 +1383,40 @@ function frame(now){
         a.pos.x-=dx/d*push;a.pos.z-=dz/d*push;
         b.pos.x+=dx/d*push;b.pos.z+=dz/d*push;}}
     fighters.forEach(f=>{const dc=Math.hypot(f.pos.x,f.pos.z);
-      if(dc>ARENA_R){f.pos.x*=ARENA_R/dc;f.pos.z*=ARENA_R/dc;}});
+      if(dc>ARENA_R){f.pos.x*=ARENA_R/dc;f.pos.z*=ARENA_R/dc;}
+      /* versus/ladder is a Tekken stage: sidestep depth is bounded so the
+         locked side camera always frames both fighters */
+      if(mode!=="wave")f.pos.z=clamp(f.pos.z,-6.5,6.5);});
     /* camera: damped position + damped look point with velocity lookahead;
        shake is a render offset only, never accumulated into the rig */
     let lookX=0,lookY=1.9,lookZ=0;
+    /* portrait phones get a wider FOV instead of a far-away camera, so the
+       camera stays inside the arena and both fighters stay framed */
+    const baseFov=camera.aspect>=1.2?58:clamp(58*Math.sqrt(1.2/camera.aspect),58,84);
     if(player&&mode!=="wave"&&cpu){
+      /* TEKKEN CAMERA: locked side-on view from +Z, perpendicular to the
+         fight. Never orbits, never swings. It only (a) tracks the midpoint
+         between the fighters with damping and (b) dollies in/out with their
+         separation so BOTH fighters always stay fully in frame. */
       const mx=(player.pos.x+cpu.pos.x)/2, mz=(player.pos.z+cpu.pos.z)/2;
-      const sep=Math.hypot(cpu.pos.x-player.pos.x,cpu.pos.z-player.pos.z);
-      const axis=Math.atan2(cpu.pos.x-player.pos.x,cpu.pos.z-player.pos.z);
-      let target=axis+Math.PI/2+Math.sin(t*0.14)*0.38;
-      if(Math.abs(wrapAng(target+Math.PI-camSide))<Math.abs(wrapAng(target-camSide)))target+=Math.PI;
-      camSide+=wrapAng(target-camSide)*dampF(2.2,dt);
-      const dist=clamp(8.2+sep*0.8,9.2,15.5)*clamp(1.12/camera.aspect,1,1.85); /* portrait: pull back */
-      camPos.x=damp(camPos.x,mx+Math.sin(camSide)*dist,4.2,dt);
-      camPos.y=damp(camPos.y,3.4+sep*0.14,4.2,dt);
-      camPos.z=damp(camPos.z,mz+Math.cos(camSide)*dist,4.2,dt);
-      camYaw=Math.atan2(camPos.x-mx,camPos.z-mz);
-      lookX=mx+(player.vel.x+cpu.vel.x)*0.06; lookZ=mz+(player.vel.z+cpu.vel.z)*0.06; lookY=1.85;
+      const dx=Math.abs(cpu.pos.x-player.pos.x), dz=Math.abs(cpu.pos.z-player.pos.z);
+      const sep=Math.hypot(dx,dz);
+      /* distance needed so the horizontal span (plus body margin) fits the
+         frustum at this aspect — portrait phones pull back automatically */
+      const halfFovTan=Math.tan(baseFov*Math.PI/360);
+      const fitX=(dx/2+2.1)/(halfFovTan*camera.aspect);
+      const fitY=2.6/halfFovTan; /* fighter height + ground/headroom */
+      const dist=clamp(Math.max(8.8+sep*0.42,fitX,fitY)+dz*0.3,9,camera.aspect<1?19.5:16.8);
+      camYaw=0; camSide=0; /* fixed side: A/D = screen left/right, W = away */
+      camPos.x=damp(camPos.x,mx,5,dt);
+      camPos.z=damp(camPos.z,mz+dist,3.2,dt); /* slower dolly: no pumping */
+      /* if the dolly takes the camera past the arena wall, rise to see over it */
+      const overWall=Math.max(0,camPos.z-(ARENA_R+0.6));
+      camPos.y=damp(camPos.y,clamp(3.1+sep*0.07,3.1,4.4)+overWall*0.45,3.5,dt);
+      southPillars.forEach(p=>p.visible=camPos.z<ARENA_R-0.5);
+      lookX=mx; lookZ=mz; lookY=1.75;
     }else if(player){
+      southPillars.forEach(p=>p.visible=true);
       const dist=11.5*clamp(1.05/camera.aspect,1,1.7);
       camPos.x=damp(camPos.x,player.pos.x+Math.sin(camYaw)*Math.cos(camPitch)*dist,5.5,dt);
       camPos.y=damp(camPos.y,2.1+Math.sin(camPitch)*dist,5.5,dt);
@@ -1414,7 +1433,7 @@ function frame(now){
     camera.lookAt(camLook);
     /* FOV kick on heavy impacts, eased back */
     fovKick=damp(fovKick,0,7,rawDt);
-    const targetFov=58+fovKick;
+    const targetFov=baseFov+fovKick;
     if(Math.abs(camera.fov-targetFov)>0.02){camera.fov=targetFov;camera.updateProjectionMatrix();}
     if(state==="play"&&player&&!player.dead)
       player.meter=clamp(player.meter+dt*1.1,0,100);
@@ -1424,7 +1443,7 @@ function frame(now){
 }
 applyQuality(); resize(); toMenu();
 const qs=new URLSearchParams(location.search);
-if(qs.get("qa")==="low"){qMode="MANUAL";qLevel=0;applyQuality();renderer.setPixelRatio(0.6);}
+if(qs.get("qa")==="low"){qMode="MANUAL";qLevel=0;applyQuality();renderer.setPixelRatio(0.6);resize();}
 if(qs.get("qa"))timeScale=3; /* QA only: headless fps is far below real devices */
 const shot=qs.get("shot"), autoMode=qs.get("auto");
 if(shot==="play"||autoMode==="1"||autoMode==="wave")startBattle();

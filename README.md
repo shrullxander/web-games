@@ -1,6 +1,6 @@
 # Pop Arcade — Web Games
 
-**5 console-class 3D browser games** on the road to 100. Free, no install, no
+**6 console-class 3D browser games** on the road to 100. Free, no install, no
 sign-up, no ads. Every game is a full 3D world with animated menus, music,
 particles, a polished HUD, and keyboard + touch controls.
 
@@ -15,6 +15,7 @@ particles, a polished HUD, and keyboard + touch controls.
 | [Sky Island Adventure](ps2/sky-island-adventure/) | 3D Platformer | Leap between floating islands. Earn 3 stars: finish, collect 70% of crystals, beat par time. |
 | [Dragon Valley](ps2/dragon-valley/) | Action Adventure | Four chapters of quests and combat to wake the valley's guardian dragon. |
 | [Turbo Soccer Arena](ps2/turbo-soccer-arena/) | Sports | Fast, physical arena soccer under the floodlights. Sprint, tackle, shoot. |
+| [Void Swarm Arena](ps2/void-swarm-arena/) | Twin-Stick Shooter | Hold the void arena against endless swarm waves. Dash, bomb, upgrade between waves. |
 
 ## How to play
 
@@ -38,7 +39,7 @@ on, every new game must clear the quality bar before it earns a slot:
 - A different genre/mechanism from the previous games
 - Headless QA: 0 console errors before shipping
 
-Progress: **5 / 100 arcade games (5%)**. One new arcade game at a time, each in a
+Progress: **6 / 100 arcade games (6%)**. One new arcade game at a time, each in a
 different genre. Trust the process.
 
 ## Tech
