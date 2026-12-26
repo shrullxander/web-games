@@ -1,7 +1,7 @@
 # POP! ARCADE
 
 A browser game portal. Fighting, racing, platforming, adventure, soccer,
-twin-stick shooting and stealth — every game is a complete little world with
+twin-stick shooting, stealth and café management — every game is a complete little world with
 animated menus, original music and sound, particles, a polished HUD, and
 controls for keyboard, mouse, gamepad and touch.
 
@@ -18,6 +18,7 @@ controls for keyboard, mouse, gamepad and touch.
 | [Turbo Soccer Arena](ps2/turbo-soccer-arena/) | Sports | Fast, physical arena soccer under the floodlights. Sprint, tackle, shoot. |
 | [Void Swarm Arena](ps2/void-swarm-arena/) | Shooter | Hold the void arena against endless swarm waves. Dash, bomb, upgrade between waves. |
 | [Shadow Heist](ps2/shadow-heist/) | Stealth | Slip through a moonlit museum, dodge flashlight cones and lasers, lift the Emerald of Avaris. |
+| [Cosmic Café Tycoon](ps2/cosmic-cafe-tycoon/) | Simulation | Run an orbital café: mix cosmic drinks, serve alien customers, upgrade between days. |
 
 ## How to play
 
@@ -44,7 +45,8 @@ New games join the portal as they are finished.
 
 ## Tech
 
-Plain HTML + JavaScript + Three.js (`ps2/lib/three.min.js`, local copy).
+Plain HTML + JavaScript, with Three.js (`ps2/lib/three.min.js`, local copy)
+for the 3D games and hand-drawn Canvas 2D for Cosmic Café Tycoon.
 No build step, no dependencies to install, no tracking. Open `index.html`
 or serve the folder with any static server.
 
