@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Turbo Soccer Arena — PS2 Arcade</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23ffffff' stroke='%23222' stroke-width='2'/%3E%3Cpolygon points='16,10 21,14 19,20 13,20 11,14' fill='%23222'/%3E%3C/svg%3E">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{width:100%;height:100%;overflow:hidden;background:#060a1c;font-family:'Segoe UI',Arial,Helvetica,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -44,6 +45,9 @@
 
   /* ---------- panels (garage / howto / pause / end) ---------- */
   .panel{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(3,6,26,.55)}
+  #garagePanel{align-items:flex-end;padding:0 0 12px;background:rgba(3,6,26,.22)}
+  #garagePanel .card{width:min(680px,96vw);padding:14px 18px}
+  body.inGarage #logo,body.inGarage #menuBtns,body.inGarage #menuFoot{display:none}
   .card{width:min(620px,94vw);max-height:92vh;overflow:auto;padding:22px 24px;border-radius:12px;
     background:linear-gradient(180deg,rgba(16,34,96,.96),rgba(6,14,52,.97));border:3px solid #6fb7ff;
     box-shadow:0 18px 50px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.35)}
@@ -688,9 +692,9 @@ function nameSprite(text,color){
 }
 function buildCarMesh(typeId,color,accent,label,labelColor,modelName){
   const grp=new THREE.Group();
-  const body=new THREE.MeshLambertMaterial({color:color});
+  const body=new THREE.MeshLambertMaterial({color:color,emissive:color,emissiveIntensity:0.18});
   const dark=new THREE.MeshLambertMaterial({color:0x14161f});
-  const glass=new THREE.MeshLambertMaterial({color:0x9fe6ff,emissive:0x2a6a8f,emissiveIntensity:0.35,transparent:true,opacity:0.32});
+  const glass=new THREE.MeshLambertMaterial({color:0x9fe6ff,emissive:0x2a6a8f,emissiveIntensity:0.1,transparent:true,opacity:0.15,depthWrite:false});
   const acc=new THREE.MeshLambertMaterial({color:accent,emissive:accent,emissiveIntensity:0.35});
   const parts=[];
   function box(w,h,d,x,y,z,mat,rx,rz,parent){
@@ -701,15 +705,18 @@ function buildCarMesh(typeId,color,accent,label,labelColor,modelName){
   if(typeId==='viper'){
     box(2.9,0.75,5.4,0,0.72,0,body);
     box(2.5,0.6,1.7,0,0.62,2.9,body,-0.16);
-    box(2.1,0.85,2.3,0,1.42,-0.35,glass);
-    box(2.3,0.22,2.5,0,1.92,-0.35,body);
+    box(2.0,1.05,2.3,0,1.55,-0.35,glass);
+    box(1.9,0.07,1.9,0,2.12,-0.45,glass);
+    box(0.12,0.07,1.95,-1.02,2.12,-0.45,acc); box(0.12,0.07,1.95,1.02,2.12,-0.45,acc);
     box(3.3,0.16,0.9,0,1.85,-2.75,acc);
     box(0.22,0.8,0.5,-1.25,1.35,-2.7,dark); box(0.22,0.8,0.5,1.25,1.35,-2.7,dark);
-    box(0.7,0.16,5.0,0,1.14,0.4,acc);
+    box(0.7,0.16,2.3,0,1.14,1.85,acc); box(0.7,0.16,1.2,0,1.14,-2.05,acc);
   }else if(typeId==='falcon'){
     box(2.7,0.6,5.8,0,0.62,0,body);
     box(2.3,0.45,2.2,0,0.5,3.2,body,-0.22);
-    box(1.7,0.7,2.6,0,1.22,-0.5,glass);
+    box(1.7,1.0,2.6,0,1.38,-0.5,glass);
+    box(1.55,0.06,1.8,0,1.93,-0.55,glass);
+    box(0.12,0.07,1.85,-0.88,1.93,-0.55,acc); box(0.12,0.07,1.85,0.88,1.93,-0.55,acc);
     box(3.5,0.14,1.0,0,1.55,-2.9,acc,0.12);
     box(0.2,0.65,0.5,-1.15,1.1,-2.85,dark); box(0.2,0.65,0.5,1.15,1.1,-2.85,dark);
     box(0.16,0.9,1.6,0,1.5,-1.9,acc);
@@ -717,10 +724,11 @@ function buildCarMesh(typeId,color,accent,label,labelColor,modelName){
   }else{ /* titan */
     box(3.3,1.15,5.2,0,1.05,0,body);
     box(3.0,1.15,1.9,0,2.05,1.15,glass);
-    box(3.2,0.25,2.1,0,2.72,1.15,body);
+    box(2.9,0.07,1.9,0,2.66,1.15,glass);
+    box(0.14,0.08,2.0,-1.5,2.66,1.15,acc); box(0.14,0.08,2.0,1.5,2.66,1.15,acc);
     box(3.35,0.9,0.6,0,0.75,2.85,dark);
     box(3.35,0.9,0.6,0,0.75,-2.85,dark);
-    box(3.4,0.35,5.3,0,1.72,0,acc);
+    box(0.3,0.35,5.3,-1.58,1.72,0,acc); box(0.3,0.35,5.3,1.58,1.72,0,acc);
     [-1.2,0,1.2].forEach(x=>box(0.45,0.4,0.3,x,2.95,1.9,new THREE.MeshBasicMaterial({color:0xfff3a0})));
   }
 
@@ -728,7 +736,7 @@ function buildCarMesh(typeId,color,accent,label,labelColor,modelName){
   const driverRig=new THREE.Group(); grp.add(driverRig);
   const suitM=new THREE.MeshLambertMaterial({color:accent});
   const skinM=new THREE.MeshLambertMaterial({color:0xc98a5e});
-  const dy=typeId==='titan'?2.0:1.35,dz=typeId==='titan'?1.0:-0.35;
+  const dy=typeId==='titan'?1.58:typeId==='falcon'?0.88:1.02,dz=typeId==='titan'?0.65:-0.6;
   const torsoD=new THREE.Mesh(new THREE.CapsuleGeometry(0.38,0.5,5,12),suitM);
   torsoD.position.set(0,dy,dz);torsoD.scale.set(1.15,1,0.8);torsoD.castShadow=true;driverRig.add(torsoD);
   const headD=new THREE.Mesh(new THREE.SphereGeometry(0.34,18,14),skinM);
@@ -740,34 +748,36 @@ function buildCarMesh(typeId,color,accent,label,labelColor,modelName){
     new THREE.MeshBasicMaterial({color:0xffffff}));eye.position.set(dx,dy+0.58,dz+0.36);driverRig.add(eye);});
   box(0.20,0.05,0.05,0,dy+0.40,dz+0.34,skinM,0,0,driverRig);
   [-1,1].forEach(sd=>{const armD=new THREE.Mesh(new THREE.CapsuleGeometry(0.12,0.52,5,10),suitM);
-    armD.position.set(sd*0.42,dy+0.08,dz+0.38);armD.rotation.x=-1.05;armD.rotation.z=sd*0.35;
+    armD.position.set(sd*0.34,dy+0.1,dz+0.18);armD.rotation.x=-1.05;armD.rotation.z=sd*0.35;
     armD.castShadow=true;driverRig.add(armD);
     const glove=new THREE.Mesh(new THREE.SphereGeometry(0.13,12,10),dark);
-    glove.position.set(sd*0.30,dy+0.16,dz+0.72);driverRig.add(glove);});
-  const wheelD=new THREE.Mesh(new THREE.TorusGeometry(0.38,0.055,10,24),dark);
-  wheelD.position.set(0,dy+0.18,dz+0.78);wheelD.rotation.x=-0.5;grp.add(wheelD);
+    glove.position.set(sd*0.25,dy+0.24,dz+0.34);driverRig.add(glove);});
+  const wheelD=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.05,10,24),dark);
+  wheelD.position.set(0,dy+0.26,dz+0.36);wheelD.rotation.x=-0.5;grp.add(wheelD);
+  const spokeD=new THREE.Mesh(new THREE.BoxGeometry(0.52,0.06,0.05),dark);
+  spokeD.position.copy(wheelD.position);grp.add(spokeD);
   /* GLB driver seated in cabin: legs sunk into hull, head behind glass,
      body leaned toward the wheel (per-body seat fit) */
-  const seat=typeId==='titan'?{h:1.65,y:1.4,z:0.82}
-            :typeId==='falcon'?{h:1.45,y:0.7,z:-0.53}
-            :{h:1.45,y:0.8,z:-0.53};
+  const seat=typeId==='titan'?{h:2.15,y:0.5,z:0.42}
+            :typeId==='falcon'?{h:1.95,y:0.05,z:-0.85}
+            :{h:2.0,y:0.15,z:-0.82};
   attachModel(driverRig,'../lib/models/'+(modelName||'astronaut')+'.glb',seat.h,
     (inst,holder)=>{
       holder.position.set(0,seat.y,seat.z);
-      holder.rotation.x=0.22;
+      holder.rotation.x=0.18;
       /* team suit + helmet & gloves (blue astronaut / orange swat) */
       if(modelName==='swat')
         inst.recolor({Swat:color,Swat_Black:[0x140b06,0.55],Visor:accent});
       else
-        inst.recolor({SciFi_Light:color,SciFi_Light_Accent:accent,
-          SciFi_Main:0xf2f6ff,SciFi_MainDark:0x10203e});
-      inst.wear([PopModel.outfit.helmet(color,0x0a1428),
+        inst.recolor({SciFi_Light:0xf2f6ff,SciFi_Light_Accent:accent,
+          SciFi_Main:color,SciFi_MainDark:0x10203e});
+      inst.wear([PopModel.outfit.helmet(modelName==='swat'?accent:color,0x0a1428),
         PopModel.outfit.gloves(accent)],seat.h);
       /* readable inside the shadowed cabin: emissive follows each part's
          own color so suit/helmet/gloves stay distinct */
       inst.root.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;
         if(o.material&&o.material.emissive){o.material=o.material.clone();
-          o.material.emissive=o.material.color.clone().multiplyScalar(0.36);}}});
+          o.material.emissive=o.material.color.clone().multiplyScalar(0.48);}}});
     },'Idle');
   /* headlights / taillights */
   [-0.95,0.95].forEach(x=>{
@@ -1308,6 +1318,10 @@ function updateScorebug(){
 function setScreen(){
   $('menu').classList.toggle('hidden',!(state==='menu'||state==='garage'||state==='howto'));
   $('garagePanel').classList.toggle('hidden',state!=='garage');
+  document.body.classList.toggle('inGarage',state==='garage');
+  if(ball.mesh)ball.mesh.visible=state!=='garage';
+  cars.forEach(c=>{if(c!==player)c.mesh.visible=state!=='garage';});
+  if(player&&player.mesh)player.mesh.traverse(o=>{if(o.isSprite)o.visible=state!=='garage';});
   $('howPanel').classList.toggle('hidden',state!=='howto');
   $('pausePanel').classList.toggle('hidden',state!=='paused');
   $('endPanel').classList.toggle('hidden',state!=='end');
@@ -1392,7 +1406,7 @@ function buildGarage(){
 }
 function refreshGarageCar(){
   const old=player;
-  const mesh=buildCarMesh(CAR_TYPES[selectedCar].id,COLORS[selectedColor],0x1287ff,'YOU','#6fe3ff','astronaut');
+  const mesh=buildCarMesh(CAR_TYPES[selectedCar].id,COLORS[selectedColor],0x1287ff,'','#6fe3ff','astronaut');
   mesh.position.copy(old.mesh.position); mesh.rotation.y=old.mesh.rotation.y;
   scene.remove(old.mesh); scene.add(mesh);
   player.mesh=mesh; player.type=CAR_TYPES[selectedCar];
@@ -1463,9 +1477,9 @@ function updateCamera(dt){
   }
   if(state==='garage'){
     menuAngle+=dt*0.35;
-    _tmp.set(player.pos.x+Math.sin(menuAngle)*13,4.2,player.pos.z+Math.cos(menuAngle)*13);
+    _tmp.set(player.pos.x+Math.sin(menuAngle)*8.5,3.9,player.pos.z+Math.cos(menuAngle)*8.5);
     camera.position.lerp(_tmp,1-Math.exp(-dt*3));
-    camLook.lerp(_lookT.set(player.pos.x,1.2,player.pos.z),1-Math.exp(-dt*6));
+    camLook.lerp(_lookT.set(player.pos.x,-0.2,player.pos.z),1-Math.exp(-dt*6));
     camera.lookAt(camLook);
     player.heading+=dt*0.5; syncCarMesh(player,dt);
     return;
