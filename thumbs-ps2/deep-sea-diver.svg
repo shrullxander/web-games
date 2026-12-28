@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="DEEP SEA DIVER — treasure dive with limited oxygen and sharks">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1593c4"/><stop offset=".45" stop-color="#0a5d86"/><stop offset="1" stop-color="#03263d"/></linearGradient>
+<linearGradient id="title" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaffff"/><stop offset=".45" stop-color="#5ee3ff"/><stop offset=".8" stop-color="#1d9fd8"/><stop offset="1" stop-color="#ffd166"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd166" stop-opacity=".75"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient>
+<linearGradient id="beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cdf4ff" stop-opacity=".65"/><stop offset="1" stop-color="#cdf4ff" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="1280" height="640" fill="url(#bg)"/>
+<!-- god rays -->
+<g fill="#bdf1ff" opacity=".13">
+<polygon points="240,0 360,0 520,640 300,640"/>
+<polygon points="560,0 640,0 820,640 640,640"/>
+<polygon points="900,0 1030,0 1240,640 1020,640"/>
+</g>
+<!-- surface + boat -->
+<rect y="0" width="1280" height="26" fill="#aeeaff" opacity=".55"/>
+<g transform="translate(1058,8)">
+<path d="M-72 26 L72 26 L46 58 L-46 58 Z" fill="#e8452c"/>
+<rect x="-78" y="16" width="156" height="13" rx="6" fill="#ffffff"/>
+<rect x="-30" y="-26" width="58" height="42" rx="6" fill="#ffffff"/>
+<rect x="-22" y="-18" width="42" height="16" rx="4" fill="#123a5c"/>
+<rect x="42" y="-52" width="7" height="70" fill="#9a6a3f"/>
+<polygon points="49,-52 92,-40 49,-28" fill="#ffd166"/>
+</g>
+<ellipse cx="1058" cy="128" rx="86" ry="20" fill="none" stroke="#ffd166" stroke-width="9" opacity=".95"/>
+<rect x="1018" y="58" width="80" height="72" fill="#ffd166" opacity=".14"/>
+<!-- distant reef silhouettes -->
+<g fill="#0a4266" opacity=".8">
+<path d="M0 640 L0 470 L140 410 L300 500 L430 640 Z"/>
+<path d="M1280 640 L1280 440 L1130 390 L990 510 L880 640 Z"/>
+</g>
+<!-- seabed -->
+<path d="M0 640 L0 566 Q320 520 640 556 Q960 592 1280 548 L1280 640 Z" fill="#c9b083"/>
+<path d="M0 640 L0 596 Q400 560 800 588 Q1080 606 1280 586 L1280 640 Z" fill="#b39a68"/>
+<!-- rocks -->
+<g fill="#5d7186">
+<polygon points="96,586 170,520 248,566 232,616 120,620"/>
+<polygon points="1010,600 1090,532 1176,580 1156,626 1030,628"/>
+<polygon points="470,612 530,562 596,600 580,632 486,634"/>
+</g>
+<!-- coral -->
+<g stroke-linecap="round" fill="none">
+<g stroke="#ff7d9c" stroke-width="15"><path d="M196 612 L196 540"/><path d="M196 574 L156 532"/><path d="M196 560 L240 518"/></g>
+<g stroke="#ff9a5c" stroke-width="13"><path d="M1120 618 L1120 548"/><path d="M1120 582 L1082 542"/><path d="M1120 568 L1164 528"/></g>
+<g stroke="#b388ff" stroke-width="12"><path d="M356 624 L356 566"/><path d="M356 594 L324 560"/></g>
+<g stroke="#1e9e6a" stroke-width="10"><path d="M300 628 Q286 566 304 516"/><path d="M906 626 Q922 562 904 510"/><path d="M946 630 Q934 580 950 540"/></g>
+</g>
+<g fill="#ffd166"><circle cx="196" cy="534" r="13"/><circle cx="152" cy="526" r="11"/><circle cx="244" cy="512" r="11"/><circle cx="1120" cy="542" r="12"/><circle cx="1168" cy="522" r="10"/></g>
+<!-- treasure chest -->
+<circle cx="742" cy="566" r="118" fill="url(#glow)"/>
+<g transform="translate(742,560)">
+<rect x="-72" y="-6" width="144" height="66" rx="10" fill="#7a4a24"/>
+<path d="M-72 -6 A72 44 0 0 1 72 -6 Z" fill="#8f5a2e"/>
+<g fill="#ffc93d"><rect x="-58" y="-40" width="15" height="100" rx="5"/><rect x="-8" y="-48" width="16" height="108" rx="5"/><rect x="43" y="-40" width="15" height="100" rx="5"/></g>
+<rect x="-17" y="-16" width="34" height="42" rx="7" fill="#ffd166" stroke="#b5721a" stroke-width="4"/>
+<circle cx="0" cy="2" r="7" fill="#7a4a24"/>
+<g fill="#ffe9a8"><circle cx="-96" cy="52" r="13"/><circle cx="-70" cy="62" r="11"/><circle cx="92" cy="54" r="13"/><circle cx="66" cy="64" r="11"/></g>
+</g>
+<!-- gem -->
+<g transform="translate(560,470)"><polygon points="0,-44 30,-8 0,52 -30,-8" fill="#ff5e8a"/><polygon points="0,-44 30,-8 0,6 -30,-8" fill="#ff9ec0"/><circle r="58" fill="url(#glow)" opacity=".55"/></g>
+<!-- shark -->
+<g transform="translate(952,300) rotate(7)">
+<path d="M-190 0 Q-90 -62 70 -48 Q190 -34 236 4 Q190 44 66 54 Q-96 64 -190 0 Z" fill="#5b7a94"/>
+<path d="M-150 22 Q-40 58 90 46 Q180 36 224 8 Q150 62 20 66 Q-110 62 -150 22 Z" fill="#e8f2f8"/>
+<polygon points="-178,-6 -262,-84 -238,2 -262,66" fill="#4a6882"/>
+<polygon points="-30,-46 26,-116 62,-40" fill="#4a6882"/>
+<polygon points="66,44 128,116 150,36" fill="#4a6882"/>
+<circle cx="176" cy="-14" r="11" fill="#0a0f14"/>
+<path d="M150 30 Q196 44 232 12" fill="none" stroke="#39536b" stroke-width="7" stroke-linecap="round"/>
+<g fill="#ffffff"><polygon points="168,34 180,34 174,52"/><polygon points="192,34 204,32 198,50"/><polygon points="214,26 225,22 220,40"/></g>
+<g stroke="#39536b" stroke-width="6" stroke-linecap="round"><path d="M120 -30 L112 26"/><path d="M96 -34 L88 28"/></g>
+</g>
+<!-- diver -->
+<g transform="translate(430,330) rotate(24)">
+<polygon points="86,-58 330,-6 330,96 86,-16" fill="url(#beam)"/>
+<!-- legs + fins -->
+<g stroke="#0e5f73" stroke-width="34" stroke-linecap="round" fill="none">
+<path d="M-16 66 L-72 138 L-128 176"/>
+<path d="M24 70 L-6 152 L-52 206"/>
+</g>
+<polygon points="-128,176 -196,158 -186,196 -118,202" fill="#ffc93d"/>
+<polygon points="-52,206 -108,224 -88,252 -34,232" fill="#ffc93d"/>
+<!-- tank -->
+<rect x="-58" y="-96" width="46" height="138" rx="23" fill="#d9e6ee" transform="rotate(14)"/>
+<rect x="-58" y="-62" width="46" height="15" fill="#ffc93d" transform="rotate(14)"/>
+<!-- torso -->
+<path d="M-34 -78 Q34 -92 48 -20 Q54 44 18 82 Q-30 92 -46 30 Q-52 -34 -34 -78 Z" fill="#0e5f73"/>
+<path d="M-40 -30 Q8 -44 50 -26 L52 2 Q4 -16 -44 -2 Z" fill="#ffc93d"/>
+<!-- arms -->
+<g stroke="#0e5f73" stroke-width="30" stroke-linecap="round" fill="none">
+<path d="M34 -52 L104 -18 L150 30"/>
+<path d="M-30 -44 L-84 14 L-70 78"/>
+</g>
+<circle cx="154" cy="34" r="17" fill="#f2b98a"/>
+<circle cx="-68" cy="84" r="17" fill="#f2b98a"/>
+<!-- head -->
+<circle cx="26" cy="-116" r="46" fill="#f2b98a"/>
+<path d="M-20 -128 A46 46 0 0 1 66 -142 L72 -104 Q30 -128 -14 -104 Z" fill="#3a2417"/>
+<rect x="18" y="-130" width="66" height="34" rx="15" fill="#10222e"/>
+<rect x="27" y="-123" width="48" height="20" rx="9" fill="#7fe8ff"/>
+<rect x="46" y="-162" width="30" height="20" rx="8" fill="#ffc93d"/>
+<circle cx="58" cy="-84" r="13" fill="#222222"/>
+</g>
+<!-- fish + bubbles -->
+<g fill="#ffb84d"><path d="M150 300 q34 -20 66 0 q-32 20 -66 0 Z"/><polygon points="150,300 122,282 122,318"/><path d="M210 348 q28 -16 54 0 q-26 16 -54 0 Z"/><polygon points="210,348 188,334 188,362"/></g>
+<g fill="none" stroke="#dcf5ff" stroke-width="4" opacity=".9">
+<circle cx="540" cy="196" r="13"/><circle cx="572" cy="150" r="9"/><circle cx="548" cy="112" r="6"/>
+<circle cx="660" cy="452" r="10"/><circle cx="688" cy="410" r="7"/><circle cx="664" cy="376" r="5"/>
+<circle cx="250" cy="210" r="8"/><circle cx="276" cy="172" r="6"/>
+</g>
+<g fill="#ffffff" opacity=".75"><circle cx="120" cy="150" r="3"/><circle cx="420" cy="96" r="2.6"/><circle cx="760" cy="180" r="3"/><circle cx="1180" cy="240" r="2.6"/><circle cx="90" cy="420" r="2.6"/><circle cx="1220" cy="420" r="3"/></g>
+<!-- title -->
+<text x="640" y="112" text-anchor="middle" font-family="'Trebuchet MS','Segoe UI',sans-serif" font-size="96" font-weight="900" letter-spacing="3" fill="url(#title)" stroke="#03263d" stroke-width="10" paint-order="stroke">DEEP SEA DIVER</text>
+<text x="640" y="604" text-anchor="middle" font-family="'Trebuchet MS','Segoe UI',sans-serif" font-size="31" font-weight="800" fill="#d8f6ff" stroke="#03263d" stroke-width="6" paint-order="stroke">Hunt treasure · mind your oxygen · dodge the sharks!</text>
+</svg>

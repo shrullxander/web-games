@@ -1,7 +1,7 @@
 # POP! ARCADE
 
 A browser game portal. Fighting, racing, platforming, adventure, soccer,
-twin-stick shooting, stealth, café management and gravity rescue — every game is a complete little world with
+twin-stick shooting, stealth, café management, gravity rescue and deep-sea treasure diving — every game is a complete little world with
 animated menus, original music and sound, particles, a polished HUD, and
 controls for keyboard, mouse, gamepad and touch.
 
@@ -20,6 +20,7 @@ controls for keyboard, mouse, gamepad and touch.
 | [Shadow Heist](ps2/shadow-heist/) | Stealth | Slip through a moonlit museum, dodge flashlight cones and lasers, lift the Emerald of Avaris. |
 | [Cosmic Café Tycoon](ps2/cosmic-cafe-tycoon/) | Simulation | Run an orbital café: mix cosmic drinks, serve alien customers, upgrade between days. |
 | [Orbit Rescue](ps2/orbit-rescue/) | Physics | Slingshot a rescue pod around planet gravity, pick up stranded astronauts, grab stars and dock at the station. |
+| [Deep Sea Diver](ps2/deep-sea-diver/) | Exploration | Dive a reef, a sunken wreck and the abyss trench for treasure on limited oxygen. Refill at bubble vents, dodge sharks, surface through the boat ring. |
 
 ## How to play
 
