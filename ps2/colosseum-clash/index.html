@@ -453,14 +453,14 @@ function showStory(lines,cb){
   if(new URLSearchParams(location.search).get("auto")==="story")advanceStory(true);
 }
 let storyTypeIv=null,storyTyping=false,storyFullText="";
-const STORY_FACE={NARRATOR:"📜",PIETRO:"🐣",SASKIA:"🐍",GORO:"🧱",VALERIA:"👑",VEXOR:"😈"};
+const STORY_FACE={NARRATOR:"✦",PIETRO:"P",SASKIA:"S",GORO:"G",VALERIA:"V",VEXOR:"♞"};
 function renderStoryLine(){
   const line=storyLines[Math.min(storyIdx,storyLines.length-1)];
   const pname=CHARS[selChar].name;
   const who=line[0].replace("{P}",pname);
   $("storyWho").textContent=who;
   const face=$("storyFace");
-  face.textContent=STORY_FACE[who]||CHARS[selChar].face;
+  face.textContent=STORY_FACE[who]||who.charAt(0);
   face.classList.remove("pop");void face.offsetWidth;face.classList.add("pop");
   $("storyDots").innerHTML=storyLines.map((_,i)=>"<i class='"+(i===storyIdx?"on":"")+"'></i>").join("");
   storyFullText=line[1].replace(/\{P\}/g,pname);
@@ -1313,7 +1313,7 @@ function startBattle(){
   camera.position.set(0,6.4,17.5); camPos.copy(camera.position); camLook.set(0,2,7);
   state="play"; roundState="fight";
   $("pname").textContent=player.ch.name+" — "+player.ch.role;
-  beginPlay(); spawnWave(); toast("⚔ WAVE 1 — FIGHT!");
+  beginPlay(); spawnWave(); toast("WAVE 1 — FIGHT!");
 }
 function cpuCharFor(stageIdx){
   if(mode==="ladder"||mode==="story"){ const L=LADDER[stageIdx-1];
@@ -1404,7 +1404,7 @@ function startRound(first){
                               :(round>=3?"finalround":"round"+round));
   if((mode==="ladder"||mode==="story")&&first){
     announce((mode==="story"?"CHAPTER ":"STAGE ")+stage,hook); sfx.roundBeep(stage>=5);
-    toast((mode==="story"?"📖 CHAPTER ":"🏟 STAGE ")+stage+"/5 — "+cpu.ch.name+" · "+spec.title);
+    toast((mode==="story"?"CHAPTER ":"STAGE ")+stage+"/5 — "+cpu.ch.name+" · "+spec.title);
   }else{
     announce(hook==="finalround"?"FINAL ROUND":"ROUND "+round,hook);
     sfx.roundBeep(hook==="finalround");
@@ -1722,12 +1722,12 @@ function kill(t){
   else{
     kos++; score+=250*wave; player.meter=clamp(player.meter+18,0,100);
     banner("K.O.!"); sfx.ko(); shake=Math.max(shake,0.4); hitStop=Math.max(hitStop,0.1);
-    toast("💀 "+t.ch.name+" ELIMINATED  +"+(250*wave));
+    toast(t.ch.name+" ELIMINATED  +"+(250*wave));
     const alive=fighters.filter(f=>!f.isPlayer&&!f.dead).length;
     if(alive===0&&state==="play"){
       score+=500*wave; player.hp=clamp(player.hp+player.maxHp*0.35,0,player.maxHp);
       const advance=()=>{if(state==="pause"){setTimeout(advance,400);return;}
-        if(state!=="play")return;wave++;toast("🏆 WAVE CLEARED! HP restored");
+        if(state!=="play")return;wave++;toast("WAVE CLEARED! HP restored");
         sfx.wave();spawnWave();updateHud();};
       setTimeout(advance,1700);
     }

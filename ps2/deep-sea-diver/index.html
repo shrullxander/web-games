@@ -738,7 +738,7 @@ function endDive(win,reason){
   persist();AudioSys.win();spawnDomBubbles(26);
  }else AudioSys.lose();
  $("endTitle").textContent=win?"🏆 Treasure Secured!":
-  reason==="oxygen"?"🫧 Out of Air!":"🦈 Shark Attack!";
+  reason==="oxygen"?"Out of Air!":"Shark Attack!";
  $("endStars").innerHTML=win?[1,2,3].map(i=>'<span class="'+(i<=stars?"lit":"dim2")+'">★</span>').join(""):"";
  $("endText").textContent=win?
   "You surface through the ring with a bag full of "+L.name+" treasure. The crew cheers — and the sharks go hungry.":
@@ -815,7 +815,7 @@ function updateShark(s,dt,active){
  let tx,tz,ty,speed=3.4,turn=1.15;
  if(active&&s.state==="patrol"&&dist<L.sense&&(G.boost||dist<8.5)){
   s.state="chase";s.chaseT=0;
-  if(G.sharkToastT<=0){toast("🦈 Shark incoming — swim!",1800);AudioSys.sharkWarn();G.sharkToastT=6;}
+  if(G.sharkToastT<=0){toast("Shark incoming — swim!",1800);AudioSys.sharkWarn();G.sharkToastT=6;}
  }
  if(s.state==="chase"&&active){
   s.chaseT=(s.chaseT||0)+dt;
@@ -831,7 +831,7 @@ function updateShark(s,dt,active){
     G.pos.x+=f.x*3.2;G.pos.z+=f.z*3.2;G.pos.y=clamp(G.pos.y+1.6,1.5,26.4);
     $("hurtFlash").style.opacity=1;setTimeout(()=>$("hurtFlash").style.opacity=0,260);
     AudioSys.bite();updateHUD();
-    toast(G.hearts>0?"🦈 BITE! −1 heart, −9 O₂":"🦈 BITE!",2000);
+    toast(G.hearts>0?"BITE! −1 heart, −9 O₂":"BITE!",2000);
     if(G.hearts<=0){endDive(false,"shark");return;}
    }
   }
@@ -904,7 +904,7 @@ function updatePlay(dt){
  if(G.o2<25){G.warnT-=dt;
   $("lowO2").style.opacity=.35+Math.sin(G.time*6)*.3;
   if(G.warnT<=0){AudioSys.warn();G.warnT=2.6;
-   if(G.o2<12)toast("🫧 OXYGEN CRITICAL — vent or surface!",1600);}}
+   if(G.o2<12)toast("OXYGEN CRITICAL — vent or surface!",1600);}}
  else $("lowO2").style.opacity=0;
  if(G.o2<=0){updateHUD();endDive(false,"oxygen");return;}
  /* treasure */
@@ -914,15 +914,15 @@ function updatePlay(dt){
    G.collected++;G.score+=t.value;
    AudioSys.collect(t.type==="chest");exhale(7);spawnDomBubbles(4);
    if(!G.goalReached&&G.collected>=L.goal){G.goalReached=true;
-    AudioSys.goal();toast("⛵ Bag full! Back to the boat ring!",3000);updateObjective();}
-   else toast((t.type==="chest"?"🧰 Chest!":t.type==="gem"?"💎 Gem!":"🪙 Gold!")+
+    AudioSys.goal();toast("Bag full! Back to the boat ring!",3000);updateObjective();}
+   else toast((t.type==="chest"?"Chest!":t.type==="gem"?"Gem!":"Gold!")+
      " +"+t.value+" · "+G.collected+"/"+L.goal,1500);
    updateHUD();updateObjective();}});
  /* extraction */
  const ringD=G.pos.distanceTo(RING_POS);
  if(G.goalReached&&ringD<3.6){endDive(true);return;}
  if(!G.goalReached&&ringD<4&&G.ringHintT<=0){
-  toast("⛵ Not yet — your bag needs "+(L.goal-G.collected)+" more 💎",2000);G.ringHintT=7;}
+  toast("Not yet — your bag needs "+(L.goal-G.collected)+" more treasure",2000);G.ringHintT=7;}
  /* sharks */
  sharks.forEach(s=>updateShark(s,dt,true));
  if(G.mode!=="play")return;   /* bite may have ended the dive */

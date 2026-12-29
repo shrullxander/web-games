@@ -1350,7 +1350,7 @@ function onGoal(zSign){
   updateScorebug();
   state='goal'; goalT=goldenGoal?2.0:2.6; slowmoT=1.1; timeScale=0.32;
   const who=lastScorer?lastScorer.name:'';
-  showBanner(blueScored?'⚽ GOOOAL!':'GOAL…',
+  showBanner(blueScored?'GOOOAL!':'GOAL…',
     blueScored?('BLUE scores!'+(who?' — '+who:'')):('ORANGE scores'+(who?' — '+who:'')));
   burstConfetti(ball.pos.x,4,ball.pos.z);
   AudioSys.sfx(blueScored?'goal':'concede'); AudioSys.sfx('whistle');
@@ -1360,7 +1360,7 @@ function endMatch(){
   if(state==='end')return;
   state='end'; timeScale=1; hideBanner(); setScreen();
   const win=scoreBlue>scoreOrange,draw=scoreBlue===scoreOrange;
-  $('endTitle').textContent=win?'🏆 VICTORY!':draw?'🤝 DRAW':'💥 DEFEAT';
+  $('endTitle').textContent=win?'VICTORY!':draw?'DRAW':'DEFEAT';
   $('endTitle').style.color=win?'#ffd23e':draw?'#cfe4ff':'#ff7a5c';
   $('endScore').textContent='BLUE '+scoreBlue+' — '+scoreOrange+' ORANGE';
   $('endSub').textContent=win?'Champions of the Arena! The crowd goes wild!':

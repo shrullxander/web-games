@@ -798,19 +798,19 @@ function syncGuardModel(g,dt){const ctl=g.rig.modelCtl;if(!ctl)return;
 
 /* ---------------- missions & state ---------------- */
 const MISSIONS=[
- {name:"Mission 1 · First Night",gem:"Emerald of Avaris",gemColor:0x0be06e,emoji:"💚",
+ {name:"Mission 1 · First Night",gem:"Emerald of Avaris",gemColor:0x0be06e,emoji:"◆",
   desc:"Two guards, a lazy laser cycle. Learn the hall, lift the emerald, vanish.",
   guards:[{route:[[-11,-7],[-11,5],[-4,8],[-4,-6]],speed:1.55},
           {route:[[11,5],[11,-8],[4.5,-9],[4.5,3]],speed:1.55}],
   cams:[],laserOn:5.2,laserOff:3.4,coins:3,smokes:2,par:110},
- {name:"Mission 2 · Ruby Watch",gem:"Ruby of the Duchess",gemColor:0xe0113a,emoji:"❤️",
+ {name:"Mission 2 · Ruby Watch",gem:"Ruby of the Duchess",gemColor:0xe0113a,emoji:"◆",
   desc:"Three guards and sweeping cameras. The lasers blink faster tonight.",
   guards:[{route:[[-11,-7],[-11,6],[-4,9],[-4,-6]],speed:1.8},
           {route:[[11,6],[11,-8],[4.5,-9.5],[4.5,3]],speed:1.8},
           {route:[[-14,10],[0,10.5],[14,10],[0,6.5]],speed:1.7}],
   cams:[{x:-16.8,z:-11,base:.7},{x:16.8,z:11,base:-2.2}],
   laserOn:4.4,laserOff:2.6,coins:3,smokes:2,par:130},
- {name:"Mission 3 · The Sapphire Vault",gem:"Sapphire of Avaris",gemColor:0x1a5cff,emoji:"💙",
+ {name:"Mission 3 · The Sapphire Vault",gem:"Sapphire of Avaris",gemColor:0x1a5cff,emoji:"◆",
   desc:"Four guards, three cameras, hungry lasers. One ghost. No mistakes.",
   guards:[{route:[[-11,-7],[-11,6],[-4,9],[-4,-6]],speed:2.0},
           {route:[[11,6],[11,-8],[4.5,-9.5],[4.5,3]],speed:2.0},
@@ -947,7 +947,7 @@ function interact(){if(G.mode!=="play")return;
 function stealGem(){player.hasGem=true;gemGroup.visible=false;dome.visible=false;AU.gem();
  $("objTitle").textContent="Escape the museum";
  $("objSub").textContent="Reach the glowing exit door. Don't get caught.";
- $("lootSlot").textContent="Loot 💎";toast("GEM SECURED");
+  $("lootSlot").textContent="Loot ◆";toast("GEM SECURED");
  guards.forEach(g=>{if(g.state==="patrol"&&Math.random()<.6){g.state="investigate";
   g.target={x:GEM_POS.x+(Math.random()-.5)*6,z:GEM_POS.z+4.5};}});}
 

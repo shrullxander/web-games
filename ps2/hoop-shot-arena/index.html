@@ -241,7 +241,7 @@ const G={mode:"menu",phase:"aim",gameMode:"duel",diff:"pro",t:0,frozen:false,
  ball:{x:0,y:0,vx:0,vy:0,rot:0,held:true,scored:false,touched:false,flyT:0,dead:false},
  aimAngle:52,aimPower:0.62,drag:null,phaseT:0,netSway:0,netT:9,shake:0,
  pose:{you:"idle",ai:"idle"},poseT:{you:0,ai:0},timeLeft:60,lastResult:null,toastT:0,
- particles:[],confetti:[],trail:[],windP:[],crowdJump:0};
+ particles:[],confetti:[],trail:[],windP:[],crowdJump:0,crowdGroan:0,popups:[]};
 for(let i=0;i<30;i++)G.windP.push({x:rand(0,W),y:rand(90,600),s:rand(0.5,1.4)});
 const crowd=[];for(let r=0;r<5;r++)for(let i=0;i<64;i++)
  crowd.push({x:14+i*20+rand(-4,4),y:96+r*27+rand(-3,3),r:rand(6.5,9),
@@ -297,8 +297,8 @@ function updateHint(){const h=$("hint");
  h.classList.add("on");
  if(G.phase==="aim"&&G.shooter==="you")
   h.textContent="🎯 Drag up-forward & release — or ↑↓ angle, ←→ power, Space to shoot";
- else if(G.phase==="aim")h.textContent="👀 Rival is lining up the shot…";
- else if(G.phase==="fly")h.textContent=G.ball.scored?"🏀 It's in!":"";
+ else if(G.phase==="aim")h.textContent="Rival is lining up the shot…";
+ else if(G.phase==="fly")h.textContent=G.ball.scored?"It's in!":"";
  else h.textContent="";
  if(!h.textContent)h.classList.remove("on");
  $("meter").classList.toggle("on",G.phase==="aim"&&G.shooter==="you");}
@@ -311,7 +311,7 @@ function updateHUD(){const duel=G.gameMode==="duel";
  $("windPill").textContent="🌬 WIND "+arrow+" "+Math.abs(wms).toFixed(1);
  const st=G.streak.you,sp=$("streakPill");
  sp.style.display=st>=2?"":"none";
- sp.textContent=st>=3?("🔥 ON FIRE ×"+st):("🔥 STREAK ×"+st);
+ sp.textContent=st>=3?("ON FIRE ×"+st):("STREAK ×"+st);
  $("angVal").textContent=Math.round(G.aimAngle)+"°";
  $("powVal").textContent=Math.round(G.aimPower*100)+"%";
  $("angFill").style.width=clamp((G.aimAngle-15)/70*100,0,100)+"%";
@@ -338,13 +338,14 @@ function onScore(){const b=G.ball,who=G.shooter;b.scored=true;
  burst(RIM_X,G.hoopY+16,fire?46:30,["#ffd166","#ff8a3d","#7bf1a8","#ffffff"],260,120);
  if(fire)confettiRain(36);
  AudioSys.swish();AudioSys.cheer(fire||swish);
- toast((who==="you"?"🏀 ":"😤 Rival ")+(swish?"SWISH! ":"")+ "+"+pts+
-  (fire?" 🔥 ON FIRE bonus!":""),1.7);
+ G.popups.push({x:RIM_X-70,y:G.hoopY-64,text:(swish?"SWISH ":"")+"+"+pts+(fire?" ON FIRE":""),t:0,col:who==="you"?"#7bf1a8":"#ff8fab"});
  updateHUD();updateHint();}
 function onMiss(){const who=G.shooter;G.streak[who]=0;
+ /* no emote label: the miss reads from the ball clanking off, the shooter
+    clutching their head, the other player celebrating and the crowd groan */
  setPose(who,"sad");setPose(who==="you"?"ai":"you","celebrate");
- if(who==="you")AudioSys.aww();
- toast(who==="you"?"🧱 Off the mark!":"😎 Rival misses!",1.3);updateHUD();}
+ G.crowdGroan=1;G.shake=Math.max(G.shake,3);
+ AudioSys.aww();updateHUD();}
 function nextTurn(){if(G.gameMode==="shootout"){
    if(G.timeLeft<=0){endMatch();return;}setupTurn("you");return;}
  if(G.shooter==="you"){setupTurn("ai");
@@ -356,7 +357,7 @@ function nextTurn(){if(G.gameMode==="shootout"){
 function endMatch(){G.mode="end";AudioSys.buzzer();AudioSys.cheer(true);confettiRain(130);
  let title,line;
  if(G.gameMode==="duel"){const won=G.score.you>G.score.ai,tie=G.score.you===G.score.ai;
-  title=won?"🏆 YOU WIN THE DUEL!":tie?"🤝 DEAD HEAT!":"😤 RIVAL TAKES IT";
+  title=won?"YOU WIN THE DUEL!":tie?"DEAD HEAT!":"RIVAL TAKES IT";
   line=won?"The arena is yours. The rival wants a rematch…":
        tie?"Nobody blinked. Run it back?":"So close — check the wind, trust the arc, go again.";
   if(won)save.wins++;
@@ -424,7 +425,8 @@ function stepBall(dt){const b=G.ball;if(b.held)return;
  G.trail.push({x:b.x,y:b.y});if(G.trail.length>16)G.trail.shift();}
 function update(dt){G.t+=dt;G.hoopY=hoopYAt(G.t);
  G.poseT.you+=dt;G.poseT.ai+=dt;G.netT+=dt;G.shake=Math.max(0,G.shake-dt*9);
- G.crowdJump=Math.max(0,G.crowdJump-dt*0.7);
+ G.crowdJump=Math.max(0,G.crowdJump-dt*0.7);G.crowdGroan=Math.max(0,G.crowdGroan-dt*0.8);
+ G.popups=G.popups.filter(p=>{p.t+=dt;p.y-=44*dt;return p.t<1.5;});
  if(G.toastT>0){G.toastT-=dt;if(G.toastT<=0)$("toast").classList.remove("on");}
  for(const p of G.windP){p.x+=(G.wind*1.6+26)*p.s*dt;p.y+=Math.sin(G.t*2+p.s*9)*14*dt;
   if(p.x>W+30)p.x=-30;if(p.x<-30)p.x=W+30;p.y=clamp(p.y,70,620);}
@@ -476,7 +478,7 @@ function poseParams(who){const p=G.pose[who],t=G.poseT[who];
   P.headUp=1;P.armMode="follow";P.legMode=t<0.55?"jump":"land";P.mouth="focus";}
  else if(p==="celebrate"){P.jump=Math.abs(Math.sin(t*6.5))*30;P.crouch=0.1;
   P.armMode="up";P.legMode="jump";P.mouth="grin";}
- else if(p==="sad"){P.crouch=0.3;P.slump=1;P.armMode="down";P.mouth="sad";}
+ else if(p==="sad"){P.crouch=0.3+Math.sin(t*9)*0.04;P.slump=1;P.armMode="head";P.mouth="sad";}
  return P;}
 function handPos(who){const x=whoX(who),p=G.pose[who];
  if(p==="windup"){const q=clamp(G.phaseT/0.46,0,1);
@@ -520,7 +522,8 @@ function drawPlayer(who){const c=who==="you"?YOU:RIVAL,x=whoX(who),P=poseParams(
  drawLeg(bKnee,bFoot,true);
  /* back arm */
  const hp=handPos(who);
- if(P.armMode==="up")limb(shX-6,shY+4,shX-30,shY-26,shX-40,shY-58,14,c.skin);
+ if(P.armMode==="head")limb(shX-6,shY+4,shX-34,shY-8,headX-16,headY-14,14,c.skin);
+ else if(P.armMode==="up")limb(shX-6,shY+4,shX-30,shY-26,shX-40,shY-58,14,c.skin);
  else if(P.armMode==="hold"||P.armMode==="windup")
   limb(shX-6,shY+4,shX+12,shY+34,hp.x-13,hp.y+6,14,c.skin);
  else limb(shX-6,shY+4,shX-20,shY+36+P.slump*6,shX-14,shY+66+P.slump*8,14,c.skin);
@@ -539,7 +542,8 @@ function drawPlayer(who){const c=who==="you"?YOU:RIVAL,x=whoX(who),P=poseParams(
  drawLeg(fKnee,fFoot,false);
  /* front arm (+ sleeve) */
  let elbow,hand;
- if(P.armMode==="up"){elbow=[shX+32,shY-24];hand=[shX+44,shY-60];}
+ if(P.armMode==="head"){elbow=[shX+38,shY-2];hand=[headX+18,headY-16];}
+ else if(P.armMode==="up"){elbow=[shX+32,shY-24];hand=[shX+44,shY-60];}
  else if(P.armMode==="follow"){elbow=[shX+35,shY-36];hand=[hp.x,hp.y];}
  else if(P.armMode==="hold"||P.armMode==="windup"){
   elbow=[shX+24,(shY+hp.y)/2+16];hand=[hp.x,hp.y];}
@@ -619,7 +623,7 @@ function drawScene(){ctx.save();
  wg.addColorStop(0,"#2c1258");wg.addColorStop(0.45,"#3d1a6e");wg.addColorStop(1,"#241047");
  ctx.fillStyle=wg;ctx.fillRect(-10,-10,W+20,FLOOR+10);
  ctx.fillStyle="rgba(16,6,36,.55)";ctx.fillRect(0,78,W,158);
- for(const c of crowd){const bob=Math.sin(G.t*3.2+c.ph)*(2+G.crowdJump*9);
+ for(const c of crowd){const bob=Math.sin(G.t*3.2+c.ph)*(2+G.crowdJump*9)+G.crowdGroan*7;
   ctx.fillStyle=c.c;ctx.beginPath();ctx.arc(c.x,c.y+13+bob,c.r+3.4,Math.PI,0);ctx.fill();
   ctx.fillStyle=c.skin;ctx.beginPath();ctx.arc(c.x,c.y+bob,c.r,0,6.29);ctx.fill();}
  ctx.fillStyle="rgba(255,209,102,.9)";ctx.fillRect(0,232,W,5);
@@ -734,6 +738,12 @@ function drawScene(){ctx.save();
  ctx.globalAlpha=1;
  for(const c of G.confetti){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.rot);
   ctx.fillStyle=c.c;ctx.fillRect(-c.w/2,-c.h/2,c.w,c.h);ctx.restore();}
+ for(const p of G.popups){const k=p.t/1.5,sc=p.t<0.18?0.6+p.t/0.18*0.55:1.15-Math.max(0,p.t-0.18)*0.12;
+  ctx.save();ctx.translate(p.x,p.y);ctx.scale(sc,sc);ctx.globalAlpha=1-k*k;
+  ctx.font="900 34px 'Trebuchet MS',sans-serif";ctx.textAlign="center";
+  ctx.lineWidth=7;ctx.strokeStyle="rgba(20,6,40,.85)";ctx.strokeText(p.text,0,0);
+  ctx.fillStyle=p.col;ctx.fillText(p.text,0,0);ctx.restore();}
+ ctx.globalAlpha=1;
  /* vignette */
  const vg=ctx.createRadialGradient(640,360,420,640,360,860);
  vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(8,2,20,.42)");

@@ -353,7 +353,7 @@ function serveCustomer(c){
  G.cup=[];G.queue=[];G.prepping=null;
  addParticles(c.x,240,16,["#ffd166","#ff8fab","#7bf1a8","#ffffff"],"heart",70,120);
  floater(c.x,190,"+"+total+" 🪙"+(tip>0?" (tip "+tip+")":""),"#ffd166");
- if(G.combo>=3)floater(480,120,"🔥 COMBO ×"+G.combo,"#ff8fab");
+ if(G.combo>=3){floater(480,120,"COMBO ×"+G.combo,"#ff8fab");addParticles(480,130,18,["#ffd166","#ff8fab"],"star",160,160);}
  SFX.ding();setTimeout(()=>SFX.coin(),90);SFX.heart();
  G.baristaMood="happy";setTimeout(()=>G.baristaMood="idle",900);
  updateHUD();
@@ -394,7 +394,7 @@ function endDay(){
  if(won)save.day=Math.max(save.day,G.day+1);
  persist();
  G.lastResult={won,stars,coins:G.coins,goal:G.goal,served:G.served,lost:G.lost,day:G.day};
- $("resTitle").textContent=won?("🎉 DAY "+G.day+" COMPLETE!"):("🌙 DAY "+G.day+" — GOAL MISSED");
+ $("resTitle").textContent=won?("DAY "+G.day+" COMPLETE!"):("DAY "+G.day+" — GOAL MISSED");
  $("resStars").innerHTML=[1,2,3].map(i=>'<span class="'+(i<=stars?"lit":"dim2")+'">★</span>').join("");
  $("resMsg").textContent=won
    ?pick(["The aliens are raving about your café across the sector!","Word travels fast in orbit — tomorrow will be busier.","A five-star day in zero gravity. Beautiful work, barista!"])
@@ -459,7 +459,7 @@ function update(dt){
    c.mood=c.patience/c.patienceMax>0.45?"wait":(c.patience/c.patienceMax>0.2?"impatient":"angry");
    if(c.patience<=0){
     c.state="leave";c.mood="angry";c.leaveDir=c.x<480?-1:1;G.lost++;G.combo=0;
-    floater(c.x,196,"💢 too slow!","#ff8fab");SFX.angry();updateHUD();
+    c.shakeT=0.6;addParticles(c.x,225,12,["#ff8fab","#ffb254"],"spark",90,140);SFX.angry();updateHUD();
    }
   }else if(c.state==="leave"){
    c.x+=c.leaveDir*240*dt;
@@ -969,7 +969,7 @@ function updateHUD(){
  $("hudCoins").innerHTML="🪙 "+G.coins+" <small>/ "+G.goal+" GOAL</small>";
  $("hudBank").textContent="🏦 "+save.bank;
  const cp=$("comboPill");
- if(G.combo>=2){cp.style.display="";cp.textContent="🔥 COMBO ×"+G.combo;}else cp.style.display="none";
+ if(G.combo>=2){cp.style.display="";cp.textContent="COMBO ×"+G.combo;}else cp.style.display="none";
  const total=dayLength(G.day);
  $("timerFill").style.width=clamp(G.timer/total*100,0,100)+"%";
 }
