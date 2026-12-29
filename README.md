@@ -1,7 +1,7 @@
 # POP! ARCADE
 
 A browser game portal. Fighting, racing, platforming, adventure, soccer,
-twin-stick shooting, stealth, café management, gravity rescue and deep-sea treasure diving — every game is a complete little world with
+twin-stick shooting, stealth, café management, gravity rescue, deep-sea treasure diving and a wind-blown basketball duel — every game is a complete little world with
 animated menus, original music and sound, particles, a polished HUD, and
 controls for keyboard, mouse, gamepad and touch.
 
@@ -21,6 +21,7 @@ controls for keyboard, mouse, gamepad and touch.
 | [Cosmic Café Tycoon](ps2/cosmic-cafe-tycoon/) | Simulation | Run an orbital café: mix cosmic drinks, serve alien customers, upgrade between days. |
 | [Orbit Rescue](ps2/orbit-rescue/) | Physics | Slingshot a rescue pod around planet gravity, pick up stranded astronauts, grab stars and dock at the station. |
 | [Deep Sea Diver](ps2/deep-sea-diver/) | Exploration | Dive a reef, a sunken wreck and the abyss trench for treasure on limited oxygen. Refill at bubble vents, dodge sharks, surface through the boat ring. |
+| [Hoop Shot Arena](ps2/hoop-shot-arena/) | Sports | Turn-by-turn basketball duel: set angle and power, read the wind, swish for 3, catch fire on a streak. Moving hoop in later rounds, plus a 60-second shootout. |
 
 ## How to play
 
@@ -48,7 +49,7 @@ New games join the portal as they are finished.
 ## Tech
 
 Plain HTML + JavaScript, with Three.js (`ps2/lib/three.min.js`, local copy)
-for the 3D games and hand-drawn Canvas 2D for Cosmic Café Tycoon and Orbit Rescue.
+for the 3D games and hand-drawn Canvas 2D for Cosmic Café Tycoon, Orbit Rescue and Hoop Shot Arena.
 No build step, no dependencies to install, no tracking. Open `index.html`
 or serve the folder with any static server.
 

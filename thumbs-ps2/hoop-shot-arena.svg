@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="HOOP SHOT ARENA — out-shoot the rival, mind the wind">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a1e7a"/><stop offset=".55" stop-color="#2c1258"/><stop offset="1" stop-color="#180838"/></linearGradient>
+<linearGradient id="title" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d6"/><stop offset=".4" stop-color="#ffb254"/><stop offset=".75" stop-color="#ff6b4a"/><stop offset="1" stop-color="#ff2e63"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb254" stop-opacity=".8"/><stop offset="1" stop-color="#ffb254" stop-opacity="0"/></radialGradient>
+<linearGradient id="court" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0a55c"/><stop offset="1" stop-color="#a96c2c"/></linearGradient>
+<linearGradient id="ball" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#ffb254"/><stop offset=".55" stop-color="#f2762e"/><stop offset="1" stop-color="#c24e14"/></linearGradient>
+</defs>
+<rect width="1280" height="640" fill="url(#bg)"/>
+<!-- crowd -->
+<g opacity=".9">
+<g fill="#ff8fab"><circle cx="60" cy="150" r="13"/><circle cx="220" cy="138" r="12"/><circle cx="420" cy="152" r="13"/><circle cx="700" cy="140" r="12"/><circle cx="980" cy="150" r="13"/><circle cx="1180" cy="140" r="12"/></g>
+<g fill="#ffd166"><circle cx="140" cy="176" r="12"/><circle cx="330" cy="184" r="13"/><circle cx="560" cy="172" r="12"/><circle cx="840" cy="182" r="13"/><circle cx="1080" cy="174" r="12"/></g>
+<g fill="#5ec8ff"><circle cx="90" cy="208" r="12"/><circle cx="270" cy="216" r="12"/><circle cx="500" cy="206" r="13"/><circle cx="770" cy="214" r="12"/><circle cx="1010" cy="208" r="13"/><circle cx="1210" cy="212" r="12"/></g>
+<g fill="#7bf1a8"><circle cx="180" cy="128" r="11"/><circle cx="620" cy="160" r="11"/><circle cx="900" cy="126" r="11"/><circle cx="1140" cy="182" r="11"/></g>
+</g>
+<rect y="232" width="1280" height="6" fill="#ffd166" opacity=".85"/>
+<!-- floodlights -->
+<g fill="#fff3d6" opacity=".14"><polygon points="180,40 640,560 60,560"/><polygon points="1100,40 1280,560 760,560"/></g>
+<circle cx="180" cy="44" r="16" fill="#fff3d6"/><circle cx="1100" cy="44" r="16" fill="#fff3d6"/>
+<!-- court -->
+<rect y="548" width="1280" height="92" fill="url(#court)"/>
+<rect x="900" y="548" width="380" height="92" fill="#d81f4e" opacity=".45"/>
+<g stroke="#ffffff" stroke-width="5" fill="none" opacity=".85">
+<path d="M0 552 L1280 552"/><rect x="900" y="552" width="376" height="84"/>
+<ellipse cx="560" cy="596" rx="130" ry="30"/>
+<path d="M760 640 A300 300 0 0 1 1180 548"/>
+</g>
+<text x="560" y="606" text-anchor="middle" font-family="'Trebuchet MS','Segoe UI',sans-serif" font-size="30" font-weight="900" fill="#ffffff" opacity=".85">POP!</text>
+<!-- hoop -->
+<g>
+<rect x="1146" y="300" width="26" height="252" fill="#3a2a5e"/>
+<rect x="1116" y="536" width="86" height="18" rx="7" fill="#2c1c4a"/>
+<rect x="1064" y="196" width="96" height="128" rx="9" fill="#cfeeff" opacity=".92"/>
+<rect x="1064" y="196" width="96" height="128" rx="9" fill="none" stroke="#ffffff" stroke-width="6"/>
+<rect x="1078" y="238" width="52" height="58" fill="none" stroke="#ff5e3d" stroke-width="6"/>
+<ellipse cx="1024" cy="310" rx="52" ry="12" fill="none" stroke="#ff5e3d" stroke-width="9"/>
+<g stroke="#ffffff" stroke-width="4" fill="none" opacity=".9">
+<path d="M976 314 L1000 392"/><path d="M1000 318 L1012 394"/><path d="M1024 320 L1024 396"/>
+<path d="M1048 318 L1036 394"/><path d="M1072 314 L1048 392"/>
+<path d="M984 348 Q1024 362 1064 348"/><path d="M994 376 Q1024 388 1054 376"/>
+</g>
+<!-- wind flag -->
+<polygon points="1172,262 1236,274 1172,288" fill="#ffd166"/>
+</g>
+<!-- arc preview -->
+<g fill="#ffd166">
+<circle cx="430" cy="330" r="8"/><circle cx="520" cy="262" r="8"/><circle cx="620" cy="218" r="8"/>
+<circle cx="730" cy="200" r="8"/><circle cx="835" cy="214" r="8"/><circle cx="930" cy="252" r="8"/>
+</g>
+<!-- ball in flight, on fire -->
+<circle cx="985" cy="272" r="66" fill="url(#glow)"/>
+<g transform="translate(985,272) rotate(24)">
+<circle r="34" fill="url(#ball)"/>
+<g stroke="#5a2008" stroke-width="4" fill="none">
+<path d="M-34 0 L34 0"/><path d="M0 -34 L0 34"/>
+<ellipse cx="-33" cy="0" rx="18" ry="34"/><ellipse cx="33" cy="0" rx="18" ry="34"/>
+</g>
+<ellipse cx="-12" cy="-16" rx="10" ry="6" fill="#ffffff" opacity=".5" transform="rotate(-30)"/>
+</g>
+<!-- shooter: blue jersey #7, follow-through -->
+<g transform="translate(330,548)">
+<ellipse cx="6" cy="8" rx="64" ry="11" fill="#14061e" opacity=".35"/>
+<g stroke="#f2b98a" stroke-width="24" stroke-linecap="round" fill="none">
+<path d="M-8 -96 L-30 -52 L-46 -12"/><path d="M14 -96 L38 -56 L30 -16"/>
+</g>
+<g fill="#ff5e8a"><path d="M-66 -14 L-26 -14 L-24 -2 L-66 -2 Z"/><path d="M12 -18 L52 -18 L54 -4 L12 -4 Z"/></g>
+<g fill="#ffffff"><rect x="-66" y="-6" width="42" height="5"/><rect x="12" y="-8" width="42" height="5"/></g>
+<path d="M-30 -150 L34 -146 L28 -84 L-24 -84 Z" fill="#0b3d63"/>
+<path d="M-32 -216 L36 -210 L30 -140 L-26 -140 Z" fill="#1287c9"/>
+<rect x="-28" y="-148" width="58" height="9" fill="#ffd166"/>
+<text x="2" y="-162" text-anchor="middle" font-family="'Trebuchet MS','Segoe UI',sans-serif" font-size="42" font-weight="900" fill="#ffffff">7</text>
+<g stroke="#f2b98a" stroke-width="21" stroke-linecap="round" fill="none">
+<path d="M-24 -202 L-52 -160 L-44 -118"/>
+<path d="M26 -204 L62 -248 L84 -300"/>
+</g>
+<circle cx="86" cy="-304" r="12" fill="#f2b98a"/>
+<circle cx="8" cy="-252" r="34" fill="#f2b98a"/>
+<path d="M-26 -262 L-34 -300 L-14 -284 L-12 -314 L4 -292 L16 -316 L22 -290 L40 -302 L36 -268 Q10 -284 -12 -280 Q-24 -278 -26 -262 Z" fill="#232946"/>
+<rect x="-27" y="-278" width="68" height="15" rx="6" fill="#ffb254" transform="rotate(-4 8 -270)"/>
+<path d="M-26 -268 Q-52 -258 -58 -236" stroke="#ffb254" stroke-width="9" fill="none" stroke-linecap="round"/>
+<ellipse cx="24" cy="-250" rx="8" ry="11" fill="#ffffff"/>
+<ellipse cx="27" cy="-252" rx="4.6" ry="7" fill="#1463a8"/>
+<circle cx="25" cy="-256" r="2.2" fill="#ffffff"/>
+<path d="M12 -266 L34 -262" stroke="#2a1a12" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M14 -230 Q24 -222 34 -230" stroke="#7a3520" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+</g>
+<!-- rival watching: red jersey #23 -->
+<g transform="translate(120,548)">
+<ellipse cx="4" cy="8" rx="54" ry="10" fill="#14061e" opacity=".35"/>
+<g stroke="#8a5a3b" stroke-width="22" stroke-linecap="round" fill="none">
+<path d="M-8 -88 L-26 -44 L-34 -8"/><path d="M14 -88 L32 -44 L38 -8"/>
+</g>
+<g fill="#ffd166"><path d="M-54 -10 L-16 -10 L-14 0 L-54 0 Z"/><path d="M20 -10 L58 -10 L60 0 L20 0 Z"/></g>
+<path d="M-26 -138 L30 -134 L25 -78 L-21 -78 Z" fill="#4a0e24"/>
+<path d="M-28 -198 L32 -193 L27 -130 L-23 -130 Z" fill="#d81f4e"/>
+<rect x="-25" y="-138" width="52" height="8" fill="#ffffff"/>
+<text x="2" y="-150" text-anchor="middle" font-family="'Trebuchet MS','Segoe UI',sans-serif" font-size="34" font-weight="900" fill="#ffffff">23</text>
+<g stroke="#8a5a3b" stroke-width="19" stroke-linecap="round" fill="none">
+<path d="M-20 -186 L-40 -140 L-32 -104"/>
+<path d="M24 -186 L44 -142 L36 -106"/>
+</g>
+<circle cx="6" cy="-232" r="31" fill="#8a5a3b"/>
+<path d="M-24 -240 L-28 -272 L-10 -258 L-6 -284 L8 -262 L20 -282 L24 -256 L38 -264 L32 -238 Q8 -252 -10 -249 Q-21 -247 -24 -240 Z" fill="#151312"/>
+<rect x="-24" y="-256" width="61" height="14" rx="6" fill="#ff2e63" transform="rotate(-4 6 -249)"/>
+<ellipse cx="21" cy="-230" rx="7" ry="10" fill="#ffffff"/>
+<ellipse cx="24" cy="-230" rx="4" ry="6.4" fill="#7a2b12"/>
+<circle cx="22" cy="-234" r="2" fill="#ffffff"/>
+<path d="M10 -245 L30 -240" stroke="#2a1a12" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M12 -212 L28 -213" stroke="#4a2010" stroke-width="4.5" stroke-linecap="round"/>
+</g>
+<!-- confetti -->
+<g>
+<rect x="470" y="120" width="14" height="8" fill="#ffd166" transform="rotate(24 477 124)"/>
+<rect x="700" y="90" width="14" height="8" fill="#ff5e8a" transform="rotate(-18 707 94)"/>
+<rect x="880" y="140" width="14" height="8" fill="#5ec8ff" transform="rotate(40 887 144)"/>
+<rect x="300" y="96" width="14" height="8" fill="#7bf1a8" transform="rotate(-30 307 100)"/>
+<rect x="1060" y="110" width="14" height="8" fill="#ff8a3d" transform="rotate(14 1067 114)"/>
+</g>
+<!-- title -->
+<text x="640" y="118" text-anchor="middle" font-family="'Trebuchet MS','Segoe UI',sans-serif" font-size="92" font-weight="900" letter-spacing="2" fill="url(#title)" stroke="#2c0a3e" stroke-width="11" paint-order="stroke">HOOP SHOT ARENA</text>
+<text x="640" y="618" text-anchor="middle" font-family="'Trebuchet MS','Segoe UI',sans-serif" font-size="31" font-weight="800" fill="#ffe9d2" stroke="#2c0a3e" stroke-width="6" paint-order="stroke">Angle · power · wind — out-shoot the rival!</text>
+</svg>
