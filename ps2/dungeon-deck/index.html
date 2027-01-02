@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dungeon Deck — POP! ARCADE</title>
+<meta name="description" content="Dungeon Deck: a deckbuilding card battler. Build your deck floor by floor, read enemy intents, and face the Dread Warden.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--gold:#ffd166;--pink:#ff5e8a;--teal:#2dd4bf;--violet:#8b5cf6;--ink:#fff7e8}
+html,body{height:100%;overflow:hidden;background:#120826;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:var(--ink)}
+button{font-family:inherit;cursor:pointer}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 46%,rgba(5,0,18,.62) 100%)}
+.screen{position:fixed;inset:0;z-index:2;display:none;flex-direction:column}
+.screen.on{display:flex}
+/* ---------- splash / loading ---------- */
+#splash{align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#3b1470,#120826 72%);z-index:60}
+#splash .logo{font-size:clamp(38px,9vw,84px);font-weight:900;letter-spacing:2px;text-align:center;line-height:1.02;
+ background:linear-gradient(180deg,#fff3d6,#ffb254 45%,#ff6b4a 75%,#ff2e63);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 4px 0 rgba(44,10,62,.9)) drop-shadow(0 0 26px rgba(255,110,80,.45));animation:logoIn .8s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes logoIn{from{opacity:0;transform:translateY(46px) scale(.8) rotate(-3deg)}to{opacity:1;transform:none}}
+#splash .sub{margin-top:10px;font-weight:800;letter-spacing:4px;color:#cdb8ff;font-size:clamp(11px,2.4vw,15px)}
+.loadbar{width:min(420px,78vw);height:16px;margin-top:34px;border:3px solid #5b3a9e;border-radius:99px;background:rgba(10,4,30,.75);overflow:hidden}
+.loadbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold),var(--pink));transition:width .18s}
+#loadMsg{margin-top:12px;color:#e8dcff;font-weight:700;font-size:14px;min-height:20px}
+/* ---------- menu ---------- */
+#menu{align-items:center;justify-content:center;padding:18px;text-align:center}
+#menu .logo{font-size:clamp(40px,9.5vw,92px);font-weight:900;letter-spacing:2px;line-height:1.02;
+ background:linear-gradient(180deg,#fff3d6,#ffb254 45%,#ff6b4a 75%,#ff2e63);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 4px 0 rgba(44,10,62,.9)) drop-shadow(0 0 26px rgba(255,110,80,.45));animation:floaty 3.2s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-.4deg)}50%{transform:translateY(-9px) rotate(.4deg)}}
+#menu .tag{margin:8px 0 4px;font-weight:800;color:#e8dcff;text-shadow:0 2px 8px #000;font-size:clamp(13px,2.6vw,18px)}
+#menuHero{width:clamp(150px,30vh,240px);margin:2px 0 -6px;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55));animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.best{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0 16px}
+.best span{background:rgba(24,10,54,.82);border:2px solid #5b3a9e;border-radius:99px;padding:6px 16px;font-weight:900;font-size:14px}
+.best b{color:var(--gold)}
+.bigbtn{border:none;border-radius:99px;padding:16px 46px;font-size:clamp(18px,3.4vw,24px);font-weight:900;letter-spacing:1px;color:#fff;
+ background:linear-gradient(180deg,#ff8a5c,#ff2e63);box-shadow:0 7px 0 #8f1038,0 16px 34px rgba(255,46,99,.45);transition:transform .12s,box-shadow .12s}
+.bigbtn:hover{transform:translateY(-3px) scale(1.03)}
+.bigbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #8f1038}
+.ghostbtn{margin-top:14px;background:rgba(24,10,54,.85);color:#e8dcff;border:2px solid #7a55c7;border-radius:99px;padding:10px 30px;font-weight:900;font-size:15px}
+.ghostbtn:hover{border-color:var(--gold);color:var(--gold)}
+.menurow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+.keys{margin-top:16px;color:#b9a5e8;font-size:13px;font-weight:700;text-shadow:0 1px 4px #000}
+.fancard{position:absolute;width:104px;height:146px;border-radius:14px;border:3px solid var(--gold);opacity:.9;pointer-events:none;
+ background:linear-gradient(160deg,#3b1470,#1a0b3d);box-shadow:0 18px 34px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
+.fancard svg{width:56px;height:56px}
+.fc1{left:6%;top:16%;transform:rotate(-14deg);animation:fan1 4s ease-in-out infinite}
+.fc2{right:6%;top:14%;transform:rotate(13deg);animation:fan2 4.6s ease-in-out infinite}
+.fc3{left:10%;bottom:10%;transform:rotate(9deg);animation:fan2 5.2s ease-in-out infinite}
+.fc4{right:10%;bottom:12%;transform:rotate(-10deg);animation:fan1 4.4s ease-in-out infinite}
+@keyframes fan1{0%,100%{margin-top:0}50%{margin-top:-16px}}
+@keyframes fan2{0%,100%{margin-top:0}50%{margin-top:14px}}
+@media(max-width:760px){.fancard{display:none}}
+/* ---------- battle ---------- */
+#hud{position:relative;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 12px;flex-wrap:wrap}
+.pill{background:rgba(18,7,44,.86);border:2px solid #5b3a9e;border-radius:99px;padding:6px 14px;font-weight:900;font-size:14px;display:flex;align-items:center;gap:7px}
+.pill svg{width:17px;height:17px}
+#floorPill{color:var(--gold);border-color:#a97b1e}
+#relicBar{display:flex;gap:6px}
+.relic{width:34px;height:34px;border-radius:10px;background:rgba(18,7,44,.9);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(255,209,102,.35)}
+.relic svg{width:21px;height:21px}
+.hudbtn{margin-left:auto;display:flex;gap:8px}
+.iconbtn{width:42px;height:42px;border-radius:50%;border:2px solid #7a55c7;background:rgba(18,7,44,.9);color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center}
+.iconbtn:hover{border-color:var(--gold);color:var(--gold)}
+#arena{position:relative;flex:1;min-height:0}
+.fighter{position:absolute;bottom:4%;width:clamp(170px,34vh,300px);text-align:center;transition:transform .28s cubic-bezier(.3,1.4,.5,1),opacity .5s,filter .15s}
+#heroBox{left:7%}
+#enemyBox{right:7%}
+.fighter .art{animation:bob 2.8s ease-in-out infinite;filter:drop-shadow(0 16px 18px rgba(0,0,0,.55))}
+.fighter .art svg{width:100%;height:auto;display:block}
+.fighter .shadow{height:20px;margin:-8px auto 0;width:72%;background:radial-gradient(ellipse,rgba(0,0,0,.6),transparent 70%);border-radius:50%}
+.nameplate{display:inline-block;margin-top:2px;background:rgba(14,5,38,.88);border:2px solid #5b3a9e;border-radius:12px;padding:5px 14px 7px;min-width:168px}
+.nameplate .nm{font-weight:900;font-size:15px;letter-spacing:.4px}
+.hpbar{height:15px;border-radius:99px;background:#2a0f1e;border:2px solid rgba(255,255,255,.25);overflow:hidden;margin-top:4px;position:relative}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#ff2e63,#ff7a59);border-radius:99px;transition:width .45s cubic-bezier(.2,1,.4,1)}
+#heroBox .hpbar i{background:linear-gradient(90deg,#12b76a,#7bf1a8)}
+.hptext{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;text-shadow:0 1px 3px #000}
+.badges{display:flex;gap:5px;justify-content:center;margin-top:5px;flex-wrap:wrap;min-height:24px}
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:900;border:2px solid}
+.badge svg{width:13px;height:13px}
+.b-block{background:#0b2c4a;border-color:#5ec8ff;color:#bfe9ff}
+.b-poison{background:#12351c;border-color:#4ade80;color:#bbf7d0}
+.b-burn{background:#3d1408;border-color:#ff8a3d;color:#ffd9b8}
+.b-weak{background:#2c1c4a;border-color:#a78bfa;color:#ddd6fe}
+.b-vuln{background:#3d0a24;border-color:#ff5e8a;color:#ffd3e2}
+.b-str{background:#3a2a08;border-color:var(--gold);color:#ffe9b8}
+.b-thorn{background:#0d2b26;border-color:var(--teal);color:#b8fff2}
+#intent{position:absolute;top:-64px;left:50%;transform:translateX(-50%);background:rgba(30,6,20,.92);border:2.5px solid #ff5e8a;border-radius:16px;
+ padding:6px 16px;font-weight:900;font-size:17px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 22px rgba(0,0,0,.5);white-space:nowrap;animation:intentPulse 1.6s ease-in-out infinite;z-index:4}
+#intent svg{width:22px;height:22px}
+#intent small{display:block;font-size:10px;letter-spacing:2px;color:#ffb3c8;text-align:center}
+@keyframes intentPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.07)}}
+.shieldBubble{position:absolute;inset:6% 2%;border-radius:50%;border:4px solid rgba(94,200,255,.85);background:radial-gradient(ellipse,transparent 55%,rgba(94,200,255,.28));
+ box-shadow:0 0 34px rgba(94,200,255,.55),inset 0 0 34px rgba(94,200,255,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:3}
+.shieldBubble.on{opacity:1;animation:shieldPulse 1.4s ease-in-out infinite}
+@keyframes shieldPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.lungeR{transform:translateX(58px) rotate(2deg)!important}
+.lungeL{transform:translateX(-58px) rotate(-2deg)!important}
+.castGlow{filter:drop-shadow(0 0 30px rgba(255,209,102,.95))!important}
+.hitShake{animation:shake .42s}
+.hitFlash .art{filter:brightness(2.6) saturate(.3) drop-shadow(0 0 22px #ff2e63)!important}
+@keyframes shake{0%,100%{margin-left:0}20%{margin-left:-13px}40%{margin-left:11px}60%{margin-left:-8px}80%{margin-left:6px}}
+.dissolve{opacity:0!important;transform:translateY(-46px) scale(.86)!important;filter:blur(7px) brightness(2)}
+.floatNum{position:absolute;z-index:9;font-weight:900;font-size:clamp(24px,4.6vh,38px);pointer-events:none;text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.4);
+ animation:floatUp 1.05s cubic-bezier(.2,.9,.4,1) both;transform:translateX(-50%)}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,14px) scale(.6)}18%{opacity:1;transform:translate(-50%,0) scale(1.18)}100%{opacity:0;transform:translate(-50%,-84px) scale(1)}}
+.slashFx{position:absolute;z-index:8;width:190px;height:190px;pointer-events:none;transform:translate(-50%,-50%)}
+.slashFx path{stroke-dasharray:320;stroke-dashoffset:320;animation:slashDraw .34s ease-out both}
+@keyframes slashDraw{to{stroke-dashoffset:0}}
+#floorBanner{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;
+ background:radial-gradient(ellipse,rgba(10,2,30,.25),rgba(10,2,30,.78))}
+#floorBanner.on{display:flex}
+#floorBanner .fb1{font-size:clamp(15px,3vw,20px);letter-spacing:7px;font-weight:900;color:var(--gold)}
+#floorBanner .fb2{font-size:clamp(34px,8vw,68px);font-weight:900;text-shadow:0 4px 0 rgba(44,10,62,.9),0 0 34px rgba(255,110,80,.55);animation:logoIn .55s cubic-bezier(.2,1.6,.4,1) both;text-align:center;padding:0 14px}
+#turnBanner{position:absolute;top:12%;left:50%;transform:translateX(-50%);z-index:15;font-size:clamp(20px,4.4vw,32px);font-weight:900;letter-spacing:3px;
+ text-shadow:0 3px 0 rgba(0,0,0,.6),0 0 24px rgba(45,212,191,.6);opacity:0;pointer-events:none;white-space:nowrap}
+#turnBanner.show{animation:turnIn 1.15s ease both}
+@keyframes turnIn{0%{opacity:0;transform:translate(-50%,18px) scale(.8)}22%{opacity:1;transform:translate(-50%,0) scale(1.06)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-16px)}}
+/* hand / cards */
+#handZone{position:relative;z-index:6;padding:0 10px 12px}
+#potions{position:absolute;left:12px;bottom:14px;display:flex;gap:8px;z-index:7}
+.potion{width:52px;height:52px;border-radius:16px;border:2.5px solid #7a55c7;background:rgba(18,7,44,.92);display:flex;align-items:center;justify-content:center;position:relative}
+.potion svg{width:32px;height:32px}
+.potion:hover{border-color:var(--gold);transform:translateY(-4px)}
+.potion .tip{position:absolute;bottom:58px;left:0;background:#160838;border:2px solid var(--gold);border-radius:10px;padding:5px 10px;font-size:12px;font-weight:800;white-space:nowrap;display:none}
+.potion:hover .tip{display:block}
+#energyOrb{position:absolute;left:12px;bottom:78px;width:74px;height:74px;border-radius:50%;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:radial-gradient(circle at 34% 28%,#fff3b0,#ffb254 42%,#ff6b4a 78%);border:4px solid #ffe9b8;box-shadow:0 0 30px rgba(255,178,84,.75),0 10px 22px rgba(0,0,0,.5);color:#5a1c05}
+#energyOrb .en{font-size:27px;font-weight:900;line-height:1}
+#energyOrb .el{font-size:9px;font-weight:900;letter-spacing:2px}
+#endTurn{position:absolute;right:14px;bottom:16px;z-index:7;border:none;border-radius:99px;padding:16px 34px;font-size:18px;font-weight:900;color:#06281f;
+ background:linear-gradient(180deg,#7bf1d8,#14b8a6);box-shadow:0 6px 0 #0b6b5e,0 14px 30px rgba(20,184,166,.45);transition:transform .12s}
+#endTurn:hover{transform:translateY(-3px)}
+#endTurn:disabled{filter:grayscale(.8) brightness(.6);transform:none;cursor:default}
+#piles{position:absolute;right:14px;bottom:86px;z-index:7;display:flex;gap:8px}
+.pile{background:rgba(18,7,44,.9);border:2px solid #5b3a9e;border-radius:12px;padding:5px 11px;font-weight:900;font-size:13px;text-align:center}
+.pile small{display:block;font-size:9px;letter-spacing:1.6px;color:#b9a5e8}
+#hand{display:flex;justify-content:center;align-items:flex-end;min-height:214px;padding:0 120px 18px}
+.card{width:138px;height:192px;margin:0 -9px;border-radius:16px;border:3px solid #8a6a2f;position:relative;flex:0 0 auto;text-align:left;color:var(--ink);
+ background:linear-gradient(165deg,#3d1a78,#1c0b42 62%);box-shadow:0 14px 26px rgba(0,0,0,.55);transition:transform .16s,box-shadow .16s,filter .16s;padding:0;overflow:visible}
+.card:hover:not(:disabled),.card:focus-visible:not(:disabled){transform:translateY(-34px) scale(1.09) rotate(0deg)!important;z-index:12;box-shadow:0 24px 40px rgba(0,0,0,.65),0 0 26px rgba(255,209,102,.5)}
+.card:disabled{filter:grayscale(.75) brightness(.55);cursor:default}
+.card .cost{position:absolute;top:-13px;left:-11px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;color:#5a1c05;z-index:2;
+ background:radial-gradient(circle at 34% 28%,#fff3b0,#ffb254 45%,#ff6b4a);border:3px solid #ffe9b8;box-shadow:0 5px 12px rgba(0,0,0,.5)}
+.card .cname{padding:12px 8px 4px 30px;font-weight:900;font-size:15px;line-height:1.08;min-height:46px;text-shadow:0 2px 4px #000}
+.card .cart{height:66px;margin:0 9px;border-radius:11px;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.28);overflow:hidden}
+.card .cart svg{width:52px;height:52px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.card .ctype{text-align:center;font-size:10px;font-weight:900;letter-spacing:2.4px;margin-top:6px;color:#ffd9a8}
+.card .ctext{padding:3px 11px 8px;font-size:12.5px;font-weight:700;line-height:1.28;text-align:center;color:#f3eaff}
+.card .ctext b{color:var(--gold)}
+.card.r-uncommon{border-color:#2dd4bf}
+.card.r-rare{border-color:var(--gold);box-shadow:0 14px 26px rgba(0,0,0,.55),0 0 20px rgba(255,209,102,.45)}
+.card .key{position:absolute;bottom:5px;right:8px;font-size:10px;font-weight:900;color:#9d86d8}
+.card.playing{animation:cardPlay .42s cubic-bezier(.3,1.3,.5,1) both;z-index:13}
+@keyframes cardPlay{40%{transform:translateY(-92px) scale(1.16) rotate(-3deg);opacity:1}100%{transform:translateY(-150px) scale(.7) rotate(7deg);opacity:0}}
+/* overlays */
+.overlay{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(8,2,26,.74);backdrop-filter:blur(4px)}
+.overlay.on{display:flex}
+.panel{background:linear-gradient(165deg,#341463,#170838 70%);border:3px solid #7a55c7;border-radius:26px;padding:26px 28px;max-width:760px;width:100%;
+ text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.7),0 0 40px rgba(139,92,246,.35);animation:logoIn .45s cubic-bezier(.2,1.5,.4,1) both;max-height:92vh;overflow:auto}
+.panel h2{font-size:clamp(26px,5.6vw,42px);font-weight:900;letter-spacing:1px;
+ background:linear-gradient(180deg,#fff3d6,#ffb254 55%,#ff2e63);-webkit-background-clip:text;background-clip:text;color:transparent}
+.panel p{margin:10px 0;font-weight:700;color:#e8dcff;line-height:1.45}
+.rewardRow{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:18px 0 8px}
+.rewardRow .card{margin:0;width:152px;height:212px}
+.rewardRow .card:hover{transform:translateY(-12px) scale(1.05)!important}
+.rewardRow .card .cart{height:76px}
+#rewardNote{color:var(--gold);font-weight:900;min-height:24px}
+.statgrid{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.statgrid div{background:rgba(10,4,30,.7);border:2px solid #5b3a9e;border-radius:16px;padding:12px 20px;min-width:118px}
+.statgrid b{display:block;font-size:26px;color:var(--gold)}
+.statgrid span{font-size:11px;font-weight:900;letter-spacing:1.8px;color:#b9a5e8}
+.howto{text-align:left;max-width:560px;margin:12px auto}
+.howto li{margin:9px 0 9px 20px;font-weight:700;color:#f3eaff;line-height:1.4}
+.howto b{color:var(--gold)}
+@media(max-width:900px){
+ #hand{padding:0 2px 14px;min-height:172px}
+ .card{width:min(104px,20.5vw);height:150px;margin:0 -6px}
+ .card .cname{font-size:11.5px;min-height:38px;padding-left:24px}
+ .card .cost{width:32px;height:32px;font-size:15px;top:-10px;left:-8px}
+ .card .cart{height:40px;margin:0 6px}.card .cart svg{width:32px;height:32px}
+ .card .ctype{font-size:8.5px;letter-spacing:1.2px}
+ .card .ctext{font-size:10px;padding:2px 6px}
+ .fighter{width:clamp(138px,30vw,210px);bottom:15%}
+ #heroBox{left:2%}#enemyBox{right:2%}
+ .nameplate{min-width:106px;padding:4px 8px 6px}.nameplate .nm{font-size:11.5px}
+ #intent{top:-52px;font-size:14px;padding:4px 11px}
+ #energyOrb{width:58px;height:58px;bottom:188px;left:8px}#energyOrb .en{font-size:21px}
+ #potions{bottom:192px;left:74px}.potion{width:44px;height:44px}
+ #endTurn{padding:13px 20px;font-size:15px;bottom:192px;right:8px}
+ #piles{position:fixed;bottom:auto;top:118px;right:8px}
+ .pill{font-size:12px;padding:5px 10px}
+}
+@media(max-height:560px){.fighter{width:clamp(120px,36vh,190px)}#hand{min-height:140px}.card{height:138px}.card .cart{height:36px}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><div id="vignette"></div>
+
+<section id="splash" class="screen on">
+ <div class="logo">DUNGEON<br>DECK</div>
+ <div class="sub">A DECKBUILDING DESCENT</div>
+ <div class="loadbar"><i id="loadFill"></i></div>
+ <div id="loadMsg">Shuffling the deck…</div>
+</section>
+
+<section id="menu" class="screen">
+ <div class="fancard fc1" data-icon="sword"></div><div class="fancard fc2" data-icon="shield"></div>
+ <div class="fancard fc3" data-icon="flame"></div><div class="fancard fc4" data-icon="star"></div>
+ <div class="logo">DUNGEON DECK</div>
+ <div class="tag">Build your deck floor by floor. Read the enemy. Face the Dread Warden.</div>
+ <div id="menuHero"></div>
+ <div class="best">
+  <span>Best floor <b id="bestFloor">—</b></span>
+  <span>Best score <b id="bestScore">0</b></span>
+  <span>Victories <b id="bestWins">0</b></span>
+ </div>
+ <div class="menurow">
+  <button class="bigbtn" id="startBtn">▶ START DESCENT</button>
+ </div>
+ <div class="menurow">
+  <button class="ghostbtn" id="howBtn">How to Play</button>
+  <button class="ghostbtn" id="muteBtnMenu">Sound: ON</button>
+ </div>
+ <div class="keys">Cards: click / tap or keys 1–9 &nbsp;·&nbsp; End turn: E &nbsp;·&nbsp; Potion: Q &nbsp;·&nbsp; Pause: P &nbsp;·&nbsp; Mute: M</div>
+</section>
+
+<section id="battle" class="screen">
+ <div id="hud">
+  <span class="pill" id="floorPill"></span>
+  <span class="pill" id="scorePill"></span>
+  <span class="pill" id="deckPill"></span>
+  <div id="relicBar" aria-label="Relics"></div>
+  <div class="hudbtn">
+   <button class="iconbtn" id="muteBtn" aria-label="Mute">♪</button>
+   <button class="iconbtn" id="pauseBtn" aria-label="Pause">❚❚</button>
+  </div>
+ </div>
+ <div id="arena">
+  <div id="turnBanner"></div>
+  <div class="fighter" id="heroBox">
+   <div class="shieldBubble" id="heroShield"></div>
+   <div class="art" id="heroArt"></div><div class="shadow"></div>
+   <div class="nameplate"><div class="nm">Lyra, Deck Knight</div>
+    <div class="hpbar"><i id="heroHpFill"></i><div class="hptext" id="heroHpText"></div></div>
+    <div class="badges" id="heroBadges"></div></div>
+  </div>
+  <div class="fighter" id="enemyBox">
+   <div id="intent"></div>
+   <div class="shieldBubble" id="enemyShield"></div>
+   <div class="art" id="enemyArt"></div><div class="shadow"></div>
+   <div class="nameplate"><div class="nm" id="enemyName"></div>
+    <div class="hpbar"><i id="enemyHpFill"></i><div class="hptext" id="enemyHpText"></div></div>
+    <div class="badges" id="enemyBadges"></div></div>
+  </div>
+  <div id="floorBanner"><div class="fb1" id="fb1"></div><div class="fb2" id="fb2"></div></div>
+ </div>
+ <div id="handZone">
+  <div id="energyOrb"><div class="en" id="energyNum">3</div><div class="el">ENERGY</div></div>
+  <div id="potions"></div>
+  <div id="piles">
+   <div class="pile"><small>DRAW</small><span id="drawCount">0</span></div>
+   <div class="pile"><small>DISCARD</small><span id="discardCount">0</span></div>
+  </div>
+  <div id="hand"></div>
+  <button id="endTurn">END TURN ▸</button>
+ </div>
+</section>
+
+<div class="overlay" id="howOverlay"><div class="panel">
+ <h2>HOW TO PLAY</h2>
+ <ul class="howto">
+  <li>Each turn you draw <b>5 cards</b> and get <b>3 Energy</b>. Click a card (or press 1–9) to play it.</li>
+  <li>The bubble above the enemy is its <b>intent</b> — exactly what it will do after you end your turn. Block before a big hit!</li>
+  <li><b>Block</b> absorbs damage, then fades at the start of your next turn.</li>
+  <li><b>Poison</b> and <b>Burn</b> tick every enemy turn. <b>Weak</b> cuts attack damage. <b>Vulnerable</b> makes hits land 50% harder.</li>
+  <li>Win a battle, then <b>choose 1 of 3 cards</b> to grow your deck. Relics and potions drop along the way — click a potion (or Q) to drink it.</li>
+  <li>Survive <b>8 floors</b>. The Dread Warden waits at the bottom…</li>
+ </ul>
+ <button class="bigbtn" id="howClose">GOT IT</button>
+</div></div>
+
+<div class="overlay" id="pauseOverlay"><div class="panel">
+ <h2>PAUSED</h2><p id="pauseInfo"></p>
+ <div class="menurow" style="flex-direction:column;gap:6px">
+  <button class="bigbtn" id="resumeBtn">▶ RESUME</button>
+  <button class="ghostbtn" id="restartBtn">Restart Run</button>
+  <button class="ghostbtn" id="quitBtn">Quit to Menu</button>
+ </div>
+</div></div>
+
+<div class="overlay" id="rewardOverlay"><div class="panel">
+ <h2 id="rewardTitle">VICTORY!</h2>
+ <p id="rewardNote"></p>
+ <p>Choose a card to add to your deck:</p>
+ <div class="rewardRow" id="rewardRow"></div>
+ <button class="ghostbtn" id="skipReward">Skip — heal 6 HP instead</button>
+</div></div>
+
+<div class="overlay" id="endOverlay"><div class="panel">
+ <h2 id="endTitle"></h2><p id="endText"></p>
+ <div class="statgrid" id="endStats"></div>
+ <div class="menurow" style="flex-direction:column;gap:6px">
+  <button class="bigbtn" id="againBtn">↻ NEW DESCENT</button>
+  <button class="ghostbtn" id="endMenuBtn">Back to Menu</button>
+ </div>
+</div></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+/* ---------------- icons (inline SVG, no emoji) ---------------- */
+const ICONS={
+ sword:'<path d="M14 86 L74 26 L86 14 L84 34 L30 88 Z" fill="#dbeafe"/><path d="M20 68 L34 82 L26 90 L12 76 Z" fill="#ffd166"/><rect x="6" y="84" width="18" height="9" rx="4" transform="rotate(-45 15 88)" fill="#8a5a2b"/>',
+ shield:'<path d="M50 6 L86 18 V48 C86 72 70 86 50 96 C30 86 14 72 14 48 V18 Z" fill="#5ec8ff"/><path d="M50 16 L76 25 V48 C76 66 64 78 50 86 C36 78 24 66 24 48 V25 Z" fill="#1287c9"/><path d="M50 30 L58 46 L74 47 L62 58 L66 74 L50 65 L34 74 L38 58 L26 47 L42 46 Z" fill="#fff3d6"/>',
+ flame:'<path d="M50 4 C58 24 80 34 80 58 C80 80 66 94 50 94 C34 94 20 80 20 60 C20 44 30 36 36 26 C38 34 42 38 46 40 C44 26 46 14 50 4 Z" fill="#ff6b4a"/><path d="M50 40 C56 52 66 58 66 70 C66 84 58 90 50 90 C42 90 34 84 34 72 C34 60 44 52 50 40 Z" fill="#ffd166"/>',
+ frost:'<g stroke="#a5f3fc" stroke-width="8" stroke-linecap="round"><path d="M50 6 V94"/><path d="M12 28 L88 72"/><path d="M88 28 L12 72"/></g><circle cx="50" cy="50" r="11" fill="#e0faff"/>',
+ poison:'<path d="M42 8 H58 V30 C72 38 80 50 80 66 C80 84 66 94 50 94 C34 94 20 84 20 66 C20 50 28 38 42 30 Z" fill="#22c55e"/><circle cx="40" cy="66" r="7" fill="#bbf7d0"/><circle cx="60" cy="76" r="5" fill="#bbf7d0"/><circle cx="56" cy="54" r="4" fill="#dcfce7"/><rect x="38" y="2" width="24" height="10" rx="3" fill="#a16207"/>',
+ heart:'<path d="M50 88 C20 64 10 46 10 32 C10 16 22 8 34 8 C43 8 49 13 50 18 C51 13 57 8 66 8 C78 8 90 16 90 32 C90 46 80 64 50 88 Z" fill="#ff2e63"/><ellipse cx="32" cy="28" rx="9" ry="6" fill="#ffb3c8" transform="rotate(-24 32 28)"/>',
+ bolt:'<path d="M56 2 L18 56 H42 L34 98 L82 40 H56 Z" fill="#ffd166" stroke="#b45309" stroke-width="3"/>',
+ draw:'<rect x="16" y="22" width="52" height="70" rx="9" fill="#8b5cf6" transform="rotate(-9 42 57)"/><rect x="34" y="12" width="52" height="70" rx="9" fill="#ff5e8a" transform="rotate(8 60 47)"/><path d="M60 30 L66 44 L80 45 L69 54 L73 68 L60 60 L47 68 L51 54 L40 45 L54 44 Z" fill="#fff3d6"/>',
+ star:'<path d="M50 4 L62 36 L96 38 L69 59 L78 92 L50 72 L22 92 L31 59 L4 38 L38 36 Z" fill="#ffd166" stroke="#b45309" stroke-width="3"/>',
+ moon:'<path d="M66 8 C42 16 28 34 28 54 C28 78 46 92 70 92 C58 80 52 66 52 50 C52 32 58 18 66 8 Z" fill="#c4b5fd"/><path d="M76 22 L80 34 L92 35 L83 43 L86 55 L76 48 L66 55 L69 43 L60 35 L72 34 Z" fill="#ffd166"/>',
+ thorn:'<path d="M50 96 C46 66 46 40 50 12" stroke="#14b8a6" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M50 62 C34 58 24 46 22 30 C38 34 48 44 50 62 Z" fill="#2dd4bf"/><path d="M50 44 C66 40 76 28 78 12 C62 16 52 26 50 44 Z" fill="#5eead4"/><path d="M50 80 L34 70 M50 70 L66 60" stroke="#0f766e" stroke-width="6" stroke-linecap="round"/>',
+ fang:'<path d="M26 10 C30 44 38 72 52 92 C58 62 58 34 52 10 Z" fill="#fff7e8"/><path d="M64 10 C66 36 70 56 80 72 C84 48 82 26 78 10 Z" fill="#e8dcff"/><path d="M30 14 C34 40 40 62 50 80" stroke="#ff5e8a" stroke-width="5" fill="none" stroke-linecap="round"/>',
+ eye:'<path d="M6 50 C22 24 40 14 50 14 C60 14 78 24 94 50 C78 76 60 86 50 86 C40 86 22 76 6 50 Z" fill="#f3eaff"/><circle cx="50" cy="50" r="19" fill="#8b5cf6"/><circle cx="50" cy="50" r="9" fill="#1c0b42"/><circle cx="56" cy="43" r="4" fill="#fff"/>',
+ boot:'<path d="M30 6 H58 V52 L88 66 C94 69 94 80 86 80 H30 Z" fill="#b45309"/><rect x="26" y="78" width="68" height="12" rx="5" fill="#5a2d08"/><path d="M58 30 L76 22 L80 34 L60 42 Z" fill="#ffd166"/>',
+ crown:'<path d="M10 78 L16 30 L38 54 L50 20 L62 54 L84 30 L90 78 Z" fill="#ffd166" stroke="#b45309" stroke-width="3"/><circle cx="50" cy="64" r="8" fill="#ff2e63"/><circle cx="28" cy="66" r="6" fill="#5ec8ff"/><circle cx="72" cy="66" r="6" fill="#2dd4bf"/>',
+ gem:'<path d="M28 12 H72 L92 40 L50 92 L8 40 Z" fill="#2dd4bf"/><path d="M8 40 H92 M28 12 L50 40 L72 12 M50 40 V92" stroke="#ccfbf1" stroke-width="4" fill="none"/>',
+ skull:'<path d="M50 8 C74 8 88 26 88 46 C88 60 80 68 72 72 V88 H28 V72 C20 68 12 60 12 46 C12 26 26 8 50 8 Z" fill="#f5efe0"/><circle cx="34" cy="48" r="10" fill="#241436"/><circle cx="66" cy="48" r="10" fill="#241436"/><path d="M50 58 L44 70 H56 Z" fill="#241436"/><path d="M38 88 V78 M50 88 V78 M62 88 V78" stroke="#b8a888" stroke-width="4"/>',
+ buff:'<path d="M50 92 V30 M28 52 L50 28 L72 52" stroke="#7bf1a8" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ debuff:'<path d="M50 8 V70 M28 48 L50 72 L72 48" stroke="#a78bfa" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ charge:'<circle cx="50" cy="50" r="34" fill="none" stroke="#ff8a3d" stroke-width="9"/><circle cx="50" cy="50" r="15" fill="#ff2e63"/><path d="M50 4 V22 M50 78 V96 M4 50 H22 M78 50 H96" stroke="#ffd166" stroke-width="8" stroke-linecap="round"/>'
+};
+const icon=(n,cls)=>'<svg viewBox="0 0 100 100" class="'+(cls||'')+'" aria-hidden="true">'+(ICONS[n]||ICONS.star)+'</svg>';
+
+/* ---------------- characters: detailed anime SVG figures ---------------- */
+function heroSVG(u){u=u||'B';return `<svg viewBox="0 0 300 340" role="img" aria-label="Lyra, Deck Knight">
+<defs><linearGradient id="hHair${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0e7490"/></linearGradient>
+<linearGradient id="hCloak${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#2e1065"/></linearGradient>
+<linearGradient id="hArmor${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#94a3b8"/></linearGradient></defs>
+<path d="M96 92 C58 150 52 248 74 322 L118 300 C104 230 106 160 118 112 Z" fill="url(#hCloak${u})"/>
+<path d="M204 92 C240 152 246 250 226 322 L184 300 C196 230 194 160 182 112 Z" fill="url(#hCloak${u})"/>
+<path d="M118 236 L106 316 L132 316 L140 252 Z" fill="#312e81"/><path d="M182 236 L196 316 L170 316 L162 252 Z" fill="#312e81"/>
+<path d="M100 312 L136 312 L140 332 L94 332 Z" fill="#7c2d12"/><path d="M164 312 L202 312 L210 332 L160 332 Z" fill="#7c2d12"/>
+<path d="M104 148 C104 210 116 244 150 252 C184 244 196 210 196 148 L178 128 H122 Z" fill="url(#hArmor${u})"/>
+<path d="M122 128 H178 L186 176 C172 190 128 190 114 176 Z" fill="#e2e8f0"/>
+<path d="M150 138 L162 158 L150 196 L138 158 Z" fill="#ff2e63"/><circle cx="150" cy="150" r="9" fill="#ffd166"/>
+<rect x="112" y="222" width="76" height="16" rx="7" fill="#7c2d12"/><rect x="140" y="224" width="20" height="12" rx="3" fill="#ffd166"/>
+<path d="M112 240 L150 262 L188 240 L182 282 L150 298 L118 282 Z" fill="#4c1d95"/>
+<g stroke="#f2b98a" stroke-width="21" stroke-linecap="round" fill="none"><path d="M112 150 L76 196 L84 238"/><path d="M190 150 L232 186 L252 150"/></g>
+<circle cx="86" cy="244" r="13" fill="#f2b98a"/><circle cx="254" cy="146" r="13" fill="#f2b98a"/>
+<g transform="rotate(24 254 146)"><path d="M246 146 L252 44 L262 44 L260 146 Z" fill="#e0f2fe"/><path d="M252 44 L257 22 L262 44 Z" fill="#f8fafc"/><rect x="236" y="142" width="36" height="10" rx="5" fill="#ffd166"/><rect x="250" y="150" width="9" height="26" rx="4" fill="#7c2d12"/></g>
+<path d="M52 196 C40 240 48 282 74 306 C96 282 100 236 88 200 C76 188 62 188 52 196 Z" fill="#1287c9" stroke="#bfe9ff" stroke-width="5"/>
+<path d="M70 214 L80 234 L70 262 L60 234 Z" fill="#fff3d6"/>
+<path d="M96 66 C84 130 90 196 108 232 L126 214 C114 168 114 118 122 84 Z" fill="url(#hHair${u})"/>
+<path d="M204 66 C216 130 210 196 192 232 L174 214 C186 168 186 118 178 84 Z" fill="url(#hHair${u})"/>
+<circle cx="150" cy="86" r="52" fill="#ffd9b3"/>
+<path d="M98 84 L92 30 L122 52 L128 14 L150 44 L172 12 L180 50 L208 28 L202 86 C188 58 168 48 150 50 C128 52 108 62 98 84 Z" fill="url(#hHair${u})"/>
+<path d="M104 62 C128 44 172 44 196 62" stroke="#99f6e4" stroke-width="6" fill="none" stroke-linecap="round"/>
+<circle cx="196" cy="52" r="10" fill="#ff5e8a"/><circle cx="210" cy="66" r="8" fill="#ffd166"/>
+<ellipse cx="128" cy="92" rx="10" ry="15" fill="#fff"/><ellipse cx="172" cy="92" rx="10" ry="15" fill="#fff"/>
+<ellipse cx="130" cy="94" rx="6" ry="11" fill="#0e7490"/><ellipse cx="174" cy="94" rx="6" ry="11" fill="#0e7490"/>
+<circle cx="127" cy="87" r="3" fill="#fff"/><circle cx="171" cy="87" r="3" fill="#fff"/>
+<path d="M116 74 L138 70 M162 70 L184 74" stroke="#134e4a" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="112" cy="112" rx="11" ry="6" fill="#ff9eb5" opacity=".75"/><ellipse cx="188" cy="112" rx="11" ry="6" fill="#ff9eb5" opacity=".75"/>
+<path d="M140 118 Q150 127 161 118" stroke="#9a3412" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+<path d="M118 132 Q150 148 182 132 L176 154 Q150 166 124 154 Z" fill="#ff5e8a"/>
+</svg>`;}
+
+function enemySVG(kind){
+ const eyes=(x1,x2,y,c)=>`<ellipse cx="${x1}" cy="${y}" rx="10" ry="14" fill="#fff"/><ellipse cx="${x2}" cy="${y}" rx="10" ry="14" fill="#fff"/><ellipse cx="${x1+2}" cy="${y+1}" rx="5.5" ry="10" fill="${c}"/><ellipse cx="${x2+2}" cy="${y+1}" rx="5.5" ry="10" fill="${c}"/><circle cx="${x1-1}" cy="${y-5}" r="2.6" fill="#fff"/><circle cx="${x2-1}" cy="${y-5}" r="2.6" fill="#fff"/>`;
+ if(kind==="slime")return `<svg viewBox="0 0 300 340" role="img" aria-label="Slime">
+ <path d="M52 318 C40 210 78 128 150 122 C222 128 260 210 248 318 C190 334 110 334 52 318 Z" fill="#38bdf8" opacity=".92"/>
+ <path d="M76 300 C70 222 96 160 138 146 C104 190 96 248 104 306 Z" fill="#bae6fd" opacity=".8"/>
+ <ellipse cx="112" cy="196" rx="26" ry="14" fill="#e0f2fe" opacity=".85" transform="rotate(-24 112 196)"/>
+ <path d="M104 128 L118 92 L140 116 L152 82 L166 116 L188 94 L196 130 C166 118 132 118 104 128 Z" fill="#ffd166" stroke="#b45309" stroke-width="4"/>
+ <circle cx="150" cy="106" r="8" fill="#ff2e63"/>
+ ${eyes(118,182,218,"#075985")}
+ <path d="M132 256 Q150 270 168 256" stroke="#075985" stroke-width="6" fill="none" stroke-linecap="round"/>
+ <ellipse cx="92" cy="248" rx="14" ry="8" fill="#ff9eb5" opacity=".8"/><ellipse cx="208" cy="248" rx="14" ry="8" fill="#ff9eb5" opacity=".8"/>
+ <circle cx="96" cy="292" r="9" fill="#e0f2fe" opacity=".7"/><circle cx="204" cy="286" r="7" fill="#e0f2fe" opacity=".7"/><circle cx="150" cy="302" r="6" fill="#e0f2fe" opacity=".6"/>
+ </svg>`;
+ if(kind==="goblin")return `<svg viewBox="0 0 300 340" role="img" aria-label="Goblin rogue">
+ <path d="M116 238 L104 316 L130 316 L140 252 Z" fill="#3f2d20"/><path d="M184 238 L198 316 L172 316 L162 252 Z" fill="#3f2d20"/>
+ <path d="M98 312 L134 312 L138 332 L92 332 Z" fill="#1f2937"/><path d="M166 312 L204 312 L212 332 L162 332 Z" fill="#1f2937"/>
+ <path d="M104 146 C104 206 118 240 150 248 C182 240 196 206 196 146 L176 126 H124 Z" fill="#365314"/>
+ <path d="M124 126 L150 176 L176 126 L188 150 L150 214 L112 150 Z" fill="#4d7c0f"/>
+ <rect x="112" y="220" width="76" height="15" rx="7" fill="#713f12"/><rect x="141" y="222" width="18" height="11" rx="3" fill="#ffd166"/>
+ <g stroke="#65a30d" stroke-width="20" stroke-linecap="round" fill="none"><path d="M110 152 L70 198 L58 240"/><path d="M190 152 L230 190 L246 150"/></g>
+ <circle cx="56" cy="246" r="12" fill="#65a30d"/><circle cx="248" cy="144" r="12" fill="#65a30d"/>
+ <g transform="rotate(38 248 144)"><path d="M242 144 L248 84 L256 84 L254 144 Z" fill="#e5e7eb"/><path d="M248 84 L252 64 L256 84 Z" fill="#f8fafc"/><rect x="234" y="140" width="28" height="8" rx="4" fill="#a16207"/></g>
+ <path d="M100 84 L34 58 L76 118 Z" fill="#65a30d"/><path d="M200 84 L266 58 L224 118 Z" fill="#65a30d"/>
+ <path d="M96 88 L52 72 L80 106 Z" fill="#a3e635"/><path d="M204 88 L248 72 L220 106 Z" fill="#a3e635"/>
+ <circle cx="150" cy="92" r="52" fill="#84cc16"/>
+ <path d="M100 78 C104 34 132 18 154 26 L140 44 L166 30 L168 52 C188 44 202 58 200 80 C178 56 122 56 100 78 Z" fill="#1a2e05"/>
+ ${eyes(128,172,96,"#713f12")}
+ <path d="M114 76 L140 84 M186 76 L160 84" stroke="#1a2e05" stroke-width="6" stroke-linecap="round"/>
+ <path d="M126 128 Q150 142 176 126 L168 140 L158 130 L148 142 L138 130 Z" fill="#fff7e8"/>
+ <circle cx="150" cy="112" r="6" fill="#65a30d"/>
+ <circle cx="196" cy="118" r="7" fill="none" stroke="#ffd166" stroke-width="4"/>
+ </svg>`;
+ if(kind==="skeleton")return `<svg viewBox="0 0 300 340" role="img" aria-label="Skeleton knight">
+ <path d="M88 110 C60 176 58 258 78 322 L116 300 C104 232 106 166 118 120 Z" fill="#1e1b4b"/>
+ <path d="M118 240 L108 316 L132 316 L140 254 Z" fill="#e7e0cc"/><path d="M182 240 L194 316 L170 316 L162 254 Z" fill="#e7e0cc"/>
+ <path d="M102 312 L136 312 L140 332 L96 332 Z" fill="#312e81"/><path d="M164 312 L200 312 L208 332 L160 332 Z" fill="#312e81"/>
+ <path d="M106 142 L194 142 L186 238 L114 238 Z" fill="#27272a"/>
+ <g stroke="#f5efe0" stroke-width="9" stroke-linecap="round" fill="none"><path d="M116 164 Q150 180 184 164"/><path d="M114 190 Q150 206 186 190"/><path d="M118 216 Q150 230 182 216"/></g>
+ <path d="M150 142 V238" stroke="#f5efe0" stroke-width="8"/>
+ <path d="M104 142 L196 142 L188 118 L112 118 Z" fill="#52525b"/><circle cx="150" cy="130" r="11" fill="#a78bfa"/>
+ <g stroke="#e7e0cc" stroke-width="17" stroke-linecap="round" fill="none"><path d="M110 150 L72 198 L80 240"/><path d="M192 150 L232 184 L250 142"/></g>
+ <circle cx="82" cy="246" r="12" fill="#f5efe0"/><circle cx="252" cy="138" r="12" fill="#f5efe0"/>
+ <g transform="rotate(20 252 138)"><path d="M245 138 L250 34 L260 34 L258 138 Z" fill="#cbd5e1"/><path d="M250 34 L255 12 L260 34 Z" fill="#f1f5f9"/><rect x="234" y="134" width="36" height="10" rx="5" fill="#7c3aed"/></g>
+ <path d="M46 192 C36 238 46 282 72 306 C94 280 98 232 86 196 C72 184 56 184 46 192 Z" fill="#312e81" stroke="#a78bfa" stroke-width="5"/>
+ <path d="M66 212 L76 234 L66 264 L56 234 Z" fill="#c4b5fd"/>
+ <path d="M150 22 C188 22 208 48 208 80 C208 100 198 112 188 118 V140 H112 V118 C102 112 92 100 92 80 C92 48 112 22 150 22 Z" fill="#f5efe0"/>
+ <circle cx="126" cy="84" r="15" fill="#17102b"/><circle cx="174" cy="84" r="15" fill="#17102b"/>
+ <circle cx="126" cy="84" r="6" fill="#ff2e63"/><circle cx="174" cy="84" r="6" fill="#ff2e63"/>
+ <path d="M150 96 L141 114 H159 Z" fill="#17102b"/>
+ <path d="M120 140 V124 M138 140 V124 M156 140 V124 M174 140 V124" stroke="#a89a7c" stroke-width="5"/>
+ <path d="M104 40 L84 8 L122 28 Z" fill="#7c3aed"/><path d="M196 40 L216 8 L178 28 Z" fill="#7c3aed"/>
+ <circle cx="150" cy="38" r="10" fill="#ffd166"/>
+ </svg>`;
+ if(kind==="cultist")return `<svg viewBox="0 0 300 340" role="img" aria-label="Void cultist">
+ <path d="M104 120 C84 200 80 272 92 332 L208 332 C220 272 216 200 196 120 L150 100 Z" fill="#2e1065"/>
+ <path d="M118 150 C108 216 108 278 116 332 L184 332 C192 278 192 216 182 150 C164 166 136 166 118 150 Z" fill="#4c1d95"/>
+ <path d="M150 176 L164 206 L150 252 L136 206 Z" fill="#c4b5fd"/><circle cx="150" cy="196" r="9" fill="#ff5e8a"/>
+ <rect x="112" y="262" width="76" height="14" rx="7" fill="#1e1b4b"/><rect x="141" y="264" width="18" height="10" rx="3" fill="#ffd166"/>
+ <g stroke="#f2c9a4" stroke-width="19" stroke-linecap="round" fill="none"><path d="M112 158 L74 204 L88 244"/><path d="M188 158 L228 196 L240 156"/></g>
+ <circle cx="90" cy="250" r="12" fill="#f2c9a4"/><circle cx="242" cy="150" r="12" fill="#f2c9a4"/>
+ <rect x="236" y="52" width="10" height="212" rx="5" fill="#713f12"/>
+ <circle cx="241" cy="42" r="24" fill="#8b5cf6"/><circle cx="241" cy="42" r="13" fill="#ddd6fe"/><circle cx="233" cy="34" r="5" fill="#fff"/>
+ <path d="M88 96 C88 40 116 12 150 12 C184 12 212 40 212 96 L196 142 C176 124 124 124 104 142 Z" fill="#3b1470"/>
+ <path d="M104 96 C104 56 124 36 150 36 C176 36 196 56 196 96 L186 126 C166 112 134 112 114 126 Z" fill="#1c0b42"/>
+ <circle cx="150" cy="92" r="44" fill="#f2c9a4"/>
+ <path d="M108 82 C120 52 180 52 192 82 C172 64 128 64 108 82 Z" fill="#312e81"/>
+ ${eyes(130,170,94,"#7c3aed")}
+ <path d="M118 76 L140 72 M160 72 L182 76" stroke="#312e81" stroke-width="5" stroke-linecap="round"/>
+ <ellipse cx="116" cy="112" rx="10" ry="5" fill="#ff9eb5" opacity=".7"/><ellipse cx="184" cy="112" rx="10" ry="5" fill="#ff9eb5" opacity=".7"/>
+ <path d="M140 120 Q150 114 160 120" stroke="#7c2d12" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+ <path d="M126 34 L150 6 L174 34 L162 44 L150 28 L138 44 Z" fill="#ffd166"/>
+ </svg>`;
+ if(kind==="golem")return `<svg viewBox="0 0 300 340" role="img" aria-label="Stone golem">
+ <path d="M104 236 L92 318 L138 318 L142 252 Z" fill="#57534e"/><path d="M196 236 L210 318 L164 318 L160 252 Z" fill="#57534e"/>
+ <path d="M84 312 L142 312 L146 334 L78 334 Z" fill="#44403c"/><path d="M158 312 L216 312 L222 334 L154 334 Z" fill="#44403c"/>
+ <path d="M82 128 L218 128 L204 248 L96 248 Z" fill="#78716c"/>
+ <path d="M82 128 L150 108 L218 128 L204 180 L96 180 Z" fill="#a8a29e"/>
+ <path d="M104 196 L140 186 L132 228 L102 232 Z" fill="#57534e"/><path d="M168 192 L200 202 L192 234 L162 226 Z" fill="#57534e"/>
+ <circle cx="150" cy="162" r="27" fill="#164e63"/><circle cx="150" cy="162" r="17" fill="#22d3ee"/><circle cx="143" cy="154" r="6" fill="#ecfeff"/>
+ <path d="M92 132 C58 150 40 196 48 244 L92 236 C86 198 90 162 104 140 Z" fill="#68625c"/>
+ <path d="M208 132 C242 150 260 196 252 244 L208 236 C214 198 210 162 196 140 Z" fill="#68625c"/>
+ <circle cx="66" cy="256" r="30" fill="#57534e"/><circle cx="234" cy="256" r="30" fill="#57534e"/>
+ <path d="M44 248 H88 M212 248 H256" stroke="#44403c" stroke-width="7" stroke-linecap="round"/>
+ <path d="M104 116 L112 58 L188 58 L196 116 L172 132 H128 Z" fill="#8a837c"/>
+ <path d="M112 58 L132 30 L150 54 L170 28 L188 58 Z" fill="#57534e"/>
+ <circle cx="128" cy="92" r="9" fill="#22d3ee"/><circle cx="172" cy="92" r="9" fill="#22d3ee"/>
+ <circle cx="128" cy="92" r="4" fill="#ecfeff"/><circle cx="172" cy="92" r="4" fill="#ecfeff"/>
+ <path d="M110 76 L142 84 M190 76 L158 84" stroke="#44403c" stroke-width="8" stroke-linecap="round"/>
+ <path d="M128 116 H172" stroke="#44403c" stroke-width="7" stroke-linecap="round"/>
+ <path d="M96 140 C84 128 84 112 96 104 C104 118 104 132 96 140 Z" fill="#4ade80"/><path d="M206 146 C218 134 218 118 206 110 C198 124 198 138 206 146 Z" fill="#22c55e"/>
+ <path d="M120 210 L138 226 M182 214 L166 232" stroke="#44403c" stroke-width="5" stroke-linecap="round"/>
+ </svg>`;
+ /* boss */
+ return `<svg viewBox="0 0 300 340" role="img" aria-label="Dread Warden">
+ <path d="M96 108 C44 84 18 34 30 6 C62 44 96 62 122 70 Z" fill="#1e1b4b"/>
+ <path d="M204 108 C256 84 282 34 270 6 C238 44 204 62 178 70 Z" fill="#1e1b4b"/>
+ <path d="M92 120 C58 190 54 268 76 330 L118 306 C104 238 106 168 120 124 Z" fill="#4a0e24"/>
+ <path d="M208 120 C242 190 246 268 224 330 L182 306 C196 238 194 168 180 124 Z" fill="#4a0e24"/>
+ <path d="M118 240 L106 318 L134 318 L141 254 Z" fill="#27272a"/><path d="M182 240 L196 318 L168 318 L161 254 Z" fill="#27272a"/>
+ <path d="M100 312 L138 312 L142 334 L94 334 Z" fill="#17102b"/><path d="M162 312 L202 312 L210 334 L158 334 Z" fill="#17102b"/>
+ <path d="M102 138 C102 204 116 242 150 250 C184 242 198 204 198 138 L176 116 H124 Z" fill="#3f3f46"/>
+ <path d="M124 116 H176 L188 168 C172 186 128 186 112 168 Z" fill="#52525b"/>
+ <path d="M150 128 L166 154 L150 202 L134 154 Z" fill="#ff2e63"/><circle cx="150" cy="146" r="10" fill="#ffd166"/>
+ <rect x="110" y="224" width="80" height="16" rx="7" fill="#17102b"/><rect x="140" y="226" width="20" height="12" rx="3" fill="#ffd166"/>
+ <path d="M102 138 L76 112 L112 106 L124 132 Z" fill="#71717a"/><path d="M198 138 L224 112 L188 106 L176 132 Z" fill="#71717a"/>
+ <g stroke="#c9a189" stroke-width="21" stroke-linecap="round" fill="none"><path d="M108 152 L68 200 L78 242"/><path d="M192 152 L234 188 L254 142"/></g>
+ <circle cx="80" cy="248" r="13" fill="#c9a189"/><circle cx="256" cy="138" r="13" fill="#c9a189"/>
+ <g transform="rotate(26 256 138)"><path d="M248 138 L254 30 L266 30 L264 138 Z" fill="#e7e5e4"/><path d="M254 30 L260 4 L266 30 Z" fill="#fff"/><path d="M254 44 L266 44 L265 110 L255 110 Z" fill="#ff2e63" opacity=".55"/><rect x="238" y="134" width="38" height="11" rx="5" fill="#ffd166"/><rect x="252" y="143" width="10" height="28" rx="4" fill="#4a0e24"/></g>
+ <path d="M104 62 C92 22 66 8 48 16 C70 30 84 52 88 78 Z" fill="#e7e0cc"/>
+ <path d="M196 62 C208 22 234 8 252 16 C230 30 216 52 212 78 Z" fill="#e7e0cc"/>
+ <circle cx="150" cy="86" r="52" fill="#e8b48f"/>
+ <path d="M98 84 L94 26 L124 50 L132 12 L150 42 L170 10 L178 48 L206 24 L202 84 C188 56 168 46 150 48 C128 50 108 60 98 84 Z" fill="#17102b"/>
+ <path d="M112 52 L150 34 L188 52 L180 66 L150 54 L120 66 Z" fill="#ffd166"/>
+ <circle cx="150" cy="50" r="8" fill="#ff2e63"/>
+ ${eyes(128,172,92,"#dc2626")}
+ <path d="M114 72 L140 80 M186 72 L160 80" stroke="#17102b" stroke-width="6" stroke-linecap="round"/>
+ <path d="M134 122 Q150 114 166 122" stroke="#7c2d12" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M140 124 L146 138 L152 124 Z" fill="#fff"/>
+ <ellipse cx="112" cy="110" rx="10" ry="5" fill="#ff9eb5" opacity=".55"/><ellipse cx="188" cy="110" rx="10" ry="5" fill="#ff9eb5" opacity=".55"/>
+ </svg>`;
+}
+
+/* ---------------- data ---------------- */
+const CARDS={
+ strike:{name:"Strike",cost:1,type:"Attack",rarity:"common",icon:"sword",dmg:6,text:"Deal <b>6</b> damage."},
+ guard:{name:"Guard",cost:1,type:"Skill",rarity:"common",icon:"shield",block:5,text:"Gain <b>5</b> Block."},
+ quick:{name:"Quick Slash",cost:0,type:"Attack",rarity:"common",icon:"bolt",dmg:3,text:"Deal <b>3</b> damage."},
+ hymn:{name:"Battle Hymn",cost:1,type:"Skill",rarity:"common",icon:"draw",draw:2,text:"Draw <b>2</b> cards."},
+ heavy:{name:"Heavy Blade",cost:2,type:"Attack",rarity:"common",icon:"sword",dmg:14,text:"Deal <b>14</b> damage."},
+ flame:{name:"Flame Arc",cost:1,type:"Attack",rarity:"common",icon:"flame",dmg:7,burn:2,text:"Deal <b>7</b> damage. Apply <b>2 Burn</b>."},
+ frost:{name:"Frost Shard",cost:1,type:"Attack",rarity:"common",icon:"frost",dmg:5,weak:2,text:"Deal <b>5</b> damage. Apply <b>2 Weak</b>."},
+ poison:{name:"Poison Dagger",cost:1,type:"Attack",rarity:"uncommon",icon:"poison",dmg:4,poison:3,text:"Deal <b>4</b> damage. Apply <b>3 Poison</b>."},
+ wall:{name:"Shield Wall",cost:2,type:"Skill",rarity:"common",icon:"shield",block:14,text:"Gain <b>14</b> Block."},
+ wind:{name:"Second Wind",cost:1,type:"Skill",rarity:"uncommon",icon:"heart",heal:7,text:"Heal <b>7</b> HP."},
+ adrenaline:{name:"Adrenaline",cost:0,type:"Skill",rarity:"uncommon",icon:"bolt",draw:2,exhaust:true,text:"Draw <b>2</b> cards. Exhaust."},
+ twin:{name:"Twin Fangs",cost:1,type:"Attack",rarity:"uncommon",icon:"fang",dmg:4,hits:2,text:"Deal <b>4</b> damage twice."},
+ spear:{name:"Lightning Spear",cost:2,type:"Attack",rarity:"uncommon",icon:"bolt",dmg:12,vuln:2,text:"Deal <b>12</b> damage. Apply <b>2 Vulnerable</b>."},
+ vampire:{name:"Vampiric Edge",cost:2,type:"Attack",rarity:"rare",icon:"fang",dmg:9,heal:4,text:"Deal <b>9</b> damage. Heal <b>4</b> HP."},
+ sanctuary:{name:"Sanctuary",cost:2,type:"Skill",rarity:"rare",icon:"moon",heal:9,block:7,text:"Heal <b>9</b> HP. Gain <b>7</b> Block."},
+ berserk:{name:"Berserk",cost:1,type:"Power",rarity:"rare",icon:"flame",str:2,text:"Gain <b>2 Strength</b> this battle."},
+ thorns:{name:"Thorn Armor",cost:1,type:"Power",rarity:"uncommon",icon:"thorn",thorns:3,block:4,text:"Gain <b>3 Thorns</b> and <b>4</b> Block."},
+ waltz:{name:"Moonlit Waltz",cost:1,type:"Skill",rarity:"common",icon:"moon",block:5,draw:1,text:"Gain <b>5</b> Block. Draw <b>1</b> card."},
+ mirror:{name:"Mirror Guard",cost:1,type:"Skill",rarity:"uncommon",icon:"eye",block:6,vuln:1,text:"Gain <b>6</b> Block. Apply <b>1 Vulnerable</b>."},
+ starfall:{name:"Starfall",cost:3,type:"Attack",rarity:"rare",icon:"star",dmg:21,text:"Deal <b>21</b> damage."},
+ surge:{name:"Energy Surge",cost:0,type:"Skill",rarity:"rare",icon:"gem",energy:2,exhaust:true,text:"Gain <b>2 Energy</b>. Exhaust."}
+};
+const REWARD_POOL=Object.keys(CARDS).filter(id=>!["strike","guard"].includes(id));
+const STARTER=["strike","strike","strike","strike","guard","guard","guard","quick","hymn","flame"];
+const RELICS=[
+ {id:"ember",name:"Ember Heart",icon:"flame",desc:"Start each battle with 10 Block."},
+ {id:"boots",name:"Swift Boots",icon:"boot",desc:"Draw 1 extra card on turn 1."},
+ {id:"thorncharm",name:"Thorn Charm",icon:"thorn",desc:"Gain 2 Thorns every battle."},
+ {id:"fang",name:"Vampire Fang",icon:"fang",desc:"Heal 4 HP after every victory."},
+ {id:"crown",name:"Gilded Crown",icon:"crown",desc:"+150 score every floor cleared."},
+ {id:"gem",name:"Star Gem",icon:"gem",desc:"Max HP +12, heal 12 now."}
+];
+const POTIONS={
+ heal:{name:"Healing Potion",icon:"heart",desc:"Heal 16 HP"},
+ energy:{name:"Energy Potion",icon:"bolt",desc:"+2 Energy this turn"},
+ might:{name:"Might Potion",icon:"flame",desc:"+2 Strength this battle"}
+};
+/* floors: name, art kind, hp, moves [kind, value, weight, label] */
+const FLOORS=[
+ {name:"Slime Pup",kind:"slime",hp:34,moves:[["attack",6,5],["attack",4,3],["defend",6,2]]},
+ {name:"Goblin Rogue",kind:"goblin",hp:44,moves:[["attack",7,4],["multi",4,3],["buff",2,2],["attack",10,2]]},
+ {name:"Skeleton Knight",kind:"skeleton",hp:54,moves:[["attack",9,4],["defend",10,3],["attack",13,2],["debuff",1,2]]},
+ {name:"Void Cultist",kind:"cultist",hp:50,moves:[["attack",8,3],["charge",0,2],["big",18,2],["buff",2,2],["debuff",1,2]]},
+ {name:"Stone Golem",kind:"golem",hp:82,elite:true,moves:[["attack",12,4],["defend",14,3],["charge",0,2],["big",22,2]]},
+ {name:"Grave Warden",kind:"skeleton",hp:70,moves:[["attack",11,4],["multi",6,3],["defend",12,2],["debuff",1,2]]},
+ {name:"Abyss Acolyte",kind:"cultist",hp:66,moves:[["attack",11,3],["charge",0,2],["big",22,2],["buff",3,2]]},
+ {name:"The Dread Warden",kind:"boss",hp:128,boss:true,moves:[["attack",13,3],["multi",7,3],["defend",14,2],["charge",0,2],["big",26,2],["buff",2,1]]}
+];
+
+/* ---------------- audio: original WebAudio music + SFX ---------------- */
+const AudioSys={ctx:null,muted:localStorage.getItem("dd_mute")==="1",musicTimer:null,step:0,
+ init(){if(this.ctx)return;try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} if(this.ctx&&this.ctx.state==="suspended")this.ctx.resume();},
+ tone(f,d,type,vol,slide,delay){if(!this.ctx||this.muted)return;const t=this.ctx.currentTime+(delay||0);
+  const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t+d);
+  g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g).connect(this.ctx.destination);o.start(t);o.stop(t+d+.02);},
+ noise(d,vol,freq){if(!this.ctx||this.muted)return;const t=this.ctx.currentTime,len=this.ctx.sampleRate*d;
+  const buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
+  const src=this.ctx.createBufferSource();src.buffer=buf;
+  const f=this.ctx.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||900;
+  const g=this.ctx.createGain();g.gain.value=vol||.2;
+  src.connect(f).connect(g).connect(this.ctx.destination);src.start(t);},
+ sfx(n){this.init();if(!this.ctx||this.muted)return;
+  if(n==="card"){this.noise(.12,.12,1800);this.tone(520,.09,"triangle",.08,760);}
+  else if(n==="hit"){this.noise(.16,.3,700);this.tone(180,.18,"sawtooth",.16,60);}
+  else if(n==="bigHit"){this.noise(.3,.4,420);this.tone(110,.34,"sawtooth",.24,38);}
+  else if(n==="block"){this.tone(320,.16,"square",.1,210);this.noise(.1,.14,2400);}
+  else if(n==="heal"){this.tone(523,.22,"sine",.13);this.tone(659,.26,"sine",.13,null,.1);this.tone(784,.34,"sine",.13,null,.2);}
+  else if(n==="poison"){this.tone(300,.3,"sine",.12,120);}
+  else if(n==="death"){this.tone(420,.6,"sawtooth",.15,50);this.noise(.5,.22,500);}
+  else if(n==="win"){ [523,659,784,1047].forEach((f,i)=>this.tone(f,.4,"triangle",.16,null,i*.13)); }
+  else if(n==="lose"){ [392,330,262,196].forEach((f,i)=>this.tone(f,.45,"triangle",.15,null,i*.17)); }
+  else if(n==="click"){this.tone(660,.07,"triangle",.1,880);}
+  else if(n==="potion"){this.tone(440,.16,"sine",.12,880);this.tone(880,.2,"sine",.1,1320,.12);}
+  else if(n==="turn"){this.tone(392,.14,"triangle",.09);this.tone(587,.18,"triangle",.09,null,.09);}
+ },
+ startMusic(){this.init();if(!this.ctx||this.musicTimer)return;
+  const bass=[110,110,130.8,98,110,110,146.8,164.8],arp=[220,261.6,329.6,440,392,329.6,261.6,293.7,220,261.6,329.6,523.3,493.9,392,329.6,261.6];
+  this.musicTimer=setInterval(()=>{if(this.muted)return;const s=this.step++;
+   if(s%2===0)this.tone(bass[(s/2)%8],.42,"triangle",.075);
+   this.tone(arp[s%16],.24,"sine",.045);
+   if(s%16===0)this.tone(220,1.6,"sine",.03);
+  },235);},
+ toggleMute(){this.muted=!this.muted;localStorage.setItem("dd_mute",this.muted?"1":"0");return this.muted;}
+};
+
+/* ---------------- background particles ---------------- */
+const bg=$("bg"),bctx=bg.getContext("2d");let parts=[],torches=[];
+function sizeBg(){bg.width=innerWidth;bg.height=innerHeight;
+ parts=Array.from({length:70},()=>({x:Math.random()*bg.width,y:Math.random()*bg.height,r:rnd(1,3.2),s:rnd(.12,.55),hue:ri(0,2),ph:rnd(0,6.28)}));
+ torches=[{x:bg.width*.14,y:bg.height*.30},{x:bg.width*.86,y:bg.height*.30}];}
+addEventListener("resize",sizeBg);sizeBg();
+function drawBg(t){const w=bg.width,h=bg.height;
+ const g=bctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#2a0f52");g.addColorStop(.55,"#1a0b3d");g.addColorStop(1,"#0d0524");
+ bctx.fillStyle=g;bctx.fillRect(0,0,w,h);
+ /* stone arches */
+ bctx.fillStyle="rgba(20,8,48,.85)";
+ for(let i=0;i<5;i++){const x=w*(.06+i*.22);bctx.beginPath();bctx.moveTo(x,h);bctx.lineTo(x,h*.34);
+  bctx.quadraticCurveTo(x+w*.055,h*.16,x+w*.11,h*.34);bctx.lineTo(x+w*.11,h);bctx.closePath();bctx.fill();}
+ bctx.strokeStyle="rgba(122,85,199,.35)";bctx.lineWidth=3;
+ for(let i=0;i<5;i++){const x=w*(.06+i*.22);bctx.beginPath();bctx.moveTo(x,h*.96);bctx.lineTo(x,h*.34);
+  bctx.quadraticCurveTo(x+w*.055,h*.16,x+w*.11,h*.34);bctx.lineTo(x+w*.11,h*.96);bctx.stroke();}
+ /* floor */
+ const fg=bctx.createLinearGradient(0,h*.78,0,h);fg.addColorStop(0,"rgba(58,28,110,.0)");fg.addColorStop(1,"rgba(24,10,54,.95)");
+ bctx.fillStyle=fg;bctx.fillRect(0,h*.78,w,h*.22);
+ bctx.strokeStyle="rgba(255,209,102,.16)";bctx.lineWidth=2;
+ for(let i=0;i<7;i++){bctx.beginPath();bctx.moveTo(w*.5+(i-3)*w*.05,h*.80);bctx.lineTo(w*.5+(i-3)*w*.19,h);bctx.stroke();}
+ /* torch glows */
+ torches.forEach((tc,i)=>{const fl=1+Math.sin(t*.011+i*3)*.13+Math.sin(t*.023+i)*.07;
+  const rg=bctx.createRadialGradient(tc.x,tc.y,4,tc.x,tc.y,150*fl);
+  rg.addColorStop(0,"rgba(255,196,96,.75)");rg.addColorStop(.35,"rgba(255,120,60,.30)");rg.addColorStop(1,"rgba(255,120,60,0)");
+  bctx.fillStyle=rg;bctx.beginPath();bctx.arc(tc.x,tc.y,150*fl,0,6.29);bctx.fill();
+  bctx.fillStyle="#5a2d08";bctx.fillRect(tc.x-4,tc.y+8,8,34);
+  bctx.fillStyle="#ffb254";bctx.beginPath();bctx.ellipse(tc.x,tc.y,10*fl,17*fl,0,0,6.29);bctx.fill();
+  bctx.fillStyle="#fff3b0";bctx.beginPath();bctx.ellipse(tc.x,tc.y+3,5*fl,9*fl,0,0,6.29);bctx.fill();});
+ /* drifting motes */
+ const cols=["255,209,102","94,200,255","255,94,138"];
+ parts.forEach(p=>{p.y-=p.s;p.x+=Math.sin(t*.001+p.ph)*.25;if(p.y<-6){p.y=h+6;p.x=Math.random()*w;}
+  bctx.fillStyle="rgba("+cols[p.hue]+","+(.35+Math.sin(t*.003+p.ph)*.25)+")";
+  bctx.beginPath();bctx.arc(p.x,p.y,p.r,0,6.29);bctx.fill();});
+ requestAnimationFrame(drawBg);}
+requestAnimationFrame(drawBg);
+
+/* ---------------- game state ---------------- */
+let S=null;
+function newRun(){return{floor:0,score:0,deck:STARTER.slice(),relics:[],potions:["heal"],
+ hero:{hp:75,maxHp:75,block:0,str:0,thorns:0,weak:0},
+ enemy:null,drawPile:[],hand:[],discard:[],energy:3,turn:0,busy:false,over:false,charged:false,bossPhase:false};}
+const hasRelic=id=>S&&S.relics.some(r=>r.id===id);
+
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));}
+function overlay(id,on){$(id).classList.toggle("on",!!on);}
+function refreshBest(){$("bestFloor").textContent=localStorage.getItem("dd_bestFloor")||"—";
+ $("bestScore").textContent=localStorage.getItem("dd_bestScore")||"0";
+ $("bestWins").textContent=localStorage.getItem("dd_wins")||"0";}
+function saveBest(){const bf=+localStorage.getItem("dd_bestFloor")||0,bs=+localStorage.getItem("dd_bestScore")||0;
+ if(S.floor>bf)localStorage.setItem("dd_bestFloor",S.floor);
+ if(S.score>bs)localStorage.setItem("dd_bestScore",S.score);refreshBest();}
+
+function cardEl(id,idx,playable){const c=CARDS[id];const b=document.createElement("button");
+ b.className="card r-"+c.rarity;b.type="button";b.dataset.card=id;
+ const hue={Attack:"linear-gradient(150deg,#7f1d3a,#3d0a24)",Skill:"linear-gradient(150deg,#0b3d63,#0a1e42)",Power:"linear-gradient(150deg,#5b21b6,#2e1065)"}[c.type];
+ b.innerHTML='<span class="cost">'+c.cost+'</span><div class="cname">'+c.name+'</div>'+
+  '<div class="cart" style="background:'+hue+'">'+icon(c.icon)+'</div>'+
+  '<div class="ctype">'+c.type.toUpperCase()+' · '+c.rarity.toUpperCase()+'</div>'+
+  '<div class="ctext">'+c.text+'</div>'+(idx!=null?'<span class="key">'+(idx+1)+'</span>':'');
+ if(playable!==undefined)b.disabled=!playable;
+ return b;}
+
+function badges(el,list){el.innerHTML=list.filter(Boolean).map(x=>
+ '<span class="badge b-'+x[0]+'">'+icon(x[2])+x[1]+'</span>').join("");}
+
+function intentInfo(){const m=S.enemy.intent;if(!m)return{icon:"eye",text:"…",label:"THINKING"};
+ const atk=v=>Math.max(0,Math.round((v+S.enemy.str)*(S.enemy.weak>0?.75:1)));
+ if(m.kind==="attack")return{icon:"sword",text:atk(m.value),label:"ATTACK"};
+ if(m.kind==="multi")return{icon:"fang",text:atk(m.value)+" ×2",label:"DOUBLE STRIKE"};
+ if(m.kind==="big")return{icon:"charge",text:atk(m.value),label:"HEAVY BLOW"};
+ if(m.kind==="defend")return{icon:"shield",text:m.value,label:"DEFENDING"};
+ if(m.kind==="buff")return{icon:"buff",text:"+"+m.value,label:"POWERING UP"};
+ if(m.kind==="debuff")return{icon:"debuff",text:"Weak",label:"HEXING YOU"};
+ if(m.kind==="charge")return{icon:"charge",text:"…",label:"CHARGING"};
+ return{icon:"eye",text:"…",label:""};}
+
+function render(){if(!S)return;const h=S.hero,e=S.enemy;
+ $("floorPill").innerHTML=icon("crown")+"Floor "+S.floor+" / "+FLOORS.length;
+ $("scorePill").innerHTML=icon("star")+"Score "+S.score;
+ $("deckPill").innerHTML=icon("draw")+"Deck "+S.deck.length;
+ $("relicBar").innerHTML=S.relics.map(r=>'<span class="relic" title="'+r.name+" — "+r.desc+'">'+icon(r.icon)+'</span>').join("");
+ $("heroHpFill").style.width=clamp(h.hp/h.maxHp*100,0,100)+"%";
+ $("heroHpText").textContent=Math.max(0,h.hp)+" / "+h.maxHp;
+ $("heroShield").classList.toggle("on",h.block>0);
+ badges($("heroBadges"),[h.block>0&&["block",h.block+" Block","shield"],h.str>0&&["str",h.str+" Strength","flame"],
+  h.thorns>0&&["thorn",h.thorns+" Thorns","thorn"],h.weak>0&&["weak",h.weak+" Weak","debuff"]]);
+ if(e){$("enemyName").textContent=e.name;
+  $("enemyHpFill").style.width=clamp(e.hp/e.maxHp*100,0,100)+"%";
+  $("enemyHpText").textContent=Math.max(0,e.hp)+" / "+e.maxHp;
+  $("enemyShield").classList.toggle("on",e.block>0);
+  badges($("enemyBadges"),[e.block>0&&["block",e.block+" Block","shield"],e.str>0&&["str",e.str+" Strength","flame"],
+   e.poison>0&&["poison",e.poison+" Poison","poison"],e.burn>0&&["burn",e.burn+" Burn","flame"],
+   e.weak>0&&["weak",e.weak+" Weak","debuff"],e.vuln>0&&["vuln",e.vuln+" Vulnerable","eye"]]);
+  const ii=intentInfo();
+  $("intent").innerHTML=icon(ii.icon)+'<span><small>'+ii.label+'</small>'+ii.text+'</span>';}
+ $("energyNum").textContent=S.energy;
+ $("drawCount").textContent=S.drawPile.length;
+ $("discardCount").textContent=S.discard.length;
+ $("potions").innerHTML=S.potions.map((p,i)=>'<button class="potion" data-potion="'+i+'" aria-label="'+POTIONS[p].name+'">'+
+  icon(POTIONS[p].icon)+'<span class="tip">'+POTIONS[p].name+": "+POTIONS[p].desc+'</span></button>').join("");
+ document.querySelectorAll("[data-potion]").forEach(b=>b.onclick=()=>usePotion(+b.dataset.potion));
+ const hand=$("hand");hand.innerHTML="";
+ S.hand.forEach((id,i)=>{const el=cardEl(id,i,!S.busy&&!S.over&&CARDS[id].cost<=S.energy);
+  const mid=(S.hand.length-1)/2;
+  el.style.transform="rotate("+((i-mid)*3.2)+"deg) translateY("+(Math.abs(i-mid)*7)+"px)";
+  el.onclick=()=>playCard(i,el);hand.appendChild(el);});
+ $("endTurn").disabled=S.busy||S.over;}
+
+function floatNum(box,text,color){const a=$("arena").getBoundingClientRect(),b=box.getBoundingClientRect();
+ const d=document.createElement("div");d.className="floatNum";d.textContent=text;d.style.color=color||"#fff";
+ d.style.left=(b.left-a.left+b.width/2+rnd(-30,30))+"px";d.style.top=(b.top-a.top+b.height*.28)+"px";
+ $("arena").appendChild(d);setTimeout(()=>d.remove(),1100);}
+function slashFx(box,color){const a=$("arena").getBoundingClientRect(),b=box.getBoundingClientRect();
+ const d=document.createElement("div");d.className="slashFx";
+ d.style.left=(b.left-a.left+b.width/2)+"px";d.style.top=(b.top-a.top+b.height*.42)+"px";
+ d.innerHTML='<svg viewBox="0 0 200 200"><path d="M24 168 Q110 60 182 26" fill="none" stroke="'+(color||"#fff3b0")+'" stroke-width="13" stroke-linecap="round"/><path d="M40 186 Q118 88 190 52" fill="none" stroke="#ff5e8a" stroke-width="6" stroke-linecap="round" opacity=".8"/></svg>';
+ $("arena").appendChild(d);setTimeout(()=>d.remove(),380);}
+async function lunge(box,dir){box.classList.add(dir>0?"lungeR":"lungeL");await sleep(240);box.classList.remove("lungeR","lungeL");await sleep(120);}
+async function hitReact(box){box.classList.add("hitShake","hitFlash");await sleep(430);box.classList.remove("hitShake","hitFlash");}
+
+function pickIntent(){const e=S.enemy;
+ if(S.charged){S.charged=false;const big=e.moves.find(m=>m[0]==="big")||["big",16];
+  e.intent={kind:"big",value:big[1]};return;}
+ let pool=e.moves.filter(m=>m[0]!=="big");
+ const total=pool.reduce((s,m)=>s+m[2],0);let r=Math.random()*total;
+ for(const m of pool){r-=m[2];if(r<=0){e.intent={kind:m[0],value:m[1]};return;}}
+ e.intent={kind:"attack",value:6};}
+
+async function startBattle(){const f=FLOORS[S.floor-1];
+ S.enemy={name:f.name,kind:f.kind,hp:f.hp,maxHp:f.hp,block:0,str:0,poison:0,burn:0,weak:0,vuln:0,moves:f.moves,intent:null};
+ S.hero.block=hasRelic("ember")?10:0;S.hero.str=0;S.hero.thorns=hasRelic("thorncharm")?2:0;S.hero.weak=0;
+ S.charged=false;S.bossPhase=false;S.turn=0;S.over=false;S.busy=true;S.energy=3;
+ S.drawPile=shuffle(S.deck.slice());S.hand=[];S.discard=[];
+ $("enemyArt").innerHTML=enemySVG(f.kind);
+ $("enemyBox").classList.remove("dissolve");
+ pickIntent();render();
+ $("fb1").textContent=(f.boss?"FINAL FLOOR":f.elite?"ELITE BATTLE":"FLOOR "+S.floor);
+ $("fb2").textContent=f.name;$("floorBanner").classList.add("on");
+ AudioSys.sfx(f.boss?"bigHit":"turn");
+ await sleep(1250);$("floorBanner").classList.remove("on");
+ await startTurn(true);}
+
+function drawCards(n){for(let i=0;i<n;i++){if(S.hand.length>=10)return;
+ if(!S.drawPile.length){if(!S.discard.length)return;S.drawPile=shuffle(S.discard);S.discard=[];}
+ S.hand.push(S.drawPile.pop());}}
+async function startTurn(first){S.turn++;S.energy=3;S.busy=false;
+ if(!first)S.hero.block=0;
+ drawCards(5+(first&&hasRelic("boots")?1:0));
+ render();
+ const tb=$("turnBanner");tb.textContent="YOUR TURN";tb.style.color="#7bf1d8";
+ tb.classList.remove("show");void tb.offsetWidth;tb.classList.add("show");
+ AudioSys.sfx("turn");}
+
+function damageEnemy(raw){const e=S.enemy;let dmg=raw;
+ if(e.vuln>0)dmg=Math.floor(dmg*1.5);
+ const blocked=Math.min(e.block,dmg);e.block-=blocked;dmg-=blocked;
+ e.hp-=dmg;S.score+=dmg*2;
+ floatNum($("enemyBox"),blocked&&!dmg?"BLOCKED":"-"+dmg,blocked&&!dmg?"#5ec8ff":"#ffd166");
+ return dmg;}
+function damageHero(raw){const h=S.hero;let dmg=raw;
+ const blocked=Math.min(h.block,dmg);h.block-=blocked;dmg-=blocked;
+ h.hp-=dmg;
+ floatNum($("heroBox"),blocked&&!dmg?"BLOCKED":"-"+dmg,blocked&&!dmg?"#5ec8ff":"#ff8fab");
+ return dmg;}
+
+async function playCard(idx,el){if(!S||S.busy||S.over)return;const id=S.hand[idx];if(!id)return;
+ const c=CARDS[id];if(c.cost>S.energy)return;
+ S.busy=true;S.energy-=c.cost;S.hand.splice(idx,1);
+ if(el){el.classList.add("playing");el.disabled=true;}
+ AudioSys.sfx("card");render();await sleep(300);
+ const h=S.hero,e=S.enemy;
+ if(c.type==="Attack"){await lunge($("heroBox"),1);slashFx($("enemyBox"),c.icon==="flame"?"#ff8a3d":c.icon==="frost"?"#a5f3fc":"#fff3b0");
+  const hits=c.hits||1;
+  for(let i=0;i<hits;i++){let dmg=c.dmg+h.str;if(h.weak>0)dmg=Math.floor(dmg*.75);
+   const dealt=damageEnemy(dmg);AudioSys.sfx(dealt>=12?"bigHit":"hit");
+   render();await hitReact($("enemyBox"));if(e.hp<=0)break;}}
+ else{$("heroBox").classList.add("castGlow");await sleep(260);$("heroBox").classList.remove("castGlow");}
+ if(c.block){h.block+=c.block;AudioSys.sfx("block");floatNum($("heroBox"),"+"+c.block+" Block","#5ec8ff");}
+ if(c.heal){h.hp=clamp(h.hp+c.heal,0,h.maxHp);AudioSys.sfx("heal");floatNum($("heroBox"),"+"+c.heal+" HP","#7bf1a8");}
+ if(c.str){h.str+=c.str;floatNum($("heroBox"),"+"+c.str+" Strength","#ffd166");}
+ if(c.thorns){h.thorns+=c.thorns;floatNum($("heroBox"),"+"+c.thorns+" Thorns","#5eead4");}
+ if(c.energy){S.energy+=c.energy;floatNum($("heroBox"),"+"+c.energy+" Energy","#ffd166");}
+ if(c.poison){e.poison+=c.poison;AudioSys.sfx("poison");floatNum($("enemyBox"),"+"+c.poison+" Poison","#4ade80");}
+ if(c.burn){e.burn+=c.burn;floatNum($("enemyBox"),"+"+c.burn+" Burn","#ff8a3d");}
+ if(c.weak){e.weak+=c.weak;floatNum($("enemyBox"),"+"+c.weak+" Weak","#c4b5fd");}
+ if(c.vuln){e.vuln+=c.vuln;floatNum($("enemyBox"),"+"+c.vuln+" Vulnerable","#ff8fab");}
+ if(c.draw)drawCards(c.draw);
+ if(!c.exhaust)S.discard.push(id);
+ render();await sleep(180);
+ S.busy=false;render();
+ if(e.hp<=0)await onEnemyDefeated();}
+
+async function usePotion(i){if(!S||S.busy||S.over||!S.potions[i])return;
+ const p=S.potions.splice(i,1)[0];AudioSys.sfx("potion");
+ if(p==="heal"){S.hero.hp=clamp(S.hero.hp+16,0,S.hero.maxHp);floatNum($("heroBox"),"+16 HP","#7bf1a8");}
+ if(p==="energy"){S.energy+=2;floatNum($("heroBox"),"+2 Energy","#ffd166");}
+ if(p==="might"){S.hero.str+=2;floatNum($("heroBox"),"+2 Strength","#ffd166");}
+ render();}
+
+async function endTurn(){if(!S||S.busy||S.over)return;S.busy=true;
+ const weakBefore=S.hero.weak;S.enemy.block=0;
+ S.discard.push(...S.hand);S.hand=[];render();
+ const tb=$("turnBanner");tb.textContent=S.enemy.name.toUpperCase()+" ACTS";tb.style.color="#ff8fab";
+ tb.classList.remove("show");void tb.offsetWidth;tb.classList.add("show");
+ await sleep(650);
+ const e=S.enemy,h=S.hero;
+ /* status ticks */
+ if(e.poison>0){e.hp-=e.poison;floatNum($("enemyBox"),"-"+e.poison+" Poison","#4ade80");AudioSys.sfx("poison");e.poison--;render();await hitReact($("enemyBox"));}
+ if(e.hp>0&&e.burn>0){e.hp-=e.burn;floatNum($("enemyBox"),"-"+e.burn+" Burn","#ff8a3d");e.burn=Math.floor(e.burn/2);render();await hitReact($("enemyBox"));}
+ if(e.hp<=0){S.busy=false;await onEnemyDefeated();return;}
+ const m=e.intent;
+ const atk=v=>Math.max(0,Math.round((v+e.str)*(e.weak>0?.75:1)));
+ if(m.kind==="attack"||m.kind==="big"||m.kind==="multi"){
+  const hits=m.kind==="multi"?2:1;
+  for(let i=0;i<hits;i++){await lunge($("enemyBox"),-1);slashFx($("heroBox"),"#ff5e8a");
+   const dealt=damageHero(atk(m.value));AudioSys.sfx(dealt>=14?"bigHit":dealt>0?"hit":"block");
+   render();await hitReact($("heroBox"));
+   if(h.thorns>0&&e.hp>0){e.hp-=h.thorns;floatNum($("enemyBox"),"-"+h.thorns+" Thorns","#5eead4");render();}
+   if(h.hp<=0||e.hp<=0)break;}}
+ else if(m.kind==="defend"){e.block+=m.value;AudioSys.sfx("block");floatNum($("enemyBox"),"+"+m.value+" Block","#5ec8ff");
+  $("enemyBox").classList.add("castGlow");await sleep(340);$("enemyBox").classList.remove("castGlow");}
+ else if(m.kind==="buff"){e.str+=m.value;floatNum($("enemyBox"),"+"+m.value+" Strength","#ffd166");
+  $("enemyBox").classList.add("castGlow");AudioSys.sfx("potion");await sleep(340);$("enemyBox").classList.remove("castGlow");}
+ else if(m.kind==="debuff"){h.weak+=1;floatNum($("heroBox"),"Weak!","#c4b5fd");AudioSys.sfx("poison");await sleep(300);}
+ else if(m.kind==="charge"){S.charged=true;floatNum($("enemyBox"),"CHARGING…","#ff8a3d");AudioSys.sfx("bigHit");
+  $("enemyBox").classList.add("castGlow");await sleep(420);$("enemyBox").classList.remove("castGlow");}
+ if(e.weak>0)e.weak--;if(e.vuln>0)e.vuln--;if(weakBefore>0&&h.weak>0)h.weak--;
+ render();
+ if(h.hp<=0){S.busy=false;await onHeroDefeated();return;}
+ if(e.hp<=0){S.busy=false;await onEnemyDefeated();return;}
+ /* boss phase */
+ const f=FLOORS[S.floor-1];
+ if(f.boss&&!S.bossPhase&&e.hp<=e.maxHp/2){S.bossPhase=true;e.str+=2;
+  floatNum($("enemyBox"),"ENRAGED! +2 Strength","#ff2e63");AudioSys.sfx("bigHit");render();await sleep(600);}
+ pickIntent();S.busy=false;
+ await startTurn(false);}
+
+async function onEnemyDefeated(){if(S.over)return;S.over=true;S.busy=true;render();
+ $("enemyBox").classList.add("dissolve");AudioSys.sfx("death");
+ S.score+=100+S.floor*25+(hasRelic("crown")?150:0);saveBest();
+ await sleep(950);
+ if(hasRelic("fang"))S.hero.hp=clamp(S.hero.hp+4,0,S.hero.maxHp);
+ if(S.floor>=FLOORS.length){AudioSys.sfx("win");
+  localStorage.setItem("dd_wins",(+localStorage.getItem("dd_wins")||0)+1);refreshBest();
+  showEnd(true);return;}
+ /* rewards */
+ const notes=[];
+ if(S.floor===2||S.floor===5){const avail=RELICS.filter(r=>!hasRelic(r.id));
+  if(avail.length){const r=avail[ri(0,avail.length-1)];S.relics.push(r);
+   if(r.id==="gem"){S.hero.maxHp+=12;S.hero.hp=clamp(S.hero.hp+12,0,S.hero.maxHp);}
+   notes.push("Relic gained: "+r.name+" — "+r.desc);}}
+ if(S.potions.length<3&&Math.random()<.45){const keys=Object.keys(POTIONS);
+  const p=keys[ri(0,keys.length-1)];S.potions.push(p);notes.push("Potion found: "+POTIONS[p].name+".");}
+ $("rewardTitle").textContent="FLOOR "+S.floor+" CLEARED!";
+ $("rewardNote").textContent=notes.join("  ");
+ const pool=shuffle(REWARD_POOL.slice());
+ const picks=[];for(const id of pool){if(picks.length>=3)break;
+  if(CARDS[id].rarity==="rare"&&Math.random()<.45)continue;picks.push(id);}
+ while(picks.length<3)picks.push(pool[picks.length]);
+ const row=$("rewardRow");row.innerHTML="";
+ picks.forEach(id=>{const el=cardEl(id,null,true);
+  el.onclick=async()=>{AudioSys.sfx("click");S.deck.push(id);overlay("rewardOverlay",false);
+   S.floor++;saveBest();await startBattle();};
+  row.appendChild(el);});
+ overlay("rewardOverlay",true);render();}
+
+async function onHeroDefeated(){S.over=true;render();
+ $("heroBox").classList.add("dissolve");AudioSys.sfx("death");await sleep(1000);
+ AudioSys.sfx("lose");saveBest();showEnd(false);}
+
+function showEnd(won){$("endTitle").textContent=won?"DUNGEON CONQUERED!":"THE DUNGEON CLAIMS YOU";
+ $("endText").textContent=won?"The Dread Warden falls. Lyra climbs back into the dawn, deck heavier and legend brighter.":
+  "Lyra falls on floor "+S.floor+" against "+S.enemy.name+". The deck scatters… but every descent teaches the next.";
+ $("endStats").innerHTML="<div><b>"+S.floor+" / "+FLOORS.length+"</b><span>FLOOR REACHED</span></div>"+
+  "<div><b>"+S.score+"</b><span>SCORE</span></div>"+
+  "<div><b>"+S.deck.length+"</b><span>DECK SIZE</span></div>"+
+  "<div><b>"+S.relics.length+"</b><span>RELICS</span></div>";
+ overlay("endOverlay",true);}
+
+async function startRun(){AudioSys.init();AudioSys.startMusic();
+ overlay("endOverlay",false);overlay("pauseOverlay",false);overlay("rewardOverlay",false);
+ S=newRun();S.floor=1;
+ $("heroArt").innerHTML=heroSVG();$("heroBox").classList.remove("dissolve");
+ show("battle");await startBattle();}
+
+/* ---------------- wiring ---------------- */
+document.querySelectorAll(".fancard").forEach(el=>el.innerHTML=icon(el.dataset.icon));
+$("menuHero").innerHTML=heroSVG("M");
+function syncMute(){$("muteBtnMenu").textContent="Sound: "+(AudioSys.muted?"OFF":"ON");
+ $("muteBtn").textContent=AudioSys.muted?"✕":"♪";}
+$("startBtn").onclick=()=>{AudioSys.sfx("click");startRun();};
+$("howBtn").onclick=()=>{AudioSys.init();AudioSys.sfx("click");overlay("howOverlay",true);};
+$("howClose").onclick=()=>overlay("howOverlay",false);
+$("muteBtnMenu").onclick=()=>{AudioSys.init();AudioSys.toggleMute();syncMute();};
+$("muteBtn").onclick=()=>{AudioSys.toggleMute();syncMute();};
+$("endTurn").onclick=endTurn;
+$("pauseBtn").onclick=()=>{if(!S)return;$("pauseInfo").textContent="Floor "+S.floor+" of "+FLOORS.length+" · Score "+S.score+" · Deck "+S.deck.length+" cards · HP "+Math.max(0,S.hero.hp)+"/"+S.hero.maxHp;overlay("pauseOverlay",true);};
+$("resumeBtn").onclick=()=>overlay("pauseOverlay",false);
+$("restartBtn").onclick=()=>startRun();
+$("quitBtn").onclick=()=>{overlay("pauseOverlay",false);show("menu");refreshBest();};
+$("againBtn").onclick=()=>startRun();
+$("endMenuBtn").onclick=()=>{overlay("endOverlay",false);show("menu");refreshBest();};
+$("skipReward").onclick=async()=>{AudioSys.sfx("heal");S.hero.hp=clamp(S.hero.hp+6,0,S.hero.maxHp);
+ overlay("rewardOverlay",false);S.floor++;saveBest();await startBattle();};
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();
+ if(k==="m"){AudioSys.init();AudioSys.toggleMute();syncMute();return;}
+ if(!$("battle").classList.contains("on"))return;
+ if(k==="p"||k==="escape"){if($("pauseOverlay").classList.contains("on"))overlay("pauseOverlay",false);else $("pauseBtn").click();return;}
+ if($("pauseOverlay").classList.contains("on")||$("rewardOverlay").classList.contains("on")||$("endOverlay").classList.contains("on"))return;
+ if(k==="e"||k===" "){e.preventDefault();endTurn();}
+ else if(k==="q")usePotion(0);
+ else if(/^[1-9]$/.test(k)){const i=+k-1;const el=$("hand").children[i];if(el&&!el.disabled)playCard(i,el);}});
+addEventListener("pointerdown",()=>{AudioSys.init();AudioSys.startMusic();},{once:true});
+refreshBest();syncMute();
+
+/* loading / entry transition */
+(function(){const msgs=["Shuffling the deck…","Lighting the torches…","Waking the slimes…","Polishing Lyra's sword…"];
+ let p=0;const iv=setInterval(()=>{p=Math.min(100,p+ri(14,30));
+  $("loadFill").style.width=p+"%";$("loadMsg").textContent=msgs[Math.min(msgs.length-1,Math.floor(p/30))];
+  if(p>=100){clearInterval(iv);setTimeout(()=>{show("menu");},260);}},190);})();
+
+/* autotest / debug hook (used by headless QA) */
+window.__DD={get state(){return S;},startRun,playCard,endTurn,usePotion,CARDS,FLOORS,
+ killEnemy:async()=>{if(S&&S.enemy){S.enemy.hp=0;await onEnemyDefeated();}},
+ hurtHero:async n=>{if(S){S.hero.hp-=n;render();if(S.hero.hp<=0)await onHeroDefeated();}}};
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="STARLIGHT STAGE RHYTHM — Mika performs under the spotlights">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1d7a"/><stop offset=".55" stop-color="#24104f"/><stop offset="1" stop-color="#140830"/></linearGradient>
+<linearGradient id="title" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="#ffd6ec"/><stop offset=".68" stop-color="#ff5ea8"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff5ea8" stop-opacity=".75"/><stop offset="1" stop-color="#ff5ea8" stop-opacity="0"/></radialGradient>
+<linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3d1"/><stop offset="1" stop-color="#ff4d94"/></linearGradient>
+</defs>
+<rect width="1280" height="640" fill="url(#bg)"/>
+<g fill="#ffffff"><circle cx="90" cy="60" r="2.4" opacity=".8"/><circle cx="300" cy="38" r="1.8" opacity=".6"/><circle cx="560" cy="70" r="2.2" opacity=".7"/><circle cx="820" cy="42" r="1.8" opacity=".6"/><circle cx="1080" cy="80" r="2.4" opacity=".8"/><circle cx="180" cy="130" r="1.6" opacity=".5"/><circle cx="700" cy="110" r="1.6" opacity=".5"/><circle cx="1180" cy="180" r="2" opacity=".7"/></g>
+<!-- spotlights -->
+<polygon points="150,0 190,0 330,520 60,520" fill="#ff5ea8" opacity=".16"/>
+<polygon points="470,0 510,0 620,520 380,520" fill="#22d3ee" opacity=".13"/>
+<polygon points="800,0 840,0 950,520 700,520" fill="#ffd166" opacity=".13"/>
+<polygon points="1120,0 1160,0 1240,520 1010,520" fill="#a78bfa" opacity=".15"/>
+<!-- moon + glow -->
+<circle cx="330" cy="400" r="215" fill="url(#glow)"/>
+<circle cx="330" cy="400" r="128" fill="#fff3d6"/>
+<circle cx="288" cy="362" r="17" fill="#e6cda0"/><circle cx="372" cy="438" r="13" fill="#e6cda0"/>
+<!-- note lanes -->
+<g>
+<polygon points="760,300 1170,300 1210,600 720,600" fill="#0d0620" opacity=".78"/>
+<polygon points="760,300 1170,300 1210,600 720,600" fill="none" stroke="#ffd166" stroke-opacity=".7" stroke-width="4"/>
+<g stroke="#ffffff" stroke-opacity=".16" stroke-width="3">
+<line x1="862" y1="300" x2="842" y2="600"/><line x1="965" y1="300" x2="965" y2="600"/><line x1="1068" y1="300" x2="1088" y2="600"/>
+</g>
+<!-- hold tail -->
+<line x1="914" y1="330" x2="904" y2="520" stroke="#ff5ea8" stroke-width="24" stroke-linecap="round" opacity=".9"/>
+<line x1="914" y1="330" x2="904" y2="520" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+<!-- star notes -->
+<g>
+<path d="M812 356 l9 20 22 2 -16 15 5 21 -20 -11 -19 11 4 -21 -16 -15 22 -2 Z" fill="#22d3ee"/><circle cx="812" cy="384" r="8" fill="#ffffff"/>
+<path d="M1016 410 l9 20 22 2 -16 15 5 21 -20 -11 -19 11 4 -21 -16 -15 22 -2 Z" fill="#ffd166"/><circle cx="1016" cy="438" r="8" fill="#ffffff"/>
+<path d="M1120 340 l9 20 22 2 -16 15 5 21 -20 -11 -19 11 4 -21 -16 -15 22 -2 Z" fill="#a78bfa"/><circle cx="1120" cy="368" r="8" fill="#ffffff"/>
+<path d="M904 492 l10 22 24 3 -18 16 6 23 -22 -12 -21 12 5 -23 -18 -16 24 -3 Z" fill="#ff5ea8"/><circle cx="904" cy="523" r="9" fill="#ffffff"/>
+</g>
+<!-- receptors -->
+<g fill="#0d0620" stroke-width="6">
+<circle cx="782" cy="556" r="32" stroke="#22d3ee"/><circle cx="904" cy="556" r="32" stroke="#ff5ea8"/>
+<circle cx="1026" cy="556" r="32" stroke="#ffd166"/><circle cx="1148" cy="556" r="32" stroke="#a78bfa"/>
+</g>
+<g font-family="'Segoe UI',system-ui,sans-serif" font-size="30" font-weight="900" text-anchor="middle" fill="#ffffff">
+<text x="782" y="567">D</text><text x="904" y="567">F</text><text x="1026" y="567">J</text><text x="1148" y="567">K</text>
+</g>
+</g>
+<!-- singer Mika -->
+<g>
+<ellipse cx="330" cy="592" rx="105" ry="16" fill="#000000" opacity=".35"/>
+<!-- twin tails -->
+<path d="M292 330 C232 336 222 448 252 540 C264 492 272 428 284 382 Z" fill="url(#hair)"/>
+<path d="M368 330 C428 336 438 448 408 540 C396 492 388 428 376 382 Z" fill="url(#hair)"/>
+<!-- legs + shoes -->
+<path d="M312 500 L304 566" stroke="#ffe9dc" stroke-width="21" stroke-linecap="round"/>
+<path d="M348 500 L360 566" stroke="#ffe9dc" stroke-width="21" stroke-linecap="round"/>
+<ellipse cx="302" cy="576" rx="22" ry="11" fill="#e11d63"/><ellipse cx="364" cy="576" rx="22" ry="11" fill="#e11d63"/>
+<!-- skirt -->
+<path d="M292 452 L368 452 L398 512 Q382 496 366 512 Q350 496 334 512 Q318 496 302 512 Q286 496 262 512 Z" fill="#ff2e63"/>
+<path d="M296 438 L364 438 L384 488 Q330 470 276 488 Z" fill="#ff8fab"/>
+<!-- torso -->
+<path d="M296 386 Q330 374 364 386 L358 456 Q330 466 302 456 Z" fill="#e11d63"/>
+<rect x="300" y="434" width="60" height="12" rx="6" fill="#ffffff"/>
+<ellipse cx="313" cy="398" rx="17" ry="10" fill="#7c3aed" transform="rotate(-28 313 398)"/>
+<ellipse cx="347" cy="398" rx="17" ry="10" fill="#7c3aed" transform="rotate(28 347 398)"/>
+<circle cx="330" cy="398" r="8" fill="#7c3aed"/>
+<!-- arms: left waves, right mic -->
+<path d="M300 396 Q258 372 244 318" fill="none" stroke="#ffe9dc" stroke-width="17" stroke-linecap="round"/>
+<circle cx="243" cy="312" r="11" fill="#ffe9dc"/>
+<path d="M360 396 Q392 402 372 366" fill="none" stroke="#ffe9dc" stroke-width="17" stroke-linecap="round"/>
+<g transform="translate(366 356) rotate(-38)"><rect x="-5" y="0" width="10" height="36" rx="5" fill="#2a1a3e"/><circle cx="0" cy="-12" r="15" fill="#ffd166"/><path d="M-14 -18 H14 M-15 -11 H15 M-14 -4 H14" stroke="#b97e10" stroke-width="2"/></g>
+<!-- head -->
+<circle cx="330" cy="336" r="54" fill="#ffe9dc"/>
+<ellipse cx="278" cy="356" rx="14" ry="44" fill="#ff8fab"/><ellipse cx="382" cy="356" rx="14" ry="44" fill="#ff8fab"/>
+<path d="M276 322 Q278 276 330 276 Q382 276 384 322 L368 304 L354 322 L340 304 L330 320 L319 304 L305 322 L291 304 Z" fill="#ff8fab"/>
+<path d="M312 282 L312 264 L322 274 L330 258 L338 274 L348 264 L348 282 Z" fill="#ffd166"/>
+<circle cx="330" cy="276" r="5" fill="#ff2e63"/>
+<path d="M292 296 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1 Z" fill="#ffd166"/>
+<path d="M368 296 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1 Z" fill="#ffd166"/>
+<ellipse cx="310" cy="340" rx="8" ry="12" fill="#7c3aed"/><ellipse cx="350" cy="340" rx="8" ry="12" fill="#7c3aed"/>
+<circle cx="307" cy="335" r="3" fill="#ffffff"/><circle cx="347" cy="335" r="3" fill="#ffffff"/>
+<ellipse cx="296" cy="358" rx="11" ry="6" fill="#ff78a0" opacity=".65"/><ellipse cx="364" cy="358" rx="11" ry="6" fill="#ff78a0" opacity=".65"/>
+<ellipse cx="337" cy="366" rx="8" ry="10" fill="#a4133c"/>
+</g>
+<!-- crowd lightsticks -->
+<g stroke-linecap="round" stroke-width="8">
+<line x1="70" y1="640" x2="48" y2="588" stroke="#22d3ee"/><line x1="170" y1="640" x2="196" y2="590" stroke="#ff5ea8"/>
+<line x1="520" y1="640" x2="496" y2="592" stroke="#ffd166"/><line x1="620" y1="640" x2="646" y2="590" stroke="#a78bfa"/>
+</g>
+<g fill="#0a0518"><circle cx="70" cy="632" r="24"/><circle cx="180" cy="636" r="26"/><circle cx="520" cy="634" r="25"/><circle cx="630" cy="636" r="24"/></g>
+<!-- title -->
+<text x="640" y="72" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="30" font-weight="900" letter-spacing="8" fill="#22d3ee">POP! ARCADE</text>
+<text x="644" y="168" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="96" font-weight="900" letter-spacing="2" fill="#000000" opacity=".35">STARLIGHT STAGE</text>
+<text x="640" y="162" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="96" font-weight="900" letter-spacing="2" fill="url(#title)">STARLIGHT STAGE</text>
+<text x="640" y="238" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="60" font-weight="900" letter-spacing="22" fill="#ffd166">RHYTHM</text>
+</svg>

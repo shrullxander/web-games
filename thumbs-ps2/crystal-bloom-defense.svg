@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="CRYSTAL BLOOM DEFENSE — five guardians hold the garden path">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1d7a"/><stop offset=".55" stop-color="#24104f"/><stop offset="1" stop-color="#140830"/></linearGradient>
+<linearGradient id="title" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="#ffd6ec"/><stop offset=".68" stop-color="#ff5ea8"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff5ea8" stop-opacity=".8"/><stop offset="1" stop-color="#ff5ea8" stop-opacity="0"/></radialGradient>
+<linearGradient id="crys" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe4f1"/><stop offset=".5" stop-color="#ff5ea8"/><stop offset="1" stop-color="#c2185b"/></linearGradient>
+</defs>
+<rect width="1280" height="640" fill="url(#bg)"/>
+<g fill="#ffffff"><circle cx="90" cy="60" r="2.4" opacity=".8"/><circle cx="300" cy="38" r="1.8" opacity=".6"/><circle cx="560" cy="70" r="2.2" opacity=".7"/><circle cx="820" cy="42" r="1.8" opacity=".6"/><circle cx="1080" cy="80" r="2.4" opacity=".8"/><circle cx="180" cy="130" r="1.6" opacity=".5"/><circle cx="700" cy="110" r="1.6" opacity=".5"/></g>
+<circle cx="1150" cy="86" r="34" fill="#fff3d6"/><circle cx="1138" cy="76" r="7" fill="#e6cda0"/><circle cx="1162" cy="98" r="5" fill="#e6cda0"/>
+<!-- garden board -->
+<g>
+<rect x="70" y="300" width="1140" height="300" rx="26" fill="#2e7d4f"/>
+<rect x="70" y="300" width="1140" height="300" rx="26" fill="none" stroke="#8b5cf6" stroke-opacity=".45" stroke-width="5"/>
+<!-- S path -->
+<path d="M70 356 H880 V440 H300 V524 H1210" fill="none" stroke="#c9a06b" stroke-width="52"/>
+<path d="M70 356 H880 V440 H300 V524 H1210" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="5" stroke-dasharray="4 26" stroke-linecap="round"/>
+<!-- trees + flowers -->
+<g><rect x="176" y="452" width="9" height="30" fill="#6b4423"/><circle cx="180" cy="436" r="30" fill="#1e6b3c"/><circle cx="156" cy="452" r="21" fill="#2e8b57"/><circle cx="205" cy="452" r="21" fill="#37a86b"/><circle cx="168" cy="424" r="4.4" fill="#ff8fab"/><circle cx="194" cy="438" r="4.4" fill="#ff8fab"/></g>
+<g><rect x="976" y="344" width="9" height="30" fill="#6b4423"/><circle cx="980" cy="328" r="30" fill="#1e6b3c"/><circle cx="956" cy="344" r="21" fill="#2e8b57"/><circle cx="1005" cy="344" r="21" fill="#37a86b"/><circle cx="968" cy="316" r="4.4" fill="#ff8fab"/></g>
+<g fill="#ffd166"><circle cx="420" cy="330" r="6"/><circle cx="640" cy="486" r="6"/><circle cx="150" cy="566" r="6"/></g>
+<g fill="#ff8fab"><circle cx="520" cy="566" r="6"/><circle cx="760" cy="330" r="6"/><circle cx="1060" cy="470" r="6"/></g>
+<g fill="#c4b5fd"><circle cx="330" cy="486" r="6"/><circle cx="900" cy="566" r="6"/></g>
+<!-- portal -->
+<circle cx="96" cy="356" r="42" fill="#7c3aed" opacity=".55"/><circle cx="96" cy="356" r="26" fill="none" stroke="#c4b5fd" stroke-width="6" stroke-dasharray="30 18"/><circle cx="96" cy="356" r="13" fill="none" stroke="#e9e2ff" stroke-width="5" stroke-dasharray="18 12"/>
+<!-- monsters on path -->
+<g><ellipse cx="300" cy="362" rx="30" ry="25" fill="#4ade80"/><ellipse cx="288" cy="346" rx="9" ry="6" fill="#ffffff" opacity=".55"/><circle cx="289" cy="356" r="4.6" fill="#14532d"/><circle cx="311" cy="356" r="4.6" fill="#14532d"/><path d="M292 368 Q300 375 308 368" fill="none" stroke="#14532d" stroke-width="3.4"/></g>
+<g><path d="M470 330 Q440 306 424 322 Q442 328 440 340 Q456 334 462 344 Z" fill="#5b21b6"/><path d="M494 330 Q524 306 540 322 Q522 328 524 340 Q508 334 502 344 Z" fill="#5b21b6"/><ellipse cx="482" cy="340" rx="19" ry="21" fill="#a78bfa"/><path d="M468 326 L463 308 L476 318 Z" fill="#7c3aed"/><path d="M496 326 L501 308 L488 318 Z" fill="#7c3aed"/><circle cx="474" cy="338" r="5.6" fill="#fff"/><circle cx="490" cy="338" r="5.6" fill="#fff"/><circle cx="474" cy="339" r="2.8" fill="#2a0a4a"/><circle cx="490" cy="339" r="2.8" fill="#2a0a4a"/><path d="M476 350 L479 358 L482 350 Z M484 350 L487 358 L490 350 Z" fill="#fff"/></g>
+<g><ellipse cx="660" cy="446" rx="34" ry="36" fill="#65a30d"/><ellipse cx="660" cy="460" rx="20" ry="18" fill="#a3b86b"/><circle cx="648" cy="428" r="6.6" fill="#fff"/><circle cx="672" cy="428" r="6.6" fill="#fff"/><circle cx="650" cy="429" r="3.2" fill="#1a2e05"/><circle cx="674" cy="429" r="3.2" fill="#1a2e05"/><path d="M650 452 L654 441 L658 452 Z M664 452 L668 441 L672 452 Z" fill="#fff"/></g>
+<!-- guardian: archer (pink) -->
+<g>
+<path d="M196 428 L182 478 L210 478 Z" fill="#e9e2ff"/><path d="M196 452 L203 462 L196 472 L189 462 Z" fill="#ff5ea8"/>
+<ellipse cx="184" cy="392" rx="9" ry="26" fill="#ff8fab"/><ellipse cx="208" cy="392" rx="9" ry="26" fill="#ff8fab"/>
+<path d="M187 400 L205 400 L216 432 L196 424 L176 432 Z" fill="#e11d63"/><rect x="186" y="410" width="20" height="5" fill="#ffffff" opacity=".9"/>
+<circle cx="196" cy="384" r="17" fill="#ffe9dc"/><path d="M179 382 A17 17 0 0 1 213 382 L206 374 L196 380 L186 374 Z" fill="#ff8fab"/>
+<ellipse cx="180" cy="366" rx="8" ry="5" fill="#ff2e63" transform="rotate(-30 180 366)"/><ellipse cx="212" cy="366" rx="8" ry="5" fill="#ff2e63" transform="rotate(30 212 366)"/><circle cx="196" cy="366" r="4.4" fill="#ff2e63"/>
+<ellipse cx="189" cy="386" rx="3" ry="4.6" fill="#2a1a3e"/><ellipse cx="203" cy="386" rx="3" ry="4.6" fill="#2a1a3e"/><circle cx="188" cy="384" r="1.4" fill="#fff"/><circle cx="202" cy="384" r="1.4" fill="#fff"/>
+<ellipse cx="183" cy="392" rx="4.4" ry="2.6" fill="#ff78a0" opacity=".6"/><ellipse cx="209" cy="392" rx="4.4" ry="2.6" fill="#ff78a0" opacity=".6"/>
+<path d="M228 384 A22 22 0 0 1 228 428" fill="none" stroke="#8a5a2b" stroke-width="5"/><path d="M232 386 L214 406 L232 426" fill="none" stroke="#ffffff" stroke-width="2.2"/><path d="M214 406 L244 406" stroke="#fde68a" stroke-width="3.4"/><path d="M244 406 L234 400 L234 412 Z" fill="#ffffff"/>
+</g>
+<!-- guardian: mage (violet) -->
+<g>
+<path d="M556 512 L542 562 L570 562 Z" fill="#e9e2ff"/><path d="M556 536 L563 546 L556 556 L549 546 Z" fill="#a78bfa"/>
+<ellipse cx="544" cy="476" rx="9" ry="26" fill="#c4b5fd"/><ellipse cx="568" cy="476" rx="9" ry="26" fill="#c4b5fd"/>
+<path d="M547 484 L565 484 L576 516 L556 508 L536 516 Z" fill="#6d28d9"/><rect x="546" y="494" width="20" height="5" fill="#ffffff" opacity=".9"/>
+<circle cx="556" cy="468" r="17" fill="#ffe9dc"/><path d="M539 466 A17 17 0 0 1 573 466 L566 458 L556 464 L546 458 Z" fill="#c4b5fd"/>
+<ellipse cx="556" cy="452" rx="22" ry="6" fill="#4c1d95"/><path d="M543 452 Q550 424 568 428 Q560 440 569 452 Z" fill="#4c1d95"/><circle cx="568" cy="428" r="4.6" fill="#ffd166"/>
+<ellipse cx="549" cy="470" rx="3" ry="4.6" fill="#2a1a3e"/><ellipse cx="563" cy="470" rx="3" ry="4.6" fill="#2a1a3e"/><circle cx="548" cy="468" r="1.4" fill="#fff"/><circle cx="562" cy="468" r="1.4" fill="#fff"/>
+<ellipse cx="543" cy="476" rx="4.4" ry="2.6" fill="#ff78a0" opacity=".6"/><ellipse cx="569" cy="476" rx="4.4" ry="2.6" fill="#ff78a0" opacity=".6"/>
+<path d="M578 500 L600 458" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/><circle cx="603" cy="452" r="10" fill="#c4b5fd"/><circle cx="599" cy="448" r="3.2" fill="#ffffff"/>
+</g>
+<!-- guardian: frost (blue) -->
+<g>
+<path d="M1016 428 L1002 478 L1030 478 Z" fill="#e9e2ff"/><path d="M1016 452 L1023 462 L1016 472 L1009 462 Z" fill="#38bdf8"/>
+<ellipse cx="1004" cy="392" rx="9" ry="26" fill="#bae6fd"/><ellipse cx="1028" cy="392" rx="9" ry="26" fill="#bae6fd"/>
+<path d="M1007 400 L1025 400 L1036 432 L1016 424 L996 432 Z" fill="#0284c7"/><rect x="1006" y="410" width="20" height="5" fill="#ffffff" opacity=".9"/>
+<circle cx="1016" cy="384" r="17" fill="#ffe9dc"/><path d="M999 382 A17 17 0 0 1 1033 382 L1026 374 L1016 380 L1006 374 Z" fill="#bae6fd"/>
+<path d="M1004 368 L1016 350 L1028 368 Z" fill="#e0f2fe"/><circle cx="1016" cy="360" r="4.4" fill="#38bdf8"/>
+<ellipse cx="1009" cy="386" rx="3" ry="4.6" fill="#2a1a3e"/><ellipse cx="1023" cy="386" rx="3" ry="4.6" fill="#2a1a3e"/><circle cx="1008" cy="384" r="1.4" fill="#fff"/><circle cx="1022" cy="384" r="1.4" fill="#fff"/>
+<ellipse cx="1003" cy="392" rx="4.4" ry="2.6" fill="#ff78a0" opacity=".6"/><ellipse cx="1029" cy="392" rx="4.4" ry="2.6" fill="#ff78a0" opacity=".6"/>
+<path d="M1038 402 L1058 372" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/><circle cx="1061" cy="366" r="10" fill="#7dd3fc"/><circle cx="1057" cy="362" r="3.2" fill="#ffffff"/>
+</g>
+<!-- crystal shrine -->
+<circle cx="1148" cy="470" r="86" fill="url(#glow)"/>
+<rect x="1142" y="500" width="12" height="52" fill="#6b4423"/><circle cx="1124" cy="486" r="26" fill="#2e8b57"/><circle cx="1172" cy="486" r="26" fill="#2e8b57"/><circle cx="1148" cy="462" r="30" fill="#37a86b"/>
+<circle cx="1128" cy="470" r="5" fill="#ff8fab"/><circle cx="1166" cy="452" r="5" fill="#ff8fab"/><circle cx="1148" cy="492" r="5" fill="#ff8fab"/>
+<path d="M1148 420 L1170 458 L1148 502 L1126 458 Z" fill="url(#crys)"/><path d="M1126 458 H1170 M1148 420 V502" stroke="#ffffff" stroke-opacity=".75" stroke-width="2.4"/>
+</g>
+<!-- title -->
+<text x="640" y="86" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="30" font-weight="900" letter-spacing="8" fill="#22d3ee">POP! ARCADE</text>
+<text x="644" y="196" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="104" font-weight="900" letter-spacing="2" fill="#000000" opacity=".35">CRYSTAL BLOOM</text>
+<text x="640" y="190" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="104" font-weight="900" letter-spacing="2" fill="url(#title)">CRYSTAL BLOOM</text>
+<text x="640" y="262" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="62" font-weight="900" letter-spacing="16" fill="#ffd166">DEFENSE</text>
+</svg>
